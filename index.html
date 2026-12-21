@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مطعمي — إدارة الصلاحيات والتارجت والريسبي</title>
+  <style>
+    :root {
+      --bg: #0c0f0d;
+      --card: #161b18;
+      --card-2: #1e2521;
+      --border: #2b352f;
+      --text: #f3f6f4;
+      --muted: #9aa79f;
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.16);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.16);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 15, 13, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title { font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.ok { color: #86efac; border-color: rgba(22,163,74,0.45); background: var(--green-soft); }
+
+    main { max-width: 920px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+
+    @media (max-width: 680px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    label { display: grid; gap: 5px; font-size: 0.82rem; color: var(--muted); }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    textarea { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: var(--green); }
+
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    button.danger { background: var(--red-soft); border-color: rgba(220,38,38,0.45); color: #fca5a5; }
+    button.active { border-color: var(--green); background: var(--green-soft); color: #bbf7d0; }
+
+    .kpi {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .kpi .val { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: right; }
+    th { color: var(--muted); font-weight: 700; }
+
+    .status-msg { font-size: 0.84rem; padding: 8px 10px; border-radius: 10px; display: none; }
+    .status-msg.show { display: block; }
+    .status-msg.ok { background: var(--green-soft); color: #bbf7d0; border: 1px solid rgba(22,163,74,0.4); }
+    .status-msg.warn { background: var(--amber-soft); color: #fde68a; border: 1px solid rgba(217,119,6,0.4); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(12, 15, 13, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px;
+      gap: 6px;
+      z-index: 30;
+    }
+    .bottom-nav button { padding: 10px 6px; border-radius: 10px; }
+
+    .hidden { display: none !important; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; }
+    .pill.ok { background: var(--green-soft); color: #86efac; }
+    .pill.warn { background: var(--amber-soft); color: #fcd34d; }
+    .pill.bad { background: var(--red-soft); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-title">مطعمي</div>
+      <div class="brand-sub" id="clockText">جارٍ التحميل...</div>
+    </div>
+    <span class="badge" id="cloudBadge">محلي (جاهز لـ Firebase)</span>
+  </header>
+
+  <main>
+    <!-- تبويب التارجت -->
+    <section id="tab-targets" class="grid">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <div class="card-title">توزيع تقرير المبيعات (نص منسوخ → توزيع تلقائي)</div>
+            <div class="muted">بدون تاريخ ثابت: يلتقط التاريخ من النص أو من حقل التاريخ المختار</div>
+          </div>
+          <select id="savedDatesSelect" style="max-width:210px"></select>
+        </div>
+
+        <div class="grid-2">
+          <label>
+            تاريخ التقرير (ديناميكي)
+            <input type="date" id="reportDateInput" />
+          </label>
+          <label>
+            الفرع
+            <input type="text" id="branchInput" placeholder="مثال: الرحاب" />
+          </label>
+        </div>
+
+        <label>
+          الصق النص المنظم هنا (يبدأ فارغاً بدون أي بيانات افتراضية)
+          <textarea id="reportPasteInput" placeholder="التاريخ: 2026-12-18&#10;الفرع: الرحاب&#10;&#10;[MoreIn]&#10;التوصيل | 8208.70 | 17&#10;الطاولات | 5374.40 | 9&#10;تيك اواي | 5314.94 | 13&#10;طلبات | 8987.73 | 26&#10;&#10;[Pizza King]&#10;التوصيل | 16506.14 | 30&#10;الطاولات | 4737.48 | 6&#10;تيك اواي | 2380.70 | 5&#10;طلبات | 20554.16 | 40"></textarea>
+        </label>
+
+        <div class="row">
+          <button class="primary" id="parseBtn" type="button">توزيع النص تلقائياً</button>
+          <button id="saveReportBtn" type="button">حفظ التقرير</button>
+          <button id="copyTemplateBtn" type="button">نسخ قالب فاضي</button>
+          <button class="danger" id="clearPasteBtn" type="button">تفريغ</button>
+        </div>
+
+        <div id="targetStatus" class="status-msg"></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="kpi"><div class="muted">إجمالي صافي المبيعات</div><div class="val" id="kpiSales">0.00</div></div>
+        <div class="kpi"><div class="muted">إجمالي الطلبات</div><div class="val" id="kpiOrders">0</div></div>
+        <div class="kpi"><div class="muted">MoreIn (موران)</div><div class="val" id="kpiMoreIn">0.00</div></div>
+        <div class="kpi"><div class="muted">Pizza King</div><div class="val" id="kpiPizza">0.00</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">مراجعة البيانات الموزعة (صافي المبيعات + عدد الطلبات)</div>
+        <div id="brandsTables"></div>
+      </div>
+    </section>
+
+    <!-- تبويب الصلاحيات -->
+    <section id="tab-expiry" class="hidden">
+      <div class="card">
+        <div class="card-title">إضافة صنف للصلاحية</div>
+        <div class="grid-2">
+          <label>اسم الصنف<input id="expName" type="text" placeholder="مثال: صوص شيدر" /></label>
+          <label>القسم<select id="expCat"><option>صوصات</option><option>سلاطات</option><option>منتجات</option></select></label>
+          <label>تاريخ الانتهاء<input id="expDate" type="datetime-local" /></label>
+          <div class="row" style="align-items:end"><button class="primary" id="addExpBtn" type="button">إضافة</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">العدّاد التنازلي الحي</div>
+        <table>
+          <thead><tr><th>الصنف</th><th>القسم</th><th>المتبقي</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <tbody id="expBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- تبويب الريسبي -->
+    <section id="tab-recipes" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="card-title">حاسبة الريسبي</div>
+          <label style="max-width:160px">عدد الدفعات (×)<input id="batchFactor" type="number" min="0.5" step="0.5" value="1" /></label>
+        </div>
+        <div id="recipesList" class="grid-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button data-tab="targets" class="active" type="button">التارجت</button>
+    <button data-tab="expiry" type="button">الصلاحيات</button>
+    <button data-tab="recipes" type="button">الريسبي</button>
+  </nav>
+
+  <script>
+    // ==========================================
+    // 1. إعدادات Firebase (اختياري - ضع بياناتك هنا)
+    // ==========================================
+    const FIREBASE_CONFIG = null; // مثال: { apiKey: "", authDomain: "", projectId: "", ... }
+    let firestoreDb = null;
+
+    async function initFirebaseIfConfigured() {
+      if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.projectId) return;
+      try {
+        const [{ initializeApp }, { getFirestore, doc, setDoc, getDocs, collection }] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+        ]);
+        const app = initializeApp(FIREBASE_CONFIG);
+        firestoreDb = { db: getFirestore(app), doc, setDoc, getDocs, collection };
+        const badge = document.getElementById("cloudBadge");
+        badge.textContent = "متصل بـ Firebase";
+        badge.classList.add("ok");
+      } catch (e) {
+        console.warn("Firebase init skipped:", e);
+      }
+    }
+
+    // ==========================================
+    // 2. دوال التوزيع (Parser) بدون أي بيانات ثابتة
+    // ==========================================
+    const OUTLETS = [
+      { key: "delivery", label: "التوصيل" },
+      { key: "dineIn", label: "الطاولات" },
+      { key: "takeaway", label: "تيك أواي" },
+      { key: "talabat", label: "طلبات" }
+    ];
+
+    function emptyBrands() {
+      const make = () => Object.fromEntries(OUTLETS.map(o => [o.key, { netSales: 0, ordersCount: 0 }]));
+      return { MoreIn: make(), "Pizza King": make() };
+    }
+
+    function normalizeDateToISO(rawDate) {
+      if (!rawDate) return "";
+      const cleaned = rawDate.trim();
+      if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(cleaned)) {
+        const [y, m, d] = cleaned.split("-");
+        return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+      }
+      const match = cleaned.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (match) {
+        const year = match[3].length === 2 ? `20${match[3]}` : match[3];
+        return `${year}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function normalizeBrandKey(rawBrand) {
+      const s = (rawBrand || "").toLowerCase().trim();
+      if (s.includes("morein") || s.includes("موران") || s.includes("مؤمن")) return "MoreIn";
+      if (s.includes("pizza") || s.includes("بيتزا")) return "Pizza King";
+      return null;
+    }
+
+    function normalizeOutletKey(rawOutlet) {
+      const s = (rawOutlet || "").toLowerCase().trim();
+      if (s.includes("توصيل") || s.includes("دليفري") || s.includes("delivery")) return "delivery";
+      if (s.includes("طاولات") || s.includes("صالة") || s.includes("صاله") || s.includes("dine")) return "dineIn";
+      if (s.includes("تيك") || s.includes("takeaway")) return "takeaway";
+      if (s.includes("طلبات") || s.includes("talabat")) return "talabat";
+      return null;
+    }
+
+    function parseSalesReportText(text) {
+      const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = { reportDate: "", branch: "", brands: emptyBrands(), matchedRows: 0, warnings: [] };
+      let currentBrand = null;
+
+      for (const line of lines) {
+        const dateMatch = line.match(/^(?:التاريخ|تاريخ)\s*[:：]\s*(.+)$/i);
+        if (dateMatch) {
+          const iso = normalizeDateToISO(dateMatch[1]);
+          if (iso) result.reportDate = iso;
+          else result.warnings.push(`تعذر التعرف على التاريخ: ${dateMatch[1]}`);
+          continue;
+        }
+        const branchMatch = line.match(/^(?:الفرع|فرع)\s*[:：]\s*(.+)$/i);
+        if (branchMatch) {
+          result.branch = branchMatch[1].trim();
+          continue;
+        }
+        const brandMatch = line.match(/^\[(.+?)\]$/);
+        if (brandMatch) {
+          currentBrand = normalizeBrandKey(brandMatch[1]);
+          if (!currentBrand) result.warnings.push(`براند غير معروف: ${brandMatch[1]}`);
+          continue;
+        }
+        if (currentBrand && line.includes("|")) {
+          const parts = line.split("|").map(p => p.trim());
+          if (parts.length >= 3) {
+            const outletKey = normalizeOutletKey(parts[0]);
+            const netSales = Number(parts[1].replace(/[,،\s]/g, ""));
+            const ordersCount = parseInt(parts[2].replace(/[^\d]/g, ""), 10);
+            if (outletKey && !Number.isNaN(netSales) && !Number.isNaN(ordersCount)) {
+              result.brands[currentBrand][outletKey] = { netSales, ordersCount };
+              result.matchedRows += 1;
+            } else {
+              result.warnings.push(`سطر غير مكتمل: ${line}`);
+            }
+          }
+        }
+      }
+      return result;
+    }
+
+    // ==========================================
+    // 3. الحالة والحفظ المحلي
+    // ==========================================
+    const STORAGE_KEY = "matami_state_v1";
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      activeDate: "",
+      reports: {},
+      expiry: [],
+      recipes: [
+        { name: "خلطة بيتزا (دفعة)", items: [{ n: "دقيق", g: 1000 }, { n: "ماء", g: 600 }, { n: "خميرة", g: 15 }] },
+        { name: "صوص شيدر (دفعة)", items: [{ n: "جبن شيدر", g: 500 }, { n: "حليب", g: 300 }, { n: "زبدة", g: 60 }] }
+      ]
+    };
+
+    function persistLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showStatus(msg, type = "ok") {
+      const el = document.getElementById("targetStatus");
+      el.textContent = msg;
+      el.className = `status-msg show ${type}`;
+    }
+
+    function getActiveReport() {
+      const d = document.getElementById("reportDateInput").value || state.activeDate;
+      if (!d) return { reportDate: "", branch: document.getElementById("branchInput").value || "", brands: emptyBrands() };
+      if (!state.reports[d]) {
+        state.reports[d] = { reportDate: d, branch: document.getElementById("branchInput").value || "", brands: emptyBrands() };
+      }
+      return state.reports[d];
+    }
+
+    function renderTargets() {
+      const sel = document.getElementById("savedDatesSelect");
+      const dates = Object.keys(state.reports).sort().reverse();
+      sel.innerHTML = `<option value="">سجل التواريخ (${dates.length})</option>` + dates.map(d => `<option value="${d}">${d}</option>`).join("");
+
+      const rep = getActiveReport();
+      if (rep.reportDate) document.getElementById("reportDateInput").value = rep.reportDate;
+      if (rep.branch) document.getElementById("branchInput").value = rep.branch;
+
+      let totalSales = 0, totalOrders = 0;
+      const brandTotals = {};
+
+      const container = document.getElementById("brandsTables");
+      container.innerHTML = "";
+
+      for (const [brandKey, labelAr] of [["MoreIn", "MoreIn (موران)"], ["Pizza King", "Pizza King (بيتزا كينج)"]]) {
+        let bSales = 0, bOrders = 0;
+        const rowsHtml = OUTLETS.map(o => {
+          const cell = rep.brands[brandKey][o.key] || { netSales: 0, ordersCount: 0 };
+          bSales += Number(cell.netSales) || 0;
+          bOrders += Number(cell.ordersCount) || 0;
+          const avg = cell.ordersCount ? (cell.netSales / cell.ordersCount).toFixed(2) : "0.00";
+          return `
+            <tr>
+              <td>${o.label}</td>
+              <td><input type="number" step="0.01" value="${cell.netSales}" data-brand="${brandKey}" data-outlet="${o.key}" data-field="netSales" /></td>
+              <td><input type="number" step="1" value="${cell.ordersCount}" data-brand="${brandKey}" data-outlet="${o.key}" data-field="ordersCount" /></td>
+              <td>${avg}</td>
+            </tr>
+          `;
+        }).join("");
+
+        brandTotals[brandKey] = bSales;
+        totalSales += bSales;
+        totalOrders += bOrders;
+
+        const block = document.createElement("div");
+        block.style.marginBottom = "12px";
+        block.innerHTML = `
+          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+            <strong>${labelAr}</strong>
+            <span class="muted">إجمالي: ${bSales.toFixed(2)} | طلبات: ${bOrders}</span>
+          </div>
+          <table>
+            <thead><tr><th>المنفذ</th><th>صافي المبيعات</th><th>عدد الطلبات</th><th>متوسط الشيك</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+        container.appendChild(block);
+      }
+
+      document.getElementById("kpiSales").textContent = totalSales.toFixed(2);
+      document.getElementById("kpiOrders").textContent = totalOrders;
+      document.getElementById("kpiMoreIn").textContent = (brandTotals.MoreIn || 0).toFixed(2);
+      document.getElementById("kpiPizza").textContent = (brandTotals["Pizza King"] || 0).toFixed(2);
+
+      container.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const d = document.getElementById("reportDateInput").value;
+          if (!d) return showStatus("اختر تاريخ التقرير أولاً قبل التعديل.", "warn");
+          const r = getActiveReport();
+          const { brand, outlet, field } = inp.dataset;
+          r.brands[brand][outlet][field] = field === "ordersCount" ? parseInt(inp.value || "0", 10) : Number(inp.value || "0");
+          persistLocal();
+          renderTargets();
+        });
+      });
+    }
+
+    document.getElementById("parseBtn").addEventListener("click", () => {
+      const raw = document.getElementById("reportPasteInput").value;
+      const parsed = parseSalesReportText(raw);
+      const targetDate = parsed.reportDate || document.getElementById("reportDateInput").value;
+
+      if (!targetDate) {
+        return showStatus("اكتب سطر (التاريخ: YYYY-MM-DD) في النص أو اختر التاريخ يدوياً.", "warn");
+      }
+
+      state.activeDate = targetDate;
+      state.reports[targetDate] = {
+        reportDate: targetDate,
+        branch: parsed.branch || document.getElementById("branchInput").value || "",
+        brands: parsed.brands
+      };
+      document.getElementById("reportDateInput").value = targetDate;
+      if (parsed.branch) document.getElementById("branchInput").value = parsed.branch;
+
+      persistLocal();
+      renderTargets();
+
+      const warnTxt = parsed.warnings.length ? ` — تنبيهات: ${parsed.warnings.join(" | ")}` : "";
+      showStatus(`تم توزيع ${parsed.matchedRows} صفوف لتاريخ ${targetDate}${warnTxt}`, parsed.warnings.length ? "warn" : "ok");
+    });
+
+    document.getElementById("saveReportBtn").addEventListener("click", async () => {
+      const d = document.getElementById("reportDateInput").value;
+      if (!d) return showStatus("حدد تاريخ التقرير قبل الحفظ.", "warn");
+      const rep = getActiveReport();
+      rep.reportDate = d;
+      rep.branch = document.getElementById("branchInput").value.trim();
+      state.activeDate = d;
+      state.reports[d] = rep;
+      persistLocal();
+
+      if (firestoreDb) {
+        const docId = `${d}_${rep.branch || "default"}`.replace(/[\/\s]+/g, "_");
+        await firestoreDb.setDoc(firestoreDb.doc(firestoreDb.db, "matami_sales", docId), rep, { merge: true });
+        showStatus(`تم حفظ تقرير ${d} محلياً وفي Firestore.`, "ok");
+      } else {
+        showStatus(`تم حفظ تقرير ${d} محلياً (أضف FIREBASE_CONFIG للمزامنة السحابية).`, "ok");
+      }
+      renderTargets();
+    });
+
+    document.getElementById("copyTemplateBtn").addEventListener("click", async () => {
+      const tpl = [
+        "التاريخ: ",
+        "الفرع: ",
+        "",
+        "[MoreIn]",
+        "التوصيل | 0 | 0",
+        "الطاولات | 0 | 0",
+        "تيك اواي | 0 | 0",
+        "طلبات | 0 | 0",
+        "",
+        "[Pizza King]",
+        "التوصيل | 0 | 0",
+        "الطاولات | 0 | 0",
+        "تيك اواي | 0 | 0",
+        "طلبات | 0 | 0"
+      ].join("\n");
+      try { await navigator.clipboard.writeText(tpl); showStatus("تم نسخ القالب الفاضي.", "ok"); }
+      catch { document.getElementById("reportPasteInput").value = tpl; showStatus("تم وضع القالب الفاضي في المربع.", "ok"); }
+    });
+
+    document.getElementById("clearPasteBtn").addEventListener("click", () => {
+      document.getElementById("reportPasteInput").value = "";
+      document.getElementById("targetStatus").className = "status-msg";
+    });
+
+    document.getElementById("savedDatesSelect").addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      state.activeDate = e.target.value;
+      document.getElementById("reportDateInput").value = e.target.value;
+      renderTargets();
+    });
+
+    // ==========================================
+    // 4. الصلاحيات والريسبي والتنقل
+    // ==========================================
+    document.getElementById("addExpBtn").addEventListener("click", () => {
+      const name = document.getElementById("expName").value.trim();
+      const cat = document.getElementById("expCat").value;
+      const dt = document.getElementById("expDate").value;
+      if (!name || !dt) return;
+      state.expiry.push({ id: Date.now(), name, cat, expiresAt: new Date(dt).getTime() });
+      document.getElementById("expName").value = "";
+      persistLocal();
+      renderExpiry();
+    });
+
+    function renderExpiry() {
+      const now = Date.now();
+      const body = document.getElementById("expBody");
+      body.innerHTML = state.expiry.map(item => {
+        const diff = item.expiresAt - now;
+        const hrs = Math.floor(diff / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.max(0, Math.floor((diff % 60000) / 1000));
+        const pill = diff <= 0 ? `<span class="pill bad">منتهي</span>` : diff < 86400000 ? `<span class="pill warn">قريب</span>` : `<span class="pill ok">سليم</span>`;
+        const txt = diff <= 0 ? "00:00:00" : `${hrs}س ${mins}د ${secs}ث`;
+        return `<tr><td>${item.name}</td><td>${item.cat}</td><td>${txt}</td><td>${pill}</td><td><button class="danger" onclick="delExp(${item.id})">حذف</button></td></tr>`;
+      }).join("") || `<tr><td colspan="5" class="muted">لا توجد أصناف مسجلة</td></tr>`;
+    }
+
+    window.delExp = (id) => {
+      state.expiry = state.expiry.filter(x => x.id !== id);
+      persistLocal();
+      renderExpiry();
+    };
+
+    function renderRecipes() {
+      const f = Math.max(0.1, Number(document.getElementById("batchFactor").value || 1));
+      document.getElementById("recipesList").innerHTML = state.recipes.map(r => `
+        <div class="kpi">
+          <strong>${r.name}</strong>
+          <ul style="margin-top:8px;padding-right:18px;display:grid;gap:4px">
+            ${r.items.map(i => `<li>${i.n}: ${(i.g * f).toFixed(0)} جم</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+    }
+    document.getElementById("batchFactor").addEventListener("input", renderRecipes);
+
+    document.querySelectorAll(".bottom-nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["targets", "expiry", "recipes"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        });
+      });
+    });
+
+    setInterval(() => {
+      document.getElementById("clockText").textContent = new Date().toLocaleString("ar-EG");
+      if (!document.getElementById("tab-expiry").classList.contains("hidden")) renderExpiry();
+    }, 1000);
+
+    initFirebaseIfConfigured();
+    renderTargets();
+    renderExpiry();
+    renderRecipes();
+  </script>
+</body>
+</html>
