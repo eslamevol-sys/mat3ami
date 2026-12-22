@@ -437,7 +437,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي <small style="color:var(--accent);">v8.8</small></h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.9</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -638,6 +638,13 @@
           <h2 id="custFormTitle">إضافة / تعديل عميل</h2>
           <button id="cancelEditCustBtn" type="button" class="hidden">إلغاء التعديل</button>
         </div>
+
+        <div class="row-actions" style="margin-bottom:10px;">
+          <button id="custOcrBtn" type="button" class="small warn-btn">تصوير / رفع كارت عميل (OCR)</button>
+          <input id="custOcrInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <span id="custOcrStatus" style="color:var(--muted); font-size:0.8rem;"></span>
+        </div>
+
         <form id="customerForm">
           <div class="grid">
             <label>اسم العميل <input id="custName" type="text" placeholder="مثال: أستاذ محمود" required /></label>
@@ -1409,6 +1416,25 @@
       return digits;
     }
 
+    function parseCustomerFromText(rawText) {
+      const clean = normalizeDigits(rawText || "");
+      const lines = clean.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const phoneMatch = clean.match(/(?:\+?20[\s-]?)?0?1[0125]\d[\s-]?\d{3}[\s-]?\d{4}/);
+      const phone = phoneMatch ? phoneMatch[0].replace(/\D/g, "").replace(/^20/, "0") : "";
+      const addressKeywords = /(شارع|ش\.|عمارة|برج|دور|شقة|منطقة|حي|الخصوص|الرحاب|مدينة|ميدان|طريق|جسر|محور|بلوك)/i;
+      const addrLines = lines.filter((l) => addressKeywords.test(l) && l !== phoneMatch?.[0]);
+      const address = addrLines.join(" — ");
+      const nameLine = lines.find((l) => {
+        const digitsOnly = l.replace(/\D/g, "");
+        if (digitsOnly.length >= 8) return false;
+        if (addressKeywords.test(l)) return false;
+        return /[\u0600-\u06FFa-zA-Z]{2,}/.test(l);
+      }) || "";
+      if (nameLine) el("custName").value = nameLine.replace(/^(الاسم|اسم العميل|عميل)\s*[:：-]?\s*/i, "").trim();
+      if (phone) el("custPhone").value = phone;
+      if (address) el("custAddress").value = address;
+    }
+
     function renderCustomers() {
       const q = (el("custSearchInput")?.value || "").trim().toLowerCase();
       const tierFilter = el("custTierFilter")?.value || "all";
@@ -1582,6 +1608,22 @@
       finally { e.target.value = ""; }
     });
 
+    el("custOcrBtn").addEventListener("click", () => el("custOcrInput").click());
+    el("custOcrInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try {
+        el("custOcrStatus").textContent = "جاري قراءة الكارت...";
+        const Tesseract = await loadTesseract();
+        const { data } = await Tesseract.recognize(file, "ara+eng");
+        parseCustomerFromText(data?.text || "");
+        el("custOcrStatus").textContent = "تمت التعبئة — راجع الاسم والرقم والعنوان ثم احفظ";
+        showToast("تم استخراج بيانات العميل من الصورة");
+      } catch {
+        el("custOcrStatus").textContent = "تعذر قراءة الصورة";
+        showToast("فشل OCR على الصورة");
+      } finally { e.target.value = ""; }
+    });
+
     function buildTargetRecordFromForm() {
       const channels = {
         delivery: { sales: Number(el("delSales").value || 0), count: Number(el("delCount").value || 0) },
@@ -1635,7 +1677,7 @@
         ctx.fillStyle = accent; ctx.font = `700 20px ${font}`; ctx.fillText(`الحصة من يوم الفرعين: ${(share * 100).toFixed(1)}%`, x + w - 28, y + 284);
       };
       drawCard(556, 172, 460, 326, "مطعم موران", moran, "#10b981"); drawCard(64, 172, 460, 326, "مطعم بيتزا كينج", pizza, "#f59e0b");
-      ctx.fillStyle = "#8ea89e"; ctx.font = `600 19px ${font}`; ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.8", 1016, 566);
+      ctx.fillStyle = "#8ea89e"; ctx.font = `600 19px ${font}`; ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.9", 1016, 566);
       const link = document.createElement("a"); link.download = `mat3ami-daily-both-${targetDate}.png`; link.href = canvas.toDataURL("image/png"); link.click(); showToast("تم تصدير تقرير اليوم للمطعمين");
     }
 
