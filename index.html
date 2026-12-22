@@ -4,38 +4,57 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مطعمي — إدارة الصلاحيات والتارجت والريسبي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0c0f0d;
-      --card: #161b18;
-      --card-2: #1e2521;
-      --border: #2b352f;
-      --text: #f3f6f4;
-      --muted: #9aa79f;
-      --green: #16a34a;
-      --green-soft: rgba(22, 163, 74, 0.16);
-      --red: #dc2626;
-      --red-soft: rgba(220, 38, 38, 0.16);
-      --amber: #d97706;
-      --amber-soft: rgba(217, 119, 6, 0.16);
+      --bg: #070a09;
+      --bg-grad: radial-gradient(circle at 85% -10%, rgba(16, 185, 129, 0.22), transparent 45%),
+                 radial-gradient(circle at 10% 10%, rgba(239, 68, 68, 0.12), transparent 40%),
+                 #070a09;
+      --card: rgba(18, 25, 22, 0.92);
+      --card-2: #17211d;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #9fb0a8;
+      --green: #10b981;
+      --green-2: #059669;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    body.light {
+      --bg: #f1f5f3;
+      --bg-grad: radial-gradient(circle at 90% 0%, rgba(16, 185, 129, 0.14), transparent 45%), #f1f5f3;
+      --card: #ffffff;
+      --card-2: #f4f7f5;
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #52606d;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
+      font-family: "Cairo", system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      background: var(--bg-grad);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 92px;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(12, 15, 13, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(7, 10, 9, 0.82);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
@@ -43,56 +62,77 @@
       justify-content: space-between;
       gap: 10px;
     }
+    body.light header { background: rgba(255, 255, 255, 0.88); }
 
-    .brand-title { font-size: 1.15rem; font-weight: 800; }
-    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-dot {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--green), #047857);
+      display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 1.05rem;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 900; line-height: 1.1; }
+    .brand-sub { font-size: 0.74rem; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
 
     .badge {
-      font-size: 0.75rem;
-      padding: 5px 10px;
+      font-size: 0.74rem;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--card-2);
       color: var(--muted);
       white-space: nowrap;
+      font-weight: 700;
     }
-    .badge.ok { color: #86efac; border-color: rgba(22,163,74,0.45); background: var(--green-soft); }
+    .badge.ok { color: #6ee7b7; border-color: rgba(16,185,129,0.45); background: var(--green-soft); }
+    body.light .badge.ok { color: #047857; }
 
-    main { max-width: 920px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    main { max-width: 960px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 20px;
+      padding: 16px;
       display: grid;
-      gap: 12px;
+      gap: 13px;
+      box-shadow: var(--shadow);
     }
 
-    .card-title { font-size: 1rem; font-weight: 700; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
+    .card-title { font-size: 1.02rem; font-weight: 800; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 
-    @media (max-width: 680px) {
-      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 440px) {
+      .grid-4 { grid-template-columns: 1fr; }
     }
 
-    label { display: grid; gap: 5px; font-size: 0.82rem; color: var(--muted); }
+    label { display: grid; gap: 6px; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
 
     input, select, textarea {
       width: 100%;
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
+      border-radius: 13px;
+      padding: 10px 12px;
       font-size: 0.92rem;
+      font-family: inherit;
       outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    textarea { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.5; }
-    input:focus, select:focus, textarea:focus { border-color: var(--green); }
+    textarea { min-height: 155px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.55; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
 
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
@@ -100,77 +140,124 @@
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 13px;
+      border-radius: 13px;
+      padding: 10px 14px;
       font-size: 0.88rem;
-      font-weight: 700;
+      font-weight: 800;
+      font-family: inherit;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    button.primary { background: var(--green); border-color: var(--green); color: #fff; }
-    button.danger { background: var(--red-soft); border-color: rgba(220,38,38,0.45); color: #fca5a5; }
-    button.active { border-color: var(--green); background: var(--green-soft); color: #bbf7d0; }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: linear-gradient(135deg, var(--green), var(--green-2));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+    }
+    button.danger { background: var(--red-soft); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+    body.light button.danger { color: #b91c1c; }
+    button.active {
+      border-color: rgba(16,185,129,0.55);
+      background: var(--green-soft);
+      color: #6ee7b7;
+    }
+    body.light button.active { color: #047857; }
 
     .kpi {
+      position: relative;
+      overflow: hidden;
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      gap: 4px;
     }
-    .kpi .val { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
+    .kpi::after {
+      content: "";
+      position: absolute;
+      width: 68px; height: 68px; border-radius: 50%;
+      left: -20px; bottom: -26px;
+      background: var(--green-soft);
+    }
+    .kpi .val { font-size: 1.32rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: right; }
-    th { color: var(--muted); font-weight: 700; }
+    .brand-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
 
-    .status-msg { font-size: 0.84rem; padding: 8px 10px; border-radius: 10px; display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 6px; text-align: center; }
+    th:first-child, td:first-child { text-align: right; font-weight: 700; }
+    th { color: var(--muted); font-weight: 800; font-size: 0.78rem; }
+    td input { padding: 7px 8px; border-radius: 10px; text-align: center; font-variant-numeric: tabular-nums; }
+
+    .status-msg { font-size: 0.84rem; padding: 10px 12px; border-radius: 13px; display: none; font-weight: 700; }
     .status-msg.show { display: block; }
-    .status-msg.ok { background: var(--green-soft); color: #bbf7d0; border: 1px solid rgba(22,163,74,0.4); }
-    .status-msg.warn { background: var(--amber-soft); color: #fde68a; border: 1px solid rgba(217,119,6,0.4); }
+    .status-msg.ok { background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .status-msg.warn { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    body.light .status-msg.ok { color: #047857; }
+    body.light .status-msg.warn { color: #b45309; }
 
     .bottom-nav {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: rgba(12, 15, 13, 0.96);
-      border-top: 1px solid var(--border);
+      bottom: 10px; left: 12px; right: 12px;
+      max-width: 936px; margin: 0 auto;
+      background: rgba(15, 22, 19, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding: 6px 8px;
+      padding: 6px;
       gap: 6px;
       z-index: 30;
+      box-shadow: var(--shadow);
     }
-    .bottom-nav button { padding: 10px 6px; border-radius: 10px; }
+    body.light .bottom-nav { background: rgba(255, 255, 255, 0.94); }
+    .bottom-nav button { padding: 10px 6px; border-radius: 14px; }
 
     .hidden { display: none !important; }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; }
-    .pill.ok { background: var(--green-soft); color: #86efac; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .pill.ok { background: var(--green-soft); color: #6ee7b7; }
     .pill.warn { background: var(--amber-soft); color: #fcd34d; }
     .pill.bad { background: var(--red-soft); color: #fca5a5; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <div class="brand-title">مطعمي</div>
-      <div class="brand-sub" id="clockText">جارٍ التحميل...</div>
+    <div class="brand-wrap">
+      <div class="logo-dot">م</div>
+      <div>
+        <div class="brand-title">مطعمي</div>
+        <div class="brand-sub" id="clockText">جارٍ التحميل...</div>
+      </div>
     </div>
-    <span class="badge" id="cloudBadge">محلي (جاهز لـ Firebase)</span>
+    <div class="header-actions">
+      <button id="themeToggleBtn" type="button" title="تبديل المظهر">فاتح</button>
+      <span class="badge" id="cloudBadge">محلي</span>
+    </div>
   </header>
 
   <main>
-    <!-- تبويب التارجت -->
     <section id="tab-targets" class="grid">
       <div class="card">
         <div class="row" style="justify-content:space-between">
           <div>
-            <div class="card-title">توزيع تقرير المبيعات (نص منسوخ → توزيع تلقائي)</div>
-            <div class="muted">بدون تاريخ ثابت: يلتقط التاريخ من النص أو من حقل التاريخ المختار</div>
+            <div class="card-title">توزيع تقرير المبيعات</div>
+            <div class="muted">يلتقط التاريخ والفرع تلقائياً من النص أو الحقول</div>
           </div>
           <select id="savedDatesSelect" style="max-width:210px"></select>
         </div>
 
         <div class="grid-2">
           <label>
-            تاريخ التقرير (ديناميكي)
+            تاريخ التقرير
             <input type="date" id="reportDateInput" />
           </label>
           <label>
@@ -180,8 +267,8 @@
         </div>
 
         <label>
-          الصق النص المنظم هنا (يبدأ فارغاً بدون أي بيانات افتراضية)
-          <textarea id="reportPasteInput" placeholder="التاريخ: 2026-12-18&#10;الفرع: الرحاب&#10;&#10;[MoreIn]&#10;التوصيل | 8208.70 | 17&#10;الطاولات | 5374.40 | 9&#10;تيك اواي | 5314.94 | 13&#10;طلبات | 8987.73 | 26&#10;&#10;[Pizza King]&#10;التوصيل | 16506.14 | 30&#10;الطاولات | 4737.48 | 6&#10;تيك اواي | 2380.70 | 5&#10;طلبات | 20554.16 | 40"></textarea>
+          النص المنظم للنسخ واللصق
+          <textarea id="reportPasteInput" placeholder="التاريخ: 2026-12-22&#10;الفرع: الرحاب&#10;&#10;[MoreIn]&#10;التوصيل | 0 | 0&#10;الطاولات | 0 | 0&#10;تيك اواي | 0 | 0&#10;طلبات | 0 | 0&#10;&#10;[Pizza King]&#10;التوصيل | 0 | 0&#10;الطاولات | 0 | 0&#10;تيك اواي | 0 | 0&#10;طلبات | 0 | 0"></textarea>
         </label>
 
         <div class="row">
@@ -195,19 +282,18 @@
       </div>
 
       <div class="grid-4">
-        <div class="kpi"><div class="muted">إجمالي صافي المبيعات</div><div class="val" id="kpiSales">0.00</div></div>
-        <div class="kpi"><div class="muted">إجمالي الطلبات</div><div class="val" id="kpiOrders">0</div></div>
-        <div class="kpi"><div class="muted">MoreIn (موران)</div><div class="val" id="kpiMoreIn">0.00</div></div>
-        <div class="kpi"><div class="muted">Pizza King</div><div class="val" id="kpiPizza">0.00</div></div>
+        <div class="kpi"><span class="muted">إجمالي صافي المبيعات</span><span class="val" id="kpiSales">0.00</span></div>
+        <div class="kpi"><span class="muted">إجمالي الطلبات</span><span class="val" id="kpiOrders">0</span></div>
+        <div class="kpi"><span class="muted">MoreIn (موران)</span><span class="val" id="kpiMoreIn">0.00</span></div>
+        <div class="kpi"><span class="muted">Pizza King</span><span class="val" id="kpiPizza">0.00</span></div>
       </div>
 
       <div class="card">
-        <div class="card-title">مراجعة البيانات الموزعة (صافي المبيعات + عدد الطلبات)</div>
+        <div class="card-title">مراجعة البيانات الموزعة</div>
         <div id="brandsTables"></div>
       </div>
     </section>
 
-    <!-- تبويب الصلاحيات -->
     <section id="tab-expiry" class="hidden">
       <div class="card">
         <div class="card-title">إضافة صنف للصلاحية</div>
@@ -228,7 +314,6 @@
       </div>
     </section>
 
-    <!-- تبويب الريسبي -->
     <section id="tab-recipes" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between">
@@ -247,9 +332,6 @@
   </nav>
 
   <script>
-    // ==========================================
-    // 1. إعدادات Firebase (مشروع Eslam)
-    // ==========================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDB0KB4985-beEwWn_Aieg1DYBmmv1pC0Q",
       authDomain: "eslam-eef20.firebaseapp.com",
@@ -275,9 +357,7 @@
         badge.textContent = "متصل بـ Firebase";
         badge.classList.add("ok");
         await syncReportsFromFirestore();
-      } catch (e) {
-        console.warn("Firebase init skipped:", e);
-      }
+      } catch (e) { console.warn(e); }
     }
 
     async function syncReportsFromFirestore() {
@@ -286,20 +366,13 @@
         const snap = await firestoreDb.getDocs(firestoreDb.collection(firestoreDb.db, "matami_sales"));
         snap.forEach((docSnap) => {
           const data = docSnap.data();
-          if (data && data.reportDate) {
-            state.reports[data.reportDate] = data;
-          }
+          if (data && data.reportDate) state.reports[data.reportDate] = data;
         });
         persistLocal();
         renderTargets();
-      } catch (e) {
-        console.warn("Firestore sync skipped:", e);
-      }
+      } catch (e) { console.warn(e); }
     }
 
-    // ==========================================
-    // 2. دوال التوزيع (Parser) بدون أي بيانات ثابتة
-    // ==========================================
     const OUTLETS = [
       { key: "delivery", label: "التوصيل" },
       { key: "dineIn", label: "الطاولات" },
@@ -357,10 +430,7 @@
           continue;
         }
         const branchMatch = line.match(/^(?:الفرع|فرع)\s*[:：]\s*(.+)$/i);
-        if (branchMatch) {
-          result.branch = branchMatch[1].trim();
-          continue;
-        }
+        if (branchMatch) { result.branch = branchMatch[1].trim(); continue; }
         const brandMatch = line.match(/^\[(.+?)\]$/);
         if (brandMatch) {
           currentBrand = normalizeBrandKey(brandMatch[1]);
@@ -376,20 +446,16 @@
             if (outletKey && !Number.isNaN(netSales) && !Number.isNaN(ordersCount)) {
               result.brands[currentBrand][outletKey] = { netSales, ordersCount };
               result.matchedRows += 1;
-            } else {
-              result.warnings.push(`سطر غير مكتمل: ${line}`);
-            }
+            } else result.warnings.push(`سطر غير مكتمل: ${line}`);
           }
         }
       }
       return result;
     }
 
-    // ==========================================
-    // 3. الحالة والحفظ المحلي
-    // ==========================================
     const STORAGE_KEY = "matami_state_v1";
     const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      theme: "dark",
       activeDate: "",
       reports: {},
       expiry: [],
@@ -399,9 +465,19 @@
       ]
     };
 
-    function persistLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function applyTheme() {
+      const isLight = state.theme === "light";
+      document.body.classList.toggle("light", isLight);
+      document.getElementById("themeToggleBtn").textContent = isLight ? "داكن" : "فاتح";
     }
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      persistLocal();
+      applyTheme();
+    });
+
+    function persistLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
     function showStatus(msg, type = "ok") {
       const el = document.getElementById("targetStatus");
@@ -429,7 +505,6 @@
 
       let totalSales = 0, totalOrders = 0;
       const brandTotals = {};
-
       const container = document.getElementById("brandsTables");
       container.innerHTML = "";
 
@@ -455,11 +530,11 @@
         totalOrders += bOrders;
 
         const block = document.createElement("div");
-        block.style.marginBottom = "12px";
+        block.className = "brand-box";
         block.innerHTML = `
-          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
             <strong>${labelAr}</strong>
-            <span class="muted">إجمالي: ${bSales.toFixed(2)} | طلبات: ${bOrders}</span>
+            <span class="pill ok">${bSales.toFixed(2)} | ${bOrders} طلب</span>
           </div>
           <table>
             <thead><tr><th>المنفذ</th><th>صافي المبيعات</th><th>عدد الطلبات</th><th>متوسط الشيك</th></tr></thead>
@@ -477,7 +552,7 @@
       container.querySelectorAll("input").forEach(inp => {
         inp.addEventListener("change", () => {
           const d = document.getElementById("reportDateInput").value;
-          if (!d) return showStatus("اختر تاريخ التقرير أولاً قبل التعديل.", "warn");
+          if (!d) return showStatus("اختر تاريخ التقرير أولاً.", "warn");
           const r = getActiveReport();
           const { brand, outlet, field } = inp.dataset;
           r.brands[brand][outlet][field] = field === "ordersCount" ? parseInt(inp.value || "0", 10) : Number(inp.value || "0");
@@ -488,14 +563,9 @@
     }
 
     document.getElementById("parseBtn").addEventListener("click", () => {
-      const raw = document.getElementById("reportPasteInput").value;
-      const parsed = parseSalesReportText(raw);
+      const parsed = parseSalesReportText(document.getElementById("reportPasteInput").value);
       const targetDate = parsed.reportDate || document.getElementById("reportDateInput").value;
-
-      if (!targetDate) {
-        return showStatus("اكتب سطر (التاريخ: YYYY-MM-DD) في النص أو اختر التاريخ يدوياً.", "warn");
-      }
-
+      if (!targetDate) return showStatus("اكتب (التاريخ: YYYY-MM-DD) أو اختره من الحقل.", "warn");
       state.activeDate = targetDate;
       state.reports[targetDate] = {
         reportDate: targetDate,
@@ -504,12 +574,9 @@
       };
       document.getElementById("reportDateInput").value = targetDate;
       if (parsed.branch) document.getElementById("branchInput").value = parsed.branch;
-
       persistLocal();
       renderTargets();
-
-      const warnTxt = parsed.warnings.length ? ` — تنبيهات: ${parsed.warnings.join(" | ")}` : "";
-      showStatus(`تم توزيع ${parsed.matchedRows} صفوف لتاريخ ${targetDate}${warnTxt}`, parsed.warnings.length ? "warn" : "ok");
+      showStatus(`تم توزيع ${parsed.matchedRows} صفوف لتاريخ ${targetDate}`, parsed.warnings.length ? "warn" : "ok");
     });
 
     document.getElementById("saveReportBtn").addEventListener("click", async () => {
@@ -521,36 +588,22 @@
       state.activeDate = d;
       state.reports[d] = rep;
       persistLocal();
-
       if (firestoreDb) {
         const docId = `${d}_${rep.branch || "default"}`.replace(/[\/\s]+/g, "_");
         await firestoreDb.setDoc(firestoreDb.doc(firestoreDb.db, "matami_sales", docId), rep, { merge: true });
         showStatus(`تم حفظ تقرير ${d} محلياً وفي Firestore.`, "ok");
-      } else {
-        showStatus(`تم حفظ تقرير ${d} محلياً (أضف FIREBASE_CONFIG للمزامنة السحابية).`, "ok");
-      }
+      } else showStatus(`تم حفظ تقرير ${d} محلياً.`, "ok");
       renderTargets();
     });
 
     document.getElementById("copyTemplateBtn").addEventListener("click", async () => {
       const tpl = [
-        "التاريخ: ",
-        "الفرع: ",
-        "",
-        "[MoreIn]",
-        "التوصيل | 0 | 0",
-        "الطاولات | 0 | 0",
-        "تيك اواي | 0 | 0",
-        "طلبات | 0 | 0",
-        "",
-        "[Pizza King]",
-        "التوصيل | 0 | 0",
-        "الطاولات | 0 | 0",
-        "تيك اواي | 0 | 0",
-        "طلبات | 0 | 0"
+        "التاريخ: ", "الفرع: ", "", "[MoreIn]",
+        "التوصيل | 0 | 0", "الطاولات | 0 | 0", "تيك اواي | 0 | 0", "طلبات | 0 | 0", "",
+        "[Pizza King]", "التوصيل | 0 | 0", "الطاولات | 0 | 0", "تيك اواي | 0 | 0", "طلبات | 0 | 0"
       ].join("\n");
       try { await navigator.clipboard.writeText(tpl); showStatus("تم نسخ القالب الفاضي.", "ok"); }
-      catch { document.getElementById("reportPasteInput").value = tpl; showStatus("تم وضع القالب الفاضي في المربع.", "ok"); }
+      catch { document.getElementById("reportPasteInput").value = tpl; }
     });
 
     document.getElementById("clearPasteBtn").addEventListener("click", () => {
@@ -565,9 +618,6 @@
       renderTargets();
     });
 
-    // ==========================================
-    // 4. الصلاحيات والريسبي والتنقل
-    // ==========================================
     document.getElementById("addExpBtn").addEventListener("click", () => {
       const name = document.getElementById("expName").value.trim();
       const cat = document.getElementById("expCat").value;
@@ -628,6 +678,7 @@
       if (!document.getElementById("tab-expiry").classList.contains("hidden")) renderExpiry();
     }, 1000);
 
+    applyTheme();
     initFirebaseIfConfigured();
     renderTargets();
     renderExpiry();
