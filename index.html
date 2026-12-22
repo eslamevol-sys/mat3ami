@@ -475,7 +475,7 @@
               <input id="expArrivalDate" type="date" required />
             </label>
             <label>
-              تاريخ الانتهاء (تلقائي)
+              تاريخ الانتهاء (تلقائي — ناقص يوم)
               <input id="expDate" type="date" required />
             </label>
           </div>
@@ -737,10 +737,12 @@
       return `${y}-${m}-${day}`;
     }
 
+    // طرح يوم من المدة لأن يوم الوصول/الكتابة يُحتسب ضمن الصلاحية
     function addDaysToDate(dateStr, days) {
       if (!dateStr) return "";
       const [y, m, d] = dateStr.split("-").map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + Number(days || 0)));
+      const effectiveDays = Math.max(0, Number(days || 0) - 1);
+      const dt = new Date(Date.UTC(y, m - 1, d + effectiveDays));
       return dt.toISOString().slice(0, 10);
     }
 
@@ -761,7 +763,7 @@
     }
 
     function getDeliveryDayCode() {
-      const day = new Date().getDay(); // 6 = السبت, 2 = الثلاثاء
+      const day = new Date().getDay();
       if (day === 6) return "sat";
       if (day === 2) return "tue";
       return null;
@@ -1084,7 +1086,6 @@
       }[m]));
     }
 
-    // التنقل السفلي
     const TABS = ["summary", "items", "expiry", "targets", "recipes", "backup"];
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1104,7 +1105,6 @@
       persist();
     });
 
-    // إضافة قسم وصنف ثابت
     el("addDeptForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const dept = el("newDeptName").value.trim();
@@ -1139,7 +1139,6 @@
       persist();
     });
 
-    // الصلاحيات
     el("deptFilterChips").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-dept-filter]");
       if (!btn) return;
@@ -1167,7 +1166,6 @@
       showToast(`تم تسجيل ${preset.name}`);
     });
 
-    // تسجيل طلبية جماعية (السبت / الثلاثاء)
     function openBatchModal() {
       const code = getDeliveryDayCode();
       const arrival = todayISO();
@@ -1211,7 +1209,6 @@
       }
     });
 
-    // علامة الصح للتجديد
     el("expiryTableBody").addEventListener("click", (e) => {
       const doneBtn = e.target.closest("[data-done-exp]");
       if (doneBtn) {
@@ -1276,7 +1273,6 @@
       el("renewModal").classList.add("hidden");
     });
 
-    // التارجت
     el("targetForm").addEventListener("submit", (e) => {
       e.preventDefault();
       state.targets.unshift({
@@ -1297,7 +1293,6 @@
       persist();
     });
 
-    // الريسبي
     el("recipeForm").addEventListener("submit", (e) => {
       e.preventDefault();
       state.recipes.unshift({
@@ -1317,7 +1312,6 @@
       persist();
     });
 
-    // تصدير واستيراد JSON
     el("exportJsonBtn").addEventListener("click", () => {
       const now = new Date();
       const datePart = now.toISOString().slice(0, 10);
