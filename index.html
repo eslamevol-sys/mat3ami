@@ -60,7 +60,7 @@
     }
 
     .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 800; }
-    .brand small { color: var(--muted); font-size: 0.8rem; }
+    .brand small { color: var(--muted); font-size: 0.85rem; font-weight: 700; }
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
@@ -100,10 +100,17 @@
       color: #04130d;
       border: none;
     }
+    button.check {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+      padding: 6px 10px;
+    }
     button.danger {
       background: rgba(239, 68, 68, 0.15);
       color: #fca5a5;
       border-color: rgba(239, 68, 68, 0.4);
+      padding: 6px 10px;
     }
 
     /* شريط التبويبات السفلي الثابت */
@@ -144,9 +151,7 @@
       color: #34d399;
       border-color: rgba(16, 185, 129, 0.35);
     }
-    body.light .tab.active {
-      color: var(--accent-2);
-    }
+    body.light .tab.active { color: var(--accent-2); }
 
     .card {
       background: var(--surface);
@@ -155,7 +160,31 @@
       padding: 16px;
       margin-bottom: 14px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-head h2, .card h2 { margin: 0; font-size: 1.05rem; }
+    .card > h2 { margin-bottom: 12px; }
+
+    .alert-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .alert-pill.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
 
     .grid {
       display: grid;
@@ -204,7 +233,7 @@
     .status-exp { color: #f87171; font-weight: 700; }
 
     .hidden { display: none !important; }
-    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .toast {
       position: fixed;
       bottom: 84px;
@@ -227,6 +256,26 @@
       padding: 12px;
       margin-bottom: 10px;
     }
+
+    /* نافذة تجديد الصنف بعد علامة الصح */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
   </style>
 </head>
 <body>
@@ -234,7 +283,7 @@
     <header>
       <div class="brand">
         <h1>مطعمي</h1>
-        <small id="clockText">جاري التحميل...</small>
+        <small id="todayDateText">...</small>
       </div>
       <div class="controls">
         <button id="themeBtn" type="button">فاتح</button>
@@ -252,7 +301,7 @@
             <strong id="sumExpOk" class="status-ok">0</strong>
           </div>
           <div class="kpi">
-            <small>قريبة الانتهاء / منتهية</small>
+            <small>أصناف هتنتهي / منتهية</small>
             <strong id="sumExpAlert" class="status-warn">0</strong>
           </div>
           <div class="kpi">
@@ -312,7 +361,11 @@
             </label>
             <label>
               تاريخ الانتهاء
-              <input id="expDate" type="datetime-local" required />
+              <input id="expDate" type="date" required />
+            </label>
+            <label>
+              مدة الصلاحية (بالأيام — تُحسب تلقائياً)
+              <input id="expDays" type="number" min="0" step="1" placeholder="مثال: 7" />
             </label>
           </div>
           <button class="primary" type="submit">إضافة</button>
@@ -320,14 +373,17 @@
       </div>
 
       <div class="card">
-        <h2>العدّاد التنازلي الحي</h2>
+        <div class="card-head">
+          <h2>العدّاد التنازلي</h2>
+          <span id="expiryAlertBadge" class="alert-pill">0 صنف هينتهي</span>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th>الصنف</th>
                 <th>القسم</th>
-                <th>المتبقي</th>
+                <th>الانتهاء / المدة</th>
                 <th>الحالة</th>
                 <th>إجراء</th>
               </tr>
@@ -441,6 +497,29 @@
     </section>
   </div>
 
+  <!-- نافذة تجديد الصنف بعد علامة الصح -->
+  <div id="renewModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="margin:0 0 8px;">تم الانتهاء من الصنف</h2>
+      <p id="renewItemLabel" style="color:var(--muted); margin:0 0 12px; font-size:0.9rem;"></p>
+      <div class="grid" style="grid-template-columns:1fr 1fr;">
+        <label>
+          تاريخ الانتهاء الجديد
+          <input id="renewDate" type="date" />
+        </label>
+        <label>
+          مدة الصلاحية (أيام)
+          <input id="renewDays" type="number" min="0" step="1" />
+        </label>
+      </div>
+      <div class="row-actions">
+        <button id="renewSaveBtn" class="primary" type="button">إضافة بتاريخ جديد</button>
+        <button id="renewDeleteBtn" class="danger" type="button">حذف من القائمة</button>
+        <button id="renewCancelBtn" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <!-- شريط التبويبات السفلي -->
   <nav class="bottom-nav" aria-label="التنقل السفلي">
     <div class="bottom-nav-inner">
@@ -489,6 +568,7 @@
     let db = null;
     let cloudReady = false;
     let cloudTimer = null;
+    let renewIndex = null;
 
     let state = {
       updatedAt: new Date(0).toISOString(),
@@ -506,6 +586,31 @@
       t.classList.remove("hidden");
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function diffDaysFromToday(dateStr) {
+      if (!dateStr) return null;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const target = Date.UTC(y, m - 1, d);
+      const now = new Date();
+      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((target - today) / 86400000);
+    }
+
+    function addDaysToToday(days) {
+      const n = Number(days);
+      if (Number.isNaN(n)) return "";
+      const now = new Date();
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + n));
+      return d.toISOString().slice(0, 10);
     }
 
     function saveLocal() {
@@ -607,27 +712,34 @@
       el("themeBtn").textContent = state.theme === "light" ? "داكن" : "فاتح";
     }
 
-    function formatRemaining(isoStr) {
-      const diff = Date.parse(isoStr) - Date.now();
-      if (Number.isNaN(diff)) return { text: "-", cls: "", diff: Infinity };
-      if (diff <= 0) return { text: "منتهي", cls: "status-exp", diff };
-      const mins = Math.floor(diff / 60000);
-      const hours = Math.floor(mins / 60);
-      const days = Math.floor(hours / 24);
-      if (days > 0) return { text: `${days} يوم و ${hours % 24} س`, cls: days <= 2 ? "status-warn" : "status-ok", diff };
-      return { text: `${hours} س و ${mins % 60} د`, cls: "status-warn", diff };
+    function evaluateExpiry(item) {
+      const dateStr = (item.expiresAt || "").slice(0, 10);
+      const days = diffDaysFromToday(dateStr);
+      if (days === null || Number.isNaN(days)) {
+        return { days: Infinity, label: "-", status: "غير محدد", cls: "", isAlert: false };
+      }
+      if (days < 0) {
+        return { days, label: `${dateStr} (منتهي منذ ${Math.abs(days)} يوم)`, status: "منتهي", cls: "status-exp", isAlert: true };
+      }
+      if (days === 0) {
+        return { days, label: `${dateStr} (ينتهي اليوم)`, status: "ينتهي اليوم", cls: "status-exp", isAlert: true };
+      }
+      if (days <= 2) {
+        return { days, label: `${dateStr} (${days} يوم)`, status: "قريب الانتهاء", cls: "status-warn", isAlert: true };
+      }
+      return { days, label: `${dateStr} (${days} يوم)`, status: "سليم", cls: "status-ok", isAlert: false };
     }
 
     function renderSummary() {
       let okCount = 0;
       let alertCount = 0;
-      const sortedExpiry = [...state.expiry]
-        .map((item) => ({ ...item, rem: formatRemaining(item.expiresAt) }))
-        .sort((a, b) => a.rem.diff - b.rem.diff);
+      const evaluated = state.expiry
+        .map((item, idx) => ({ item, idx, info: evaluateExpiry(item) }))
+        .sort((a, b) => a.info.days - b.info.days);
 
-      sortedExpiry.forEach((item) => {
-        if (item.rem.cls === "status-ok") okCount++;
-        else alertCount++;
+      evaluated.forEach(({ info }) => {
+        if (info.isAlert) alertCount++;
+        else okCount++;
       });
 
       const totalSales = state.targets.reduce((acc, t) => acc + Number(t.sales || 0), 0);
@@ -642,42 +754,50 @@
       el("sumRecipes").textContent = state.recipes.length;
 
       const body = el("summaryExpiryBody");
-      if (!sortedExpiry.length) {
+      if (!evaluated.length) {
         body.innerHTML = '<tr><td colspan="4">لا توجد أصناف مسجلة</td></tr>';
         return;
       }
-      body.innerHTML = sortedExpiry.slice(0, 5).map((item) => {
-        const statusText = item.rem.text === "منتهي" ? "منتهي" : item.rem.cls === "status-warn" ? "قريب الانتهاء" : "سليم";
-        return `
-          <tr>
-            <td>${escapeHtml(item.name)}</td>
-            <td>${escapeHtml(item.dept)}</td>
-            <td class="${item.rem.cls}">${item.rem.text}</td>
-            <td class="${item.rem.cls}">${statusText}</td>
-          </tr>
-        `;
-      }).join("");
+      body.innerHTML = evaluated.slice(0, 5).map(({ item, info }) => `
+        <tr>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${escapeHtml(item.dept)}</td>
+          <td class="${info.cls}">${info.label}</td>
+          <td class="${info.cls}">${info.status}</td>
+        </tr>
+      `).join("");
     }
 
     function renderExpiry() {
       const tbody = el("expiryTableBody");
-      if (!state.expiry.length) {
+      const alertBadge = el("expiryAlertBadge");
+
+      const evaluated = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) }));
+      const alertCount = evaluated.filter((x) => x.info.isAlert).length;
+      const expiredCount = evaluated.filter((x) => x.info.days <= 0).length;
+
+      alertBadge.textContent = `${alertCount} صنف هينتهي${expiredCount ? ` (${expiredCount} انتهى)` : ""}`;
+      alertBadge.classList.toggle("danger", expiredCount > 0);
+
+      if (!evaluated.length) {
         tbody.innerHTML = '<tr><td colspan="5">لا توجد أصناف مسجلة</td></tr>';
         return;
       }
-      tbody.innerHTML = state.expiry.map((item, idx) => {
-        const rem = formatRemaining(item.expiresAt);
-        const statusText = rem.text === "منتهي" ? "منتهي" : rem.cls === "status-warn" ? "قريب الانتهاء" : "سليم";
-        return `
-          <tr>
-            <td>${escapeHtml(item.name)}</td>
-            <td>${escapeHtml(item.dept)}</td>
-            <td class="${rem.cls}">${rem.text}</td>
-            <td class="${rem.cls}">${statusText}</td>
-            <td><button class="danger" data-del-exp="${idx}" type="button">حذف</button></td>
-          </tr>
-        `;
-      }).join("");
+
+      tbody.innerHTML = evaluated.map(({ item, idx, info }) => `
+        <tr>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${escapeHtml(item.dept)}</td>
+          <td class="${info.cls}">${info.label}</td>
+          <td class="${info.cls}">${info.status}</td>
+          <td>
+            <div class="row-actions">
+              <button class="check" data-done-exp="${idx}" title="تم الانتهاء وتجديد" type="button">✓</button>
+              <button class="danger" data-del-exp="${idx}" type="button">حذف</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
     }
 
     function renderTargets() {
@@ -732,6 +852,35 @@
       }[m]));
     }
 
+    // الحساب التلقائي المتبادل بين تاريخ الانتهاء ومدة الصلاحية
+    el("expDate").addEventListener("input", () => {
+      const days = diffDaysFromToday(el("expDate").value);
+      if (days !== null && !Number.isNaN(days)) {
+        el("expDays").value = days;
+      }
+    });
+
+    el("expDays").addEventListener("input", () => {
+      const dateVal = addDaysToToday(el("expDays").value);
+      if (dateVal) {
+        el("expDate").value = dateVal;
+      }
+    });
+
+    el("renewDate").addEventListener("input", () => {
+      const days = diffDaysFromToday(el("renewDate").value);
+      if (days !== null && !Number.isNaN(days)) {
+        el("renewDays").value = days;
+      }
+    });
+
+    el("renewDays").addEventListener("input", () => {
+      const dateVal = addDaysToToday(el("renewDays").value);
+      if (dateVal) {
+        el("renewDate").value = dateVal;
+      }
+    });
+
     // التبويبات السفلية
     const TABS = ["summary", "expiry", "targets", "recipes", "backup"];
     document.querySelectorAll(".tab").forEach((btn) => {
@@ -756,10 +905,13 @@
     // الصلاحيات
     el("expiryForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const expiresAt = el("expDate").value;
+      const days = diffDaysFromToday(expiresAt);
       state.expiry.unshift({
         name: el("expName").value.trim(),
         dept: el("expDept").value,
-        expiresAt: new Date(el("expDate").value).toISOString()
+        expiresAt,
+        days: days ?? 0
       });
       e.target.reset();
       persist();
@@ -767,10 +919,58 @@
     });
 
     el("expiryTableBody").addEventListener("click", (e) => {
-      const idx = e.target.dataset.delExp;
-      if (idx === undefined) return;
-      state.expiry.splice(Number(idx), 1);
+      const doneBtn = e.target.closest("[data-done-exp]");
+      if (doneBtn) {
+        renewIndex = Number(doneBtn.dataset.doneExp);
+        const item = state.expiry[renewIndex];
+        if (!item) return;
+        const defaultNextDate = addDaysToToday(7);
+        el("renewItemLabel").textContent = `${item.name} (${item.dept}) — حدد تاريخ جديد لإضافته كصنف جديد أو احذفه.`;
+        el("renewDate").value = defaultNextDate;
+        el("renewDays").value = diffDaysFromToday(defaultNextDate);
+        el("renewModal").classList.remove("hidden");
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del-exp]");
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.delExp);
+        state.expiry.splice(idx, 1);
+        persist();
+      }
+    });
+
+    el("renewSaveBtn").addEventListener("click", () => {
+      if (renewIndex === null) return;
+      const oldItem = state.expiry[renewIndex];
+      const newDate = el("renewDate").value || todayISO();
+      const newDays = diffDaysFromToday(newDate) ?? 0;
+      if (oldItem) {
+        state.expiry.unshift({
+          name: oldItem.name,
+          dept: oldItem.dept,
+          expiresAt: newDate,
+          days: newDays
+        });
+      }
+      renewIndex = null;
+      el("renewModal").classList.add("hidden");
       persist();
+      showToast("تم تسجيل الانتهاء وإضافة الصنف بتاريخ جديد");
+    });
+
+    el("renewDeleteBtn").addEventListener("click", () => {
+      if (renewIndex === null) return;
+      state.expiry.splice(renewIndex, 1);
+      renewIndex = null;
+      el("renewModal").classList.add("hidden");
+      persist();
+      showToast("تم حذف الصنف");
+    });
+
+    el("renewCancelBtn").addEventListener("click", () => {
+      renewIndex = null;
+      el("renewModal").classList.add("hidden");
     });
 
     // التارجت
@@ -788,9 +988,9 @@
     });
 
     el("targetsTableBody").addEventListener("click", (e) => {
-      const idx = e.target.dataset.delTgt;
-      if (idx === undefined) return;
-      state.targets.splice(Number(idx), 1);
+      const delBtn = e.target.closest("[data-del-tgt]");
+      if (!delBtn) return;
+      state.targets.splice(Number(delBtn.dataset.delTgt), 1);
       persist();
     });
 
@@ -808,9 +1008,9 @@
     });
 
     el("recipesList").addEventListener("click", (e) => {
-      const idx = e.target.dataset.delRec;
-      if (idx === undefined) return;
-      state.recipes.splice(Number(idx), 1);
+      const delBtn = e.target.closest("[data-del-rec]");
+      if (!delBtn) return;
+      state.recipes.splice(Number(delBtn.dataset.delRec), 1);
       persist();
     });
 
@@ -873,11 +1073,14 @@
       showToast("تمت المزامنة مع Firebase");
     });
 
-    // الساعة وتحديث العدّاد كل دقيقة
-    function tick() {
-      el("clockText").textContent = new Date().toLocaleString("ar-EG");
-      renderSummary();
-      renderExpiry();
+    // تاريخ اليوم فقط في الهيدر
+    function updateTodayHeader() {
+      el("todayDateText").textContent = new Date().toLocaleDateString("ar-EG", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
     }
 
     // Service Worker
@@ -887,9 +1090,8 @@
 
     loadLocal();
     applyTheme();
+    updateTodayHeader();
     renderAll();
-    tick();
-    setInterval(tick, 60000);
     initFirebase();
   </script>
 </body>
