@@ -412,7 +412,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي <small style="color:var(--accent);">v8.2</small></h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.3</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -431,6 +431,7 @@
         <div class="card-head">
           <h2>ملخص التارجت والمساهمة</h2>
           <div class="row-actions">
+            <button id="copyTodayWhatsappBtn" type="button" class="warn-btn">نسخ ملخص اليوم</button>
             <button id="copyWhatsappBtn" type="button">نسخ ملخص واتساب</button>
             <button id="exportDailyBothPngBtn" class="primary" type="button">تقرير اليوم للمطعمين PNG</button>
             <button id="exportPngBtn" type="button">تصدير تقرير PNG</button>
@@ -449,15 +450,23 @@
       <div class="card">
         <div class="card-head">
           <h2>مقارنة الفرعين (موران vs بيتزا كينج)</h2>
-          <select id="cmpMonthSelect">
-            <option value="all">كل الشهور</option>
-          </select>
+          <div class="row-actions">
+            <select id="cmpMonthSelect">
+              <option value="all">كل الشهور</option>
+            </select>
+            <select id="cmpDaySelect">
+              <option value="all">كل أيام الفترة</option>
+            </select>
+            <span id="dailyDeltaBadge" class="alert-pill">الفرق اليومي: -</span>
+          </div>
         </div>
         <div class="kpi-grid">
           <div class="kpi"><small>حصة موران من المبيعات الفعلية</small><strong id="cmpMoranShare">0%</strong></div>
           <div class="kpi"><small>متوسط شيك مطعم موران</small><strong id="cmpMoranAvg">0.0</strong></div>
           <div class="kpi"><small>حصة بيتزا كينج من المبيعات الفعلية</small><strong id="cmpPizzaShare">0%</strong></div>
           <div class="kpi"><small>متوسط شيك مطعم بيتزا كينج</small><strong id="cmpPizzaAvg">0.0</strong></div>
+          <div class="kpi"><small>مبيعات اليوم المحدد</small><strong id="daySalesVal">0</strong></div>
+          <div class="kpi"><small>الفرق عن المطلوب يومياً</small><strong id="dayDiffVal">0</strong></div>
         </div>
       </div>
 
@@ -1098,19 +1107,34 @@
       };
     }
 
-    function populateCompareMonthSelect() {
-      const sel = el("cmpMonthSelect");
-      if (!sel) return;
+    function populateCompareFilters() {
+      const monthSel = el("cmpMonthSelect");
+      const daySel = el("cmpDaySelect");
+      if (!monthSel || !daySel) return;
+
       const months = Array.from(new Set(state.targets.map((t) => (t.date || "").slice(0, 7)).filter(Boolean))).sort().reverse();
-      const prev = sel.value;
-      sel.innerHTML = '<option value="all">كل الشهور</option>' + months.map((m) => `<option value="${m}">${m}</option>`).join("");
-      if (months.includes(prev)) sel.value = prev;
+      const prevMonth = monthSel.value;
+      monthSel.innerHTML = '<option value="all">كل الشهور</option>' + months.map((m) => `<option value="${m}">${m}</option>`).join("");
+      monthSel.value = months.includes(prevMonth) ? prevMonth : "all";
+
+      const monthRows = monthSel.value === "all"
+        ? state.targets
+        : state.targets.filter((t) => (t.date || "").startsWith(monthSel.value));
+      const days = Array.from(new Set(monthRows.map((t) => t.date).filter(Boolean))).sort().reverse();
+      const prevDay = daySel.value;
+      daySel.innerHTML = '<option value="all">كل أيام الفترة</option>' + days.map((d) => `<option value="${d}">${d}</option>`).join("");
+      if (days.includes(prevDay)) daySel.value = prevDay;
+      else if (days.includes(todayISO()) && prevDay === "") daySel.value = todayISO();
+      else daySel.value = "all";
     }
 
     function renderBranchComparison() {
-      populateCompareMonthSelect();
+      populateCompareFilters();
       const month = el("cmpMonthSelect")?.value || "all";
-      const rows = month === "all" ? state.targets : state.targets.filter((t) => (t.date || "").startsWith(month));
+      const day = el("cmpDaySelect")?.value || "all";
+
+      let rows = month === "all" ? state.targets : state.targets.filter((t) => (t.date || "").startsWith(month));
+      if (day !== "all") rows = rows.filter((t) => t.date === day);
 
       let moranSales = 0, pizzaSales = 0, moranCount = 0, pizzaCount = 0;
       rows.forEach((t) => {
@@ -1125,6 +1149,29 @@
       el("cmpMoranAvg").textContent = (moranCount > 0 ? moranSales / moranCount : 0).toFixed(1);
       el("cmpPizzaShare").textContent = (total > 0 ? ((pizzaSales / total) * 100).toFixed(1) : "0.0") + "%";
       el("cmpPizzaAvg").textContent = (pizzaCount > 0 ? pizzaSales / pizzaCount : 0).toFixed(1);
+
+      const stats = getTargetStats();
+      const selectedDate = day !== "all" ? day : (state.targets.some((t) => t.date === todayISO()) ? todayISO() : (state.targets[0]?.date || todayISO()));
+      const daySales = state.targets
+        .filter((t) => t.date === selectedDate)
+        .reduce((sum, t) => sum + Number(t.totalSales || 0), 0);
+      const diff = daySales - stats.dailyNeeded;
+
+      el("daySalesVal").textContent = `${daySales.toLocaleString("ar-EG")} (${selectedDate})`;
+      const diffEl = el("dayDiffVal");
+      const badgeEl = el("dailyDeltaBadge");
+      if (stats.goal > 0) {
+        const sign = diff >= 0 ? "+" : "";
+        diffEl.textContent = `${sign}${Math.round(diff).toLocaleString("ar-EG")}`;
+        diffEl.className = diff >= 0 ? "status-ok" : "status-exp";
+        badgeEl.textContent = diff >= 0 ? `أعلى من المطلوب بـ ${Math.round(diff).toLocaleString("ar-EG")}` : `أقل من المطلوب بـ ${Math.abs(Math.round(diff)).toLocaleString("ar-EG")}`;
+        badgeEl.className = diff >= 0 ? "alert-pill ok" : "alert-pill danger";
+      } else {
+        diffEl.textContent = "-";
+        diffEl.className = "";
+        badgeEl.textContent = "الفرق اليومي: -";
+        badgeEl.className = "alert-pill";
+      }
     }
 
     function renderRunRate() {
@@ -1464,7 +1511,11 @@
     el("parsePizzaBtn").addEventListener("click", () => runPosParse("pizza"));
     el("parseAutoBtn").addEventListener("click", () => runPosParse("auto"));
     el("clearPosBtn").addEventListener("click", () => { el("posQuickText").value = ""; el("ocrStatusText").textContent = ""; });
-    el("cmpMonthSelect").addEventListener("change", renderBranchComparison);
+    el("cmpMonthSelect").addEventListener("change", () => {
+      el("cmpDaySelect").value = "all";
+      renderBranchComparison();
+    });
+    el("cmpDaySelect").addEventListener("change", renderBranchComparison);
 
     el("ocrImageBtn").addEventListener("click", () => el("ocrFileInput").click());
     el("ocrFileInput").addEventListener("change", async (e) => {
@@ -1498,6 +1549,42 @@
       return { date: el("tgtDate").value || todayISO(), brand: el("tgtBrand").value, channels, totalSales, totalCount };
     }
 
+    async function copyTodayWhatsappSummary() {
+      const stats = getTargetStats();
+      const selectedDay = el("cmpDaySelect")?.value !== "all"
+        ? el("cmpDaySelect").value
+        : (state.targets.some((t) => t.date === todayISO()) ? todayISO() : (state.targets[0]?.date || todayISO()));
+      const dayRows = state.targets.filter((t) => t.date === selectedDay);
+
+      const sumBrand = (brandName) => {
+        const r = dayRows.filter((t) => t.brand === brandName);
+        const sales = r.reduce((a, b) => a + Number(b.totalSales || 0), 0);
+        const count = r.reduce((a, b) => a + Number(b.totalCount || 0), 0);
+        return { sales, count, avg: count > 0 ? sales / count : 0 };
+      };
+
+      const moran = sumBrand("مطعم موران");
+      const pizza = sumBrand("مطعم بيتزا كينج");
+      const totalSales = moran.sales + pizza.sales;
+      const totalCount = moran.count + pizza.count;
+      const totalAvg = totalCount > 0 ? totalSales / totalCount : 0;
+      const diff = totalSales - stats.dailyNeeded;
+      const diffLine = stats.goal > 0
+        ? `${diff >= 0 ? "🟢 أعلى من المطلوب اليومي بـ" : "🔴 أقل من المطلوب اليومي بـ"} ${Math.abs(Math.round(diff)).toLocaleString("ar-EG")}`
+        : "⏳ لم يُحدد تارجت شهري";
+
+      const text = [
+        `📌 *ملخص اليوم — ${selectedDay}*`,
+        `💰 إجمالي اليوم: ${totalSales.toLocaleString("ar-EG")} (${totalCount} فاتورة | شيك ${totalAvg.toFixed(1)})`,
+        `🏪 موران: ${moran.sales.toLocaleString("ar-EG")} (${moran.count} فاتورة | شيك ${moran.avg.toFixed(1)})`,
+        `🍕 بيتزا كينج: ${pizza.sales.toLocaleString("ar-EG")} (${pizza.count} فاتورة | شيك ${pizza.avg.toFixed(1)})`,
+        diffLine
+      ].join("\n");
+
+      try { await navigator.clipboard.writeText(text); showToast("تم نسخ ملخص اليوم لواتساب"); }
+      catch { showToast("تعذر النسخ التلقائي"); }
+    }
+
     async function copyWhatsappSummary() {
       const s = getTargetStats();
       const chAvg = (c) => (c.count > 0 ? (c.sales / c.count).toFixed(1) : "0.0");
@@ -1527,7 +1614,8 @@
       } catch {}
 
       const dates = Array.from(new Set(state.targets.map((t) => t.date).filter(Boolean))).sort().reverse();
-      const targetDate = dates.includes(todayISO()) ? todayISO() : (dates[0] || todayISO());
+      const selectedDay = el("cmpDaySelect")?.value !== "all" ? el("cmpDaySelect").value : null;
+      const targetDate = selectedDay || (dates.includes(todayISO()) ? todayISO() : (dates[0] || todayISO()));
       const dayRows = state.targets.filter((t) => t.date === targetDate);
 
       const sumBrand = (brandName) => {
@@ -1605,7 +1693,7 @@
 
       ctx.fillStyle = "#8ea89e";
       ctx.font = `600 19px ${font}`;
-      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.2", 1016, 566);
+      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.3", 1016, 566);
 
       const link = document.createElement("a");
       link.download = `mat3ami-daily-both-${targetDate}.png`;
@@ -1676,6 +1764,7 @@
       showToast(next ? "تم تفعيل تنبيه الصلاحيات الصوتي" : "تم إيقاف تنبيه الصلاحيات الصوتي");
     });
 
+    el("copyTodayWhatsappBtn").addEventListener("click", copyTodayWhatsappSummary);
     el("copyWhatsappBtn").addEventListener("click", copyWhatsappSummary);
     el("exportDailyBothPngBtn").addEventListener("click", exportDailyBothPng);
     el("exportPngBtn").addEventListener("click", exportSummaryPng);
