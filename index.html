@@ -413,7 +413,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي <small style="color:var(--accent);">v8.5</small></h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.6</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -497,6 +497,52 @@
             <strong id="prevPizzaAvg">0.0</strong>
             <span id="prevPizzaAvgDelta" class="sub-note">-</span>
           </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>مقارنة اليوم بنفس اليوم في الأسبوع الماضي (تفصيلي كامل)</h2>
+          <span id="wowRefBadge" class="alert-pill">المرجع: - vs -</span>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:12px;">
+          <div class="kpi">
+            <small>الإجمالي العام — اليوم vs الأسبوع الماضي</small>
+            <strong id="wowTotalSales">0</strong>
+            <span id="wowTotalDelta" class="sub-note">-</span>
+          </div>
+          <div class="kpi">
+            <small>الفواتير والمتوسط العام</small>
+            <strong id="wowTotalOrders">0</strong>
+            <span id="wowTotalAvgDelta" class="sub-note">-</span>
+          </div>
+          <div class="kpi">
+            <small>مطعم موران — اليوم vs الأسبوع الماضي</small>
+            <strong id="wowMoranSales">0</strong>
+            <span id="wowMoranMeta" class="sub-note">-</span>
+          </div>
+          <div class="kpi">
+            <small>مطعم بيتزا كينج — اليوم vs الأسبوع الماضي</small>
+            <strong id="wowPizzaSales">0</strong>
+            <span id="wowPizzaMeta" class="sub-note">-</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>المنفذ</th>
+                <th>مبيعات اليوم</th>
+                <th>مبيعات الأسبوع الماضي</th>
+                <th>فرق المبيعات</th>
+                <th>فواتير اليوم</th>
+                <th>فواتير الأسبوع الماضي</th>
+                <th>شيك اليوم</th>
+                <th>شيك الأسبوع الماضي</th>
+              </tr>
+            </thead>
+            <tbody id="wowChannelsBody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -982,6 +1028,12 @@
       return new Date(Date.UTC(y, m - 1, d + effectiveDays)).toISOString().slice(0, 10);
     }
 
+    function shiftIsoDays(isoDate, deltaDays) {
+      if (!isoDate) return "";
+      const [y, m, d] = isoDate.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d + deltaDays)).toISOString().slice(0, 10);
+    }
+
     function diffDaysFromToday(dateStr) {
       if (!dateStr) return null;
       const [y, m, d] = dateStr.split("-").map(Number);
@@ -1109,22 +1161,21 @@
       return { days, label: `${dateStr} (${days} يوم)`, status: "سليم", cls: "status-ok", isAlert: false };
     }
 
-    function getTargetStats() {
-      let moranSales = 0, pizzaSales = 0, moranCount = 0, pizzaCount = 0, totalCount = 0;
-      const recordedDates = new Set();
+    function aggregateRows(rows) {
       const ch = {
         delivery: { label: "دليفري", sales: 0, count: 0 },
         takeaway: { label: "تيك أواي", sales: 0, count: 0 },
         dineIn: { label: "صالة", sales: 0, count: 0 },
         talabat: { label: "طلبات", sales: 0, count: 0 }
       };
-      state.targets.forEach((t) => {
+      let moranSales = 0, moranCount = 0, pizzaSales = 0, pizzaCount = 0;
+
+      rows.forEach((t) => {
         const sales = Number(t.totalSales || 0);
-        const cnt = Number(t.totalCount || 0);
-        totalCount += cnt;
-        if (t.date) recordedDates.add(t.date);
-        if (t.brand === "مطعم موران") { moranSales += sales; moranCount += cnt; }
-        else { pizzaSales += sales; pizzaCount += cnt; }
+        const count = Number(t.totalCount || 0);
+        if (t.brand === "مطعم موران") { moranSales += sales; moranCount += count; }
+        else { pizzaSales += sales; pizzaCount += count; }
+
         if (t.channels) {
           ["delivery", "takeaway", "dineIn", "talabat"].forEach((k) => {
             ch[k].sales += Number(t.channels[k]?.sales || 0);
@@ -1132,7 +1183,27 @@
           });
         }
       });
+
       const totalSales = moranSales + pizzaSales;
+      const totalCount = moranCount + pizzaCount;
+      return {
+        totalSales,
+        totalCount,
+        totalAvg: totalCount > 0 ? totalSales / totalCount : 0,
+        moranSales,
+        moranCount,
+        moranAvg: moranCount > 0 ? moranSales / moranCount : 0,
+        pizzaSales,
+        pizzaCount,
+        pizzaAvg: pizzaCount > 0 ? pizzaSales / pizzaCount : 0,
+        ch
+      };
+    }
+
+    function getTargetStats() {
+      const agg = aggregateRows(state.targets);
+      const recordedDates = new Set(state.targets.map((t) => t.date).filter(Boolean));
+      const totalSales = agg.totalSales;
       const goal = Number(state.monthlyGoal || 0);
       const now = new Date();
       const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -1142,17 +1213,20 @@
       const actualAvg = recordedDates.size > 0 ? totalSales / recordedDates.size : 0;
 
       return {
-        goal, totalSales, moranSales, pizzaSales, moranCount, pizzaCount, totalCount,
+        goal, totalSales,
+        moranSales: agg.moranSales, pizzaSales: agg.pizzaSales,
+        moranCount: agg.moranCount, pizzaCount: agg.pizzaCount,
+        totalCount: agg.totalCount,
         pct: goal > 0 ? ((totalSales / goal) * 100).toFixed(1) : "0.0",
-        moranContrib: goal > 0 ? ((moranSales / goal) * 100).toFixed(1) : "0.0",
-        pizzaContrib: goal > 0 ? ((pizzaSales / goal) * 100).toFixed(1) : "0.0",
-        moranShare: totalSales > 0 ? ((moranSales / totalSales) * 100).toFixed(1) : "0.0",
-        pizzaShare: totalSales > 0 ? ((pizzaSales / totalSales) * 100).toFixed(1) : "0.0",
-        moranAvg: moranCount > 0 ? (moranSales / moranCount) : 0,
-        pizzaAvg: pizzaCount > 0 ? (pizzaSales / pizzaCount) : 0,
-        avgCheck: totalCount > 0 ? (totalSales / totalCount) : 0,
+        moranContrib: goal > 0 ? ((agg.moranSales / goal) * 100).toFixed(1) : "0.0",
+        pizzaContrib: goal > 0 ? ((agg.pizzaSales / goal) * 100).toFixed(1) : "0.0",
+        moranShare: totalSales > 0 ? ((agg.moranSales / totalSales) * 100).toFixed(1) : "0.0",
+        pizzaShare: totalSales > 0 ? ((agg.pizzaSales / totalSales) * 100).toFixed(1) : "0.0",
+        moranAvg: agg.moranAvg,
+        pizzaAvg: agg.pizzaAvg,
+        avgCheck: agg.totalAvg,
         remaining, daysLeft, dailyNeeded, actualAvg,
-        ch
+        ch: agg.ch
       };
     }
 
@@ -1235,22 +1309,61 @@
       el("prevPizzaAvgDelta").className = pAvgDelta.cls;
     }
 
-    function renderTopChannels(rows) {
-      const ch = {
-        delivery: { label: "دليفري", sales: 0, count: 0 },
-        takeaway: { label: "تيك أواي", sales: 0, count: 0 },
-        dineIn: { label: "صالة", sales: 0, count: 0 },
-        talabat: { label: "طلبات", sales: 0, count: 0 }
-      };
-      rows.forEach((t) => {
-        if (!t.channels) return;
-        ["delivery", "takeaway", "dineIn", "talabat"].forEach((k) => {
-          ch[k].sales += Number(t.channels[k]?.sales || 0);
-          ch[k].count += Number(t.channels[k]?.count || 0);
-        });
-      });
+    function renderSameDayLastWeekFull(activeDate) {
+      const prevWeekDate = shiftIsoDays(activeDate, -7);
+      const curr = aggregateRows(state.targets.filter((t) => t.date === activeDate));
+      const prev = aggregateRows(state.targets.filter((t) => t.date === prevWeekDate));
 
-      const list = Object.values(ch);
+      el("wowRefBadge").textContent = `المرجع: ${activeDate} vs ${prevWeekDate}`;
+
+      el("wowTotalSales").textContent = curr.totalSales.toLocaleString("ar-EG");
+      const totalDelta = formatPctDelta(curr.totalSales, prev.totalSales);
+      el("wowTotalDelta").textContent = totalDelta.text;
+      el("wowTotalDelta").className = totalDelta.cls;
+
+      el("wowTotalOrders").textContent = `${curr.totalCount} فاتورة`;
+      const avgDelta = formatPctDelta(curr.totalAvg, prev.totalAvg);
+      el("wowTotalAvgDelta").textContent = `شيك ${curr.totalAvg.toFixed(1)} (${avgDelta.text})`;
+      el("wowTotalAvgDelta").className = avgDelta.cls;
+
+      el("wowMoranSales").textContent = curr.moranSales.toLocaleString("ar-EG");
+      const mDelta = formatPctDelta(curr.moranSales, prev.moranSales);
+      el("wowMoranMeta").textContent = `${curr.moranCount} فاتورة • شيك ${curr.moranAvg.toFixed(1)} | ${mDelta.text}`;
+      el("wowMoranMeta").className = mDelta.cls;
+
+      el("wowPizzaSales").textContent = curr.pizzaSales.toLocaleString("ar-EG");
+      const pDelta = formatPctDelta(curr.pizzaSales, prev.pizzaSales);
+      el("wowPizzaMeta").textContent = `${curr.pizzaCount} فاتورة • شيك ${curr.pizzaAvg.toFixed(1)} | ${pDelta.text}`;
+      el("wowPizzaMeta").className = pDelta.cls;
+
+      const keys = ["delivery", "takeaway", "dineIn", "talabat"];
+      el("wowChannelsBody").innerHTML = keys.map((k) => {
+        const cNow = curr.ch[k];
+        const cPrev = prev.ch[k];
+        const diff = cNow.sales - cPrev.sales;
+        const pct = cPrev.sales > 0 ? `${diff >= 0 ? "+" : ""}${((diff / cPrev.sales) * 100).toFixed(1)}%` : "-";
+        const diffCls = diff > 0 ? "status-ok" : diff < 0 ? "status-exp" : "";
+        const avgNow = cNow.count > 0 ? (cNow.sales / cNow.count).toFixed(1) : "0.0";
+        const avgPrev = cPrev.count > 0 ? (cPrev.sales / cPrev.count).toFixed(1) : "0.0";
+
+        return `
+          <tr>
+            <td><strong>${cNow.label}</strong></td>
+            <td>${cNow.sales.toLocaleString("ar-EG")}</td>
+            <td>${cPrev.sales.toLocaleString("ar-EG")}</td>
+            <td class="${diffCls}">${diff >= 0 ? "+" : ""}${diff.toLocaleString("ar-EG")} (${pct})</td>
+            <td>${cNow.count}</td>
+            <td>${cPrev.count}</td>
+            <td>${avgNow}</td>
+            <td>${avgPrev}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderTopChannels(rows) {
+      const agg = aggregateRows(rows);
+      const list = Object.values(agg.ch);
       const topSales = list.reduce((best, c) => (c.sales > best.sales ? c : best), { label: "-", sales: 0 });
       const topAvg = list.reduce((best, c) => {
         const avg = c.count > 0 ? c.sales / c.count : 0;
@@ -1271,19 +1384,12 @@
       let rows = month === "all" ? state.targets : state.targets.filter((t) => (t.date || "").startsWith(month));
       if (day !== "all") rows = rows.filter((t) => t.date === day);
 
-      let moranSales = 0, pizzaSales = 0, moranCount = 0, pizzaCount = 0;
-      rows.forEach((t) => {
-        const sales = Number(t.totalSales || 0);
-        const cnt = Number(t.totalCount || 0);
-        if (t.brand === "مطعم موران") { moranSales += sales; moranCount += cnt; }
-        else { pizzaSales += sales; pizzaCount += cnt; }
-      });
-
-      const total = moranSales + pizzaSales;
-      el("cmpMoranShare").textContent = (total > 0 ? ((moranSales / total) * 100).toFixed(1) : "0.0") + "%";
-      el("cmpMoranAvg").textContent = (moranCount > 0 ? moranSales / moranCount : 0).toFixed(1);
-      el("cmpPizzaShare").textContent = (total > 0 ? ((pizzaSales / total) * 100).toFixed(1) : "0.0") + "%";
-      el("cmpPizzaAvg").textContent = (pizzaCount > 0 ? pizzaSales / pizzaCount : 0).toFixed(1);
+      const agg = aggregateRows(rows);
+      const total = agg.totalSales;
+      el("cmpMoranShare").textContent = (total > 0 ? ((agg.moranSales / total) * 100).toFixed(1) : "0.0") + "%";
+      el("cmpMoranAvg").textContent = agg.moranAvg.toFixed(1);
+      el("cmpPizzaShare").textContent = (total > 0 ? ((agg.pizzaSales / total) * 100).toFixed(1) : "0.0") + "%";
+      el("cmpPizzaAvg").textContent = agg.pizzaAvg.toFixed(1);
 
       const stats = getTargetStats();
       const allDates = Array.from(new Set(state.targets.map((t) => t.date).filter(Boolean))).sort().reverse();
@@ -1310,6 +1416,7 @@
       }
 
       renderPrevDayComparison(selectedDate);
+      renderSameDayLastWeekFull(selectedDate);
       renderTopChannels(rows);
     }
 
@@ -1831,7 +1938,7 @@
 
       ctx.fillStyle = "#8ea89e";
       ctx.font = `600 19px ${font}`;
-      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.5", 1016, 566);
+      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.6", 1016, 566);
 
       const link = document.createElement("a");
       link.download = `mat3ami-daily-both-${targetDate}.png`;
