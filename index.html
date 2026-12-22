@@ -271,6 +271,7 @@
     }
     .kpi small { color: var(--muted); font-size: 0.78rem; display: block; }
     .kpi strong { font-size: 1.15rem; font-weight: 800; display: block; margin-top: 4px; }
+    .kpi span.sub-note { display: block; margin-top: 4px; font-size: 0.78rem; color: var(--muted); font-weight: 700; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
@@ -412,7 +413,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي <small style="color:var(--accent);">v8.4</small></h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.5</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -467,6 +468,51 @@
           <div class="kpi"><small>متوسط شيك مطعم بيتزا كينج</small><strong id="cmpPizzaAvg">0.0</strong></div>
           <div class="kpi"><small>مبيعات اليوم المحدد</small><strong id="daySalesVal">0</strong></div>
           <div class="kpi"><small>الفرق عن المطلوب يومياً</small><strong id="dayDiffVal">0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>مقارنة اليوم باليوم السابق لنفس الفرع</h2>
+          <span id="prevDayRefBadge" class="alert-pill">المرجع: -</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <small>مطعم موران — اليوم vs السابق</small>
+            <strong id="prevMoranSales">0</strong>
+            <span id="prevMoranDelta" class="sub-note">-</span>
+          </div>
+          <div class="kpi">
+            <small>شيك مطعم موران — اليوم vs السابق</small>
+            <strong id="prevMoranAvg">0.0</strong>
+            <span id="prevMoranAvgDelta" class="sub-note">-</span>
+          </div>
+          <div class="kpi">
+            <small>مطعم بيتزا كينج — اليوم vs السابق</small>
+            <strong id="prevPizzaSales">0</strong>
+            <span id="prevPizzaDelta" class="sub-note">-</span>
+          </div>
+          <div class="kpi">
+            <small>شيك مطعم بيتزا كينج — اليوم vs السابق</small>
+            <strong id="prevPizzaAvg">0.0</strong>
+            <span id="prevPizzaAvgDelta" class="sub-note">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>أسرع منفذ ومتوسط شيك</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <small>أعلى منفذ مبيعاً</small>
+            <strong id="topChannelSalesName">-</strong>
+            <span id="topChannelSalesVal" class="sub-note">0</span>
+          </div>
+          <div class="kpi">
+            <small>أعلى منفذ في متوسط الشيك</small>
+            <strong id="topChannelAvgName">-</strong>
+            <span id="topChannelAvgVal" class="sub-note">0.0</span>
+          </div>
         </div>
       </div>
 
@@ -1126,8 +1172,95 @@
       const days = Array.from(new Set(monthRows.map((t) => t.date).filter(Boolean))).sort().reverse();
       const prevDay = daySel.value;
       daySel.innerHTML = '<option value="all">كل أيام الفترة</option>' + days.map((d) => `<option value="${d}">${d}</option>`).join("");
-      if (days.includes(prevDay)) daySel.value = prevDay;
-      else daySel.value = "all";
+      daySel.value = days.includes(prevDay) ? prevDay : "all";
+    }
+
+    function formatPctDelta(curr, prev) {
+      if (!prev || prev <= 0) return { text: "لا يوجد يوم سابق للمقارنة", cls: "sub-note" };
+      const pct = (((curr - prev) / prev) * 100).toFixed(1);
+      const sign = Number(pct) >= 0 ? "+" : "";
+      return { text: `${sign}${pct}% عن السابق (${prev.toLocaleString("ar-EG")})`, cls: `sub-note ${Number(pct) >= 0 ? "status-ok" : "status-exp"}` };
+    }
+
+    function renderPrevDayComparison(activeDate) {
+      const getBrandDaySeries = (brandName) =>
+        Array.from(
+          state.targets
+            .filter((t) => t.brand === brandName && t.date)
+            .reduce((map, t) => {
+              const prev = map.get(t.date) || { date: t.date, sales: 0, count: 0 };
+              prev.sales += Number(t.totalSales || 0);
+              prev.count += Number(t.totalCount || 0);
+              map.set(t.date, prev);
+              return map;
+            }, new Map())
+            .values()
+        ).sort((a, b) => b.date.localeCompare(a.date));
+
+      const pickPair = (brandName) => {
+        const series = getBrandDaySeries(brandName);
+        if (!series.length) return { curr: { sales: 0, count: 0, avg: 0, date: "-" }, prev: null };
+        const idx = activeDate ? series.findIndex((r) => r.date <= activeDate) : 0;
+        const currRow = idx >= 0 ? series[idx] : series[0];
+        const prevRow = idx >= 0 && series[idx + 1] ? series[idx + 1] : null;
+        return {
+          curr: { ...currRow, avg: currRow.count > 0 ? currRow.sales / currRow.count : 0 },
+          prev: prevRow ? { ...prevRow, avg: prevRow.count > 0 ? prevRow.sales / prevRow.count : 0 } : null
+        };
+      };
+
+      const moran = pickPair("مطعم موران");
+      const pizza = pickPair("مطعم بيتزا كينج");
+
+      el("prevDayRefBadge").textContent = `المرجع: ${activeDate || "-"}`;
+
+      el("prevMoranSales").textContent = moran.curr.sales.toLocaleString("ar-EG");
+      const mDelta = formatPctDelta(moran.curr.sales, moran.prev?.sales ?? 0);
+      el("prevMoranDelta").textContent = mDelta.text;
+      el("prevMoranDelta").className = mDelta.cls;
+
+      el("prevMoranAvg").textContent = moran.curr.avg.toFixed(1);
+      const mAvgDelta = formatPctDelta(moran.curr.avg, moran.prev?.avg ?? 0);
+      el("prevMoranAvgDelta").textContent = mAvgDelta.text;
+      el("prevMoranAvgDelta").className = mAvgDelta.cls;
+
+      el("prevPizzaSales").textContent = pizza.curr.sales.toLocaleString("ar-EG");
+      const pDelta = formatPctDelta(pizza.curr.sales, pizza.prev?.sales ?? 0);
+      el("prevPizzaDelta").textContent = pDelta.text;
+      el("prevPizzaDelta").className = pDelta.cls;
+
+      el("prevPizzaAvg").textContent = pizza.curr.avg.toFixed(1);
+      const pAvgDelta = formatPctDelta(pizza.curr.avg, pizza.prev?.avg ?? 0);
+      el("prevPizzaAvgDelta").textContent = pAvgDelta.text;
+      el("prevPizzaAvgDelta").className = pAvgDelta.cls;
+    }
+
+    function renderTopChannels(rows) {
+      const ch = {
+        delivery: { label: "دليفري", sales: 0, count: 0 },
+        takeaway: { label: "تيك أواي", sales: 0, count: 0 },
+        dineIn: { label: "صالة", sales: 0, count: 0 },
+        talabat: { label: "طلبات", sales: 0, count: 0 }
+      };
+      rows.forEach((t) => {
+        if (!t.channels) return;
+        ["delivery", "takeaway", "dineIn", "talabat"].forEach((k) => {
+          ch[k].sales += Number(t.channels[k]?.sales || 0);
+          ch[k].count += Number(t.channels[k]?.count || 0);
+        });
+      });
+
+      const list = Object.values(ch);
+      const topSales = list.reduce((best, c) => (c.sales > best.sales ? c : best), { label: "-", sales: 0 });
+      const topAvg = list.reduce((best, c) => {
+        const avg = c.count > 0 ? c.sales / c.count : 0;
+        return avg > best.avg ? { label: c.label, avg, count: c.count } : best;
+      }, { label: "-", avg: 0, count: 0 });
+
+      el("topChannelSalesName").textContent = topSales.sales > 0 ? topSales.label : "-";
+      el("topChannelSalesVal").textContent = topSales.sales > 0 ? `${topSales.sales.toLocaleString("ar-EG")} مبيعات` : "0";
+      el("topChannelAvgName").textContent = topAvg.avg > 0 ? topAvg.label : "-";
+      el("topChannelAvgVal").textContent = topAvg.avg > 0 ? `شيك ${topAvg.avg.toFixed(1)} (${topAvg.count} طلب)` : "0.0";
     }
 
     function renderBranchComparison() {
@@ -1153,7 +1286,8 @@
       el("cmpPizzaAvg").textContent = (pizzaCount > 0 ? pizzaSales / pizzaCount : 0).toFixed(1);
 
       const stats = getTargetStats();
-      const selectedDate = day !== "all" ? day : (state.targets.some((t) => t.date === todayISO()) ? todayISO() : (state.targets[0]?.date || todayISO()));
+      const allDates = Array.from(new Set(state.targets.map((t) => t.date).filter(Boolean))).sort().reverse();
+      const selectedDate = day !== "all" ? day : (allDates[0] || todayISO());
       const daySales = state.targets
         .filter((t) => t.date === selectedDate)
         .reduce((sum, t) => sum + Number(t.totalSales || 0), 0);
@@ -1174,6 +1308,9 @@
         badgeEl.textContent = "الفرق اليومي: -";
         badgeEl.className = "alert-pill";
       }
+
+      renderPrevDayComparison(selectedDate);
+      renderTopChannels(rows);
     }
 
     function renderRunRate() {
@@ -1553,9 +1690,8 @@
 
     async function copyTodayWhatsappSummary() {
       const stats = getTargetStats();
-      const selectedDay = el("cmpDaySelect")?.value !== "all"
-        ? el("cmpDaySelect").value
-        : (state.targets.some((t) => t.date === todayISO()) ? todayISO() : (state.targets[0]?.date || todayISO()));
+      const allDates = Array.from(new Set(state.targets.map((t) => t.date).filter(Boolean))).sort().reverse();
+      const selectedDay = el("cmpDaySelect")?.value !== "all" ? el("cmpDaySelect").value : (allDates[0] || todayISO());
       const dayRows = state.targets.filter((t) => t.date === selectedDay);
 
       const sumBrand = (brandName) => {
@@ -1617,7 +1753,7 @@
 
       const dates = Array.from(new Set(state.targets.map((t) => t.date).filter(Boolean))).sort().reverse();
       const selectedDay = el("cmpDaySelect")?.value !== "all" ? el("cmpDaySelect").value : null;
-      const targetDate = selectedDay || (dates.includes(todayISO()) ? todayISO() : (dates[0] || todayISO()));
+      const targetDate = selectedDay || (dates[0] || todayISO());
       const dayRows = state.targets.filter((t) => t.date === targetDate);
 
       const sumBrand = (brandName) => {
@@ -1695,7 +1831,7 @@
 
       ctx.fillStyle = "#8ea89e";
       ctx.font = `600 19px ${font}`;
-      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.4", 1016, 566);
+      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.5", 1016, 566);
 
       const link = document.createElement("a");
       link.download = `mat3ami-daily-both-${targetDate}.png`;
