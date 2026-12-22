@@ -412,7 +412,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي <small style="color:var(--accent);">v8.1</small></h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.2</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -432,7 +432,8 @@
           <h2>ملخص التارجت والمساهمة</h2>
           <div class="row-actions">
             <button id="copyWhatsappBtn" type="button">نسخ ملخص واتساب</button>
-            <button id="exportPngBtn" class="primary" type="button">تصدير تقرير PNG</button>
+            <button id="exportDailyBothPngBtn" class="primary" type="button">تقرير اليوم للمطعمين PNG</button>
+            <button id="exportPngBtn" type="button">تصدير تقرير PNG</button>
           </div>
         </div>
         <div class="kpi-grid">
@@ -446,7 +447,12 @@
       </div>
 
       <div class="card">
-        <h2>مقارنة الفرعين (موران vs بيتزا كينج)</h2>
+        <div class="card-head">
+          <h2>مقارنة الفرعين (موران vs بيتزا كينج)</h2>
+          <select id="cmpMonthSelect">
+            <option value="all">كل الشهور</option>
+          </select>
+        </div>
         <div class="kpi-grid">
           <div class="kpi"><small>حصة موران من المبيعات الفعلية</small><strong id="cmpMoranShare">0%</strong></div>
           <div class="kpi"><small>متوسط شيك مطعم موران</small><strong id="cmpMoranAvg">0.0</strong></div>
@@ -632,13 +638,16 @@
         </div>
 
         <div class="channel-box">
-          <h3>لصق سريع لتقرير POS (يدعم جدول MoreIn / Pizza King)</h3>
-          <label>الصق سطور التقرير هنا <textarea id="posQuickText" rows="3" placeholder="مثال: التوصيل 4655.25 196.74 4458.51 368.41 4826.92 ... 13 423.28"></textarea></label>
+          <h3>لصق سريع / OCR لتقرير POS (يدعم جدول MoreIn / Pizza King)</h3>
+          <label>الصق سطور التقرير هنا أو اقرأ صورة <textarea id="posQuickText" rows="3" placeholder="مثال: التوصيل 4655.25 196.74 4458.51 368.41 4826.92 ... 13 423.28"></textarea></label>
           <div class="row-actions" style="margin-top:8px;">
             <button id="parseMoranBtn" type="button" class="small primary">توزيع موران</button>
             <button id="parsePizzaBtn" type="button" class="small">توزيع بيتزا كينج</button>
             <button id="parseAutoBtn" type="button" class="small">توزيع تلقائي</button>
+            <button id="ocrImageBtn" type="button" class="small">قراءة صورة (OCR)</button>
             <button id="clearPosBtn" type="button" class="small">مسح النص</button>
+            <input id="ocrFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            <span id="ocrStatusText" style="color:var(--muted); font-size:0.8rem;"></span>
           </div>
         </div>
 
@@ -1089,12 +1098,33 @@
       };
     }
 
+    function populateCompareMonthSelect() {
+      const sel = el("cmpMonthSelect");
+      if (!sel) return;
+      const months = Array.from(new Set(state.targets.map((t) => (t.date || "").slice(0, 7)).filter(Boolean))).sort().reverse();
+      const prev = sel.value;
+      sel.innerHTML = '<option value="all">كل الشهور</option>' + months.map((m) => `<option value="${m}">${m}</option>`).join("");
+      if (months.includes(prev)) sel.value = prev;
+    }
+
     function renderBranchComparison() {
-      const s = getTargetStats();
-      el("cmpMoranShare").textContent = s.moranShare + "%";
-      el("cmpMoranAvg").textContent = s.moranAvg.toFixed(1);
-      el("cmpPizzaShare").textContent = s.pizzaShare + "%";
-      el("cmpPizzaAvg").textContent = s.pizzaAvg.toFixed(1);
+      populateCompareMonthSelect();
+      const month = el("cmpMonthSelect")?.value || "all";
+      const rows = month === "all" ? state.targets : state.targets.filter((t) => (t.date || "").startsWith(month));
+
+      let moranSales = 0, pizzaSales = 0, moranCount = 0, pizzaCount = 0;
+      rows.forEach((t) => {
+        const sales = Number(t.totalSales || 0);
+        const cnt = Number(t.totalCount || 0);
+        if (t.brand === "مطعم موران") { moranSales += sales; moranCount += cnt; }
+        else { pizzaSales += sales; pizzaCount += cnt; }
+      });
+
+      const total = moranSales + pizzaSales;
+      el("cmpMoranShare").textContent = (total > 0 ? ((moranSales / total) * 100).toFixed(1) : "0.0") + "%";
+      el("cmpMoranAvg").textContent = (moranCount > 0 ? moranSales / moranCount : 0).toFixed(1);
+      el("cmpPizzaShare").textContent = (total > 0 ? ((pizzaSales / total) * 100).toFixed(1) : "0.0") + "%";
+      el("cmpPizzaAvg").textContent = (pizzaCount > 0 ? pizzaSales / pizzaCount : 0).toFixed(1);
     }
 
     function renderRunRate() {
@@ -1418,10 +1448,43 @@
       showToast(count ? `تم توزيع ${count} منافذ (${label})` : "لم يتم التعرف على أرقام واضحة");
     }
 
+    async function loadTesseract() {
+      if (window.Tesseract) return window.Tesseract;
+      await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      return window.Tesseract;
+    }
+
     el("parseMoranBtn").addEventListener("click", () => runPosParse("moran"));
     el("parsePizzaBtn").addEventListener("click", () => runPosParse("pizza"));
     el("parseAutoBtn").addEventListener("click", () => runPosParse("auto"));
-    el("clearPosBtn").addEventListener("click", () => { el("posQuickText").value = ""; });
+    el("clearPosBtn").addEventListener("click", () => { el("posQuickText").value = ""; el("ocrStatusText").textContent = ""; });
+    el("cmpMonthSelect").addEventListener("change", renderBranchComparison);
+
+    el("ocrImageBtn").addEventListener("click", () => el("ocrFileInput").click());
+    el("ocrFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        el("ocrStatusText").textContent = "جاري قراءة الصورة...";
+        const Tesseract = await loadTesseract();
+        const { data } = await Tesseract.recognize(file, "ara+eng");
+        const text = (data?.text || "").trim();
+        el("posQuickText").value = text;
+        el("ocrStatusText").textContent = "اكتملت القراءة — راجع النص ثم اضغط توزيع";
+        showToast("تم استخراج نص التقرير من الصورة");
+      } catch {
+        el("ocrStatusText").textContent = "تعذر قراءة الصورة (تحقق من الإنترنت)";
+        showToast("فشل OCR على الصورة");
+      } finally {
+        e.target.value = "";
+      }
+    });
 
     function buildTargetRecordFromForm() {
       const channels = {
@@ -1453,6 +1516,102 @@
       ].join("\n");
       try { await navigator.clipboard.writeText(text); showToast("تم نسخ ملخص واتساب"); }
       catch { showToast("تعذر النسخ التلقائي"); }
+    }
+
+    async function exportDailyBothPng() {
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+          await Promise.all([document.fonts.load('800 36px "Cairo"'), document.fonts.load('700 22px "Cairo"')]).catch(() => {});
+        }
+      } catch {}
+
+      const dates = Array.from(new Set(state.targets.map((t) => t.date).filter(Boolean))).sort().reverse();
+      const targetDate = dates.includes(todayISO()) ? todayISO() : (dates[0] || todayISO());
+      const dayRows = state.targets.filter((t) => t.date === targetDate);
+
+      const sumBrand = (brandName) => {
+        const r = dayRows.filter((t) => t.brand === brandName);
+        const sales = r.reduce((a, b) => a + Number(b.totalSales || 0), 0);
+        const count = r.reduce((a, b) => a + Number(b.totalCount || 0), 0);
+        return { sales, count, avg: count > 0 ? sales / count : 0 };
+      };
+
+      const moran = sumBrand("مطعم موران");
+      const pizza = sumBrand("مطعم بيتزا كينج");
+      const totalSales = moran.sales + pizza.sales;
+      const totalCount = moran.count + pizza.count;
+      const totalAvg = totalCount > 0 ? totalSales / totalCount : 0;
+
+      const font = '"Cairo", "Tahoma", sans-serif';
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 640;
+      const ctx = canvas.getContext("2d");
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 1080, 640);
+      bgGrad.addColorStop(0, "#08120e");
+      bgGrad.addColorStop(1, "#10241c");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1080, 640);
+
+      ctx.strokeStyle = "rgba(16,185,129,0.55)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 24, 1032, 592);
+
+      ctx.direction = "rtl";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#34d399";
+      ctx.font = `800 36px ${font}`;
+      ctx.fillText("تقرير المبيعات اليومي — مطعمي", 1016, 86);
+
+      ctx.fillStyle = "#9db8ad";
+      ctx.font = `700 22px ${font}`;
+      ctx.fillText(`التاريخ: ${targetDate}  |  إجمالي اليوم: ${totalSales.toLocaleString("ar-EG")} (${totalCount} فاتورة — شيك ${totalAvg.toFixed(1)})`, 1016, 128);
+
+      const drawCard = (x, y, w, h, title, data, accent) => {
+        ctx.fillStyle = "#0e1b16";
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, w, h);
+
+        ctx.fillStyle = accent;
+        ctx.font = `800 28px ${font}`;
+        ctx.fillText(title, x + w - 28, y + 48);
+
+        ctx.fillStyle = "#eef7f3";
+        ctx.font = `800 40px ${font}`;
+        ctx.fillText(`${data.sales.toLocaleString("ar-EG")}`, x + w - 28, y + 114);
+
+        ctx.fillStyle = "#9db8ad";
+        ctx.font = `700 22px ${font}`;
+        ctx.fillText(`الفواتير: ${data.count}`, x + w - 28, y + 164);
+        ctx.fillText(`متوسط الشيك: ${data.avg.toFixed(1)}`, x + w - 28, y + 202);
+
+        const share = totalSales > 0 ? (data.sales / totalSales) : 0;
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillRect(x + 28, y + 234, w - 56, 16);
+        ctx.fillStyle = accent;
+        ctx.fillRect(x + 28, y + 234, (w - 56) * share, 16);
+
+        ctx.fillStyle = accent;
+        ctx.font = `700 20px ${font}`;
+        ctx.fillText(`الحصة من يوم الفرعين: ${(share * 100).toFixed(1)}%`, x + w - 28, y + 284);
+      };
+
+      drawCard(556, 172, 460, 326, "مطعم موران", moran, "#10b981");
+      drawCard(64, 172, 460, 326, "مطعم بيتزا كينج", pizza, "#f59e0b");
+
+      ctx.fillStyle = "#8ea89e";
+      ctx.font = `600 19px ${font}`;
+      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.2", 1016, 566);
+
+      const link = document.createElement("a");
+      link.download = `mat3ami-daily-both-${targetDate}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("تم تصدير تقرير اليوم للمطعمين");
     }
 
     async function exportSummaryPng() {
@@ -1518,6 +1677,7 @@
     });
 
     el("copyWhatsappBtn").addEventListener("click", copyWhatsappSummary);
+    el("exportDailyBothPngBtn").addEventListener("click", exportDailyBothPng);
     el("exportPngBtn").addEventListener("click", exportSummaryPng);
     el("exportCsvBtn").addEventListener("click", exportTargetsCsv);
     el("expirySearchInput").addEventListener("input", () => renderExpiry(false));
