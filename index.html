@@ -46,42 +46,6 @@
 
     .app { max-width: 980px; margin: 0 auto; }
 
-    /* إشعار علوي داخل التطبيق */
-    .top-notify {
-      position: sticky;
-      top: 10px;
-      z-index: 950;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: linear-gradient(135deg, #11241c, #182b22);
-      border: 1px solid rgba(245, 158, 11, 0.55);
-      color: #fef3c7;
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-    }
-    body.light .top-notify {
-      background: #fffbeb;
-      color: #78350f;
-      border-color: rgba(245, 158, 11, 0.6);
-    }
-    .top-notify-msg {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-    .top-notify-msg small {
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
     header {
       display: flex;
       flex-wrap: wrap;
@@ -121,11 +85,11 @@
     button {
       font-family: inherit;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 8px 13px;
+      padding: 9px 14px;
       border-radius: 12px;
       cursor: pointer;
       transition: 0.15s ease;
@@ -137,14 +101,10 @@
       border: none;
     }
     button.check {
-      background: rgba(16, 185, 129, 0.2);
+      background: rgba(16, 185, 129, 0.18);
       color: #34d399;
-      border-color: rgba(16, 185, 129, 0.5);
-    }
-    button.snooze {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.45);
+      border-color: rgba(16, 185, 129, 0.45);
+      padding: 7px 12px;
     }
     button.danger {
       background: rgba(239, 68, 68, 0.15);
@@ -172,7 +132,6 @@
       gap: 4px;
     }
     .tab {
-      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -193,24 +152,6 @@
       border-color: rgba(16, 185, 129, 0.35);
     }
     body.light .tab.active { color: var(--accent-2); }
-
-    .nav-count {
-      position: absolute;
-      top: 2px;
-      left: 6px;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: var(--danger);
-      color: #fff;
-      font-size: 0.68rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-    }
 
     .card {
       background: var(--surface);
@@ -247,19 +188,6 @@
     body.light .delivery-banner {
       color: #78350f;
       background: rgba(245, 158, 11, 0.16);
-    }
-
-    .reminder-item {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
     }
 
     .alert-pill {
@@ -312,9 +240,25 @@
     .kpi small { color: var(--muted); font-size: 0.78rem; display: block; }
     .kpi strong { font-size: 1.2rem; font-weight: 800; display: block; margin-top: 4px; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .chip { padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
-    .chip.selected { background: var(--accent); color: #04130d; border-color: var(--accent); }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .chip.selected {
+      background: var(--accent);
+      color: #04130d;
+      border-color: var(--accent);
+    }
 
     label { display: flex; flex-direction: column; gap: 5px; font-size: 0.83rem; color: var(--muted); }
     input, select, textarea {
@@ -330,7 +274,12 @@
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); text-align: right; white-space: nowrap; }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: right;
+      white-space: nowrap;
+    }
     th { color: var(--muted); font-weight: 700; }
 
     .expiry-list { display: flex; flex-direction: column; gap: 10px; }
@@ -408,19 +357,6 @@
 </head>
 <body>
   <div class="app">
-    <!-- إشعار علوي يومي للنسخ الاحتياطي -->
-    <div id="topBackupNotify" class="top-notify hidden" role="alert">
-      <div class="top-notify-msg">
-        <span>🔔 تذكير يومي: أخذ نسخة احتياطية (JSON)</span>
-        <small id="topBackupSub">احفظ نسخة في مجلد التنزيلات لحماية بياناتك</small>
-      </div>
-      <div class="row-actions">
-        <button id="notifyExportBtn" class="primary" type="button">تصدير الآن</button>
-        <button id="notifyDoneBtn" class="check" type="button">✓ تم</button>
-        <button id="notifySnoozeBtn" class="snooze" type="button">تذكيري لاحقاً</button>
-      </div>
-    </div>
-
     <header>
       <div class="brand">
         <h1>مطعمي</h1>
@@ -442,12 +378,30 @@
       <div class="card">
         <h2>ملخص التارجت والمساهمة</h2>
         <div class="kpi-grid">
-          <div class="kpi"><small>التارجت الشهري المطلوب</small><strong id="tsMonthlyGoal">0</strong></div>
-          <div class="kpi"><small>إجمالي المبيعات (موران + بيتزا كينج)</small><strong id="tsTotalSales">0</strong></div>
-          <div class="kpi"><small>نسبة تحقيق التارجت</small><strong id="tsPct" class="status-ok">0%</strong></div>
-          <div class="kpi"><small>مساهمة مطعم موران</small><strong id="tsMoranContrib">0 (0%)</strong></div>
-          <div class="kpi"><small>مساهمة مطعم بيتزا كينج</small><strong id="tsPizzaContrib">0 (0%)</strong></div>
-          <div class="kpi"><small>متوسط الشيك العام</small><strong id="tsAvgCheck">0</strong></div>
+          <div class="kpi">
+            <small>التارجت الشهري المطلوب</small>
+            <strong id="tsMonthlyGoal">0</strong>
+          </div>
+          <div class="kpi">
+            <small>إجمالي المبيعات (موران + بيتزا كينج)</small>
+            <strong id="tsTotalSales">0</strong>
+          </div>
+          <div class="kpi">
+            <small>نسبة تحقيق التارجت</small>
+            <strong id="tsPct" class="status-ok">0%</strong>
+          </div>
+          <div class="kpi">
+            <small>مساهمة مطعم موران</small>
+            <strong id="tsMoranContrib">0 (0%)</strong>
+          </div>
+          <div class="kpi">
+            <small>مساهمة مطعم بيتزا كينج</small>
+            <strong id="tsPizzaContrib">0 (0%)</strong>
+          </div>
+          <div class="kpi">
+            <small>متوسط الشيك العام</small>
+            <strong id="tsAvgCheck">0</strong>
+          </div>
         </div>
       </div>
 
@@ -475,10 +429,22 @@
       <div class="card">
         <h2>ملخص الصلاحيات والأصناف</h2>
         <div class="kpi-grid">
-          <div class="kpi"><small>أصناف صلاحية سليمة</small><strong id="sumExpOk" class="status-ok">0</strong></div>
-          <div class="kpi"><small>أصناف هتنتهي / منتهية</small><strong id="sumExpAlert" class="status-warn">0</strong></div>
-          <div class="kpi"><small>الأصناف الثابتة</small><strong id="sumCatalog">0</strong></div>
-          <div class="kpi"><small>عدد الريسبي</small><strong id="sumRecipes">0</strong></div>
+          <div class="kpi">
+            <small>أصناف صلاحية سليمة</small>
+            <strong id="sumExpOk" class="status-ok">0</strong>
+          </div>
+          <div class="kpi">
+            <small>أصناف هتنتهي / منتهية</small>
+            <strong id="sumExpAlert" class="status-warn">0</strong>
+          </div>
+          <div class="kpi">
+            <small>الأصناف الثابتة</small>
+            <strong id="sumCatalog">0</strong>
+          </div>
+          <div class="kpi">
+            <small>عدد الريسبي</small>
+            <strong id="sumRecipes">0</strong>
+          </div>
         </div>
       </div>
 
@@ -494,8 +460,13 @@
         <h2>إضافة قسم جديد</h2>
         <form id="addDeptForm">
           <div class="grid" style="grid-template-columns: 2fr 1fr;">
-            <label>اسم القسم<input id="newDeptName" type="text" placeholder="مثال: جبن، صوصات، سلطات" required /></label>
-            <label style="justify-content:flex-end;"><button type="submit">إضافة قسم</button></label>
+            <label>
+              اسم القسم (مثال: جبن، صوصات، سلطات)
+              <input id="newDeptName" type="text" placeholder="اكتب اسم القسم" required />
+            </label>
+            <label style="justify-content:flex-end;">
+              <button type="submit">إضافة قسم</button>
+            </label>
           </div>
         </form>
       </div>
@@ -504,9 +475,18 @@
         <h2>إضافة صنف ثابت</h2>
         <form id="addItemForm">
           <div class="grid">
-            <label>اسم الصنف<input id="itemName" type="text" placeholder="مثال: جبن موتزاريلا" required /></label>
-            <label>ينتسب إلى (القسم)<select id="itemDept" required></select></label>
-            <label>مدة الصلاحية (بالأيام)<input id="itemDays" type="number" min="1" step="1" value="5" required /></label>
+            <label>
+              اسم الصنف
+              <input id="itemName" type="text" placeholder="مثال: جبن موتزاريلا" required />
+            </label>
+            <label>
+              ينتسب إلى (القسم)
+              <select id="itemDept" required></select>
+            </label>
+            <label>
+              مدة الصلاحية (بالأيام)
+              <input id="itemDays" type="number" min="1" step="1" value="5" required />
+            </label>
             <label>
               يوم الطلبية الثابت
               <select id="itemDeliveryDay">
@@ -526,9 +506,17 @@
         <div style="overflow-x:auto;">
           <table>
             <thead>
-              <tr><th>الصنف</th><th>القسم</th><th>الصلاحية</th><th>الطلبية</th><th>حذف</th></tr>
+              <tr>
+                <th>الصنف</th>
+                <th>القسم</th>
+                <th>الصلاحية</th>
+                <th>الطلبية</th>
+                <th>حذف</th>
+              </tr>
             </thead>
-            <tbody id="itemsTableBody"><tr><td colspan="5">لا توجد أصناف ثابتة</td></tr></tbody>
+            <tbody id="itemsTableBody">
+              <tr><td colspan="5">لا توجد أصناف ثابتة</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -537,10 +525,19 @@
         <h2>إضافة ريسبي</h2>
         <form id="recipeForm">
           <div class="grid">
-            <label>اسم الصنف / الريسبي<input id="recName" type="text" placeholder="مثال: عجينة بيتزا" required /></label>
-            <label>الكمية / المعيار<input id="recYield" type="text" placeholder="مثال: 5 كجم" required /></label>
+            <label>
+              اسم الصنف / الريسبي
+              <input id="recName" type="text" placeholder="مثال: عجينة بيتزا" required />
+            </label>
+            <label>
+              الكمية / المعيار
+              <input id="recYield" type="text" placeholder="مثال: 5 كجم" required />
+            </label>
           </div>
-          <label style="margin-bottom:10px;">المكونات وطريقة التحضير<textarea id="recNotes" rows="3" placeholder="اكتب المكونات والنسب..."></textarea></label>
+          <label style="margin-bottom:10px;">
+            المكونات وطريقة التحضير
+            <textarea id="recNotes" rows="3" placeholder="اكتب المكونات والنسب..."></textarea>
+          </label>
           <button class="primary" type="submit">حفظ الريسبي</button>
         </form>
       </div>
@@ -558,14 +555,31 @@
           <h2>تسجيل صلاحية من الأصناف</h2>
           <button id="quickBatchBtn" type="button">تسجيل طلبية جماعية</button>
         </div>
+
         <div id="deptFilterChips" class="chips"></div>
+
         <form id="expiryForm">
           <div class="grid">
-            <label>اختر الصنف<select id="expItemSelect" required></select></label>
-            <label>القسم<input id="expDeptDisplay" type="text" readonly /></label>
-            <label>تاريخ الوصول / الإنتاج<input id="expArrivalDate" type="date" required /></label>
-            <label>تاريخ الانتهاء (تلقائي — ناقص يوم)<input id="expDate" type="date" required /></label>
-            <label>عدد ما جاء في الطلبية (اختياري)<input id="expQty" type="number" min="0" step="1" placeholder="اختياري" /></label>
+            <label>
+              اختر الصنف
+              <select id="expItemSelect" required></select>
+            </label>
+            <label>
+              القسم
+              <input id="expDeptDisplay" type="text" readonly />
+            </label>
+            <label>
+              تاريخ الوصول / الإنتاج
+              <input id="expArrivalDate" type="date" required />
+            </label>
+            <label>
+              تاريخ الانتهاء (تلقائي — ناقص يوم)
+              <input id="expDate" type="date" required />
+            </label>
+            <label>
+              عدد ما جاء في الطلبية (اختياري)
+              <input id="expQty" type="number" min="0" step="1" placeholder="اختياري" />
+            </label>
           </div>
           <button class="primary" type="submit">تسجيل الصلاحية</button>
         </form>
@@ -580,21 +594,44 @@
       </div>
     </section>
 
-    <!-- تبويب التارجت -->
+    <!-- تبويب التارجت (تسجيل فقط) -->
     <section id="tab-targets" class="hidden">
       <div class="card">
         <h2>التارجت الشهري المطلوب (موحد)</h2>
         <div class="grid" style="grid-template-columns: 2fr 1fr;">
-          <label>قيمة التارجت الشهري المطلوب (بدون تقسيم)<input id="monthlyGoalInput" type="number" min="0" step="0.01" placeholder="مثال: 1500000" /></label>
-          <label style="justify-content:flex-end;"><button id="saveMonthlyGoalBtn" class="primary" type="button">حفظ التارجت الشهري</button></label>
+          <label>
+            قيمة التارجت الشهري المطلوب (بدون تقسيم)
+            <input id="monthlyGoalInput" type="number" min="0" step="0.01" placeholder="مثال: 1500000" />
+          </label>
+          <label style="justify-content:flex-end;">
+            <button id="saveMonthlyGoalBtn" class="primary" type="button">حفظ التارجت الشهري</button>
+          </label>
         </div>
       </div>
 
       <div class="card">
         <h2>تسجيل مبيعات يومية (منافذ البيع الأربعة)</h2>
+
+        <div class="channel-box">
+          <h3>استخراج الأرقام من صورة التقرير</h3>
+          <div class="row-actions">
+            <button id="scanCameraBtn" type="button">تصوير تقرير</button>
+            <button id="scanGalleryBtn" type="button">رفع صورة</button>
+            <input id="ocrCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            <input id="ocrGalleryInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <small id="ocrStatus" style="display:block; margin-top:8px; color:var(--muted);">
+            اختر صورة التقرير لتعبئة منافذ البيع الأربعة تلقائياً قبل الحفظ.
+          </small>
+          <img id="ocrPreview" class="hidden" alt="معاينة التقرير" style="margin-top:10px; max-height:180px; border-radius:12px; border:1px solid var(--border);" />
+        </div>
+
         <form id="targetForm">
           <div class="grid">
-            <label>التاريخ<input id="tgtDate" type="date" required /></label>
+            <label>
+              التاريخ
+              <input id="tgtDate" type="date" required />
+            </label>
             <label>
               المطعم
               <select id="tgtBrand" required>
@@ -645,23 +682,28 @@
         <div style="overflow-x:auto;">
           <table>
             <thead>
-              <tr><th>التاريخ</th><th>المطعم</th><th>إجمالي المبيعات</th><th>الفواتير</th><th>متوسط الشيك</th><th>مساهمة في التارجت</th><th>إجراء</th></tr>
+              <tr>
+                <th>التاريخ</th>
+                <th>المطعم</th>
+                <th>إجمالي المبيعات</th>
+                <th>الفواتير</th>
+                <th>متوسط الشيك</th>
+                <th>مساهمة في التارجت</th>
+                <th>إجراء</th>
+              </tr>
             </thead>
-            <tbody id="targetsTableBody"><tr><td colspan="7">لا توجد تقارير محفوظة</td></tr></tbody>
+            <tbody id="targetsTableBody">
+              <tr><td colspan="7">لا توجد تقارير محفوظة</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- تبويب تذكيرات (النسخ الاحتياطي) -->
+    <!-- تبويب النسخ والملف -->
     <section id="tab-backup" class="hidden">
       <div class="card">
-        <h2>التذكيرات النشطة</h2>
-        <div id="remindersList"></div>
-      </div>
-
-      <div class="card">
-        <h2>النسخ الاحتياطي والاستعادة (JSON + Firebase)</h2>
+        <h2>ملف النسخ الاحتياطي والاستعادة على الهاتف</h2>
         <p style="color:var(--muted); margin-top:0;">
           يتم تنزيل نسخة باسم <code>mat3ami-backup-YYYY-MM-DD_HH-MM.json</code> إلى مجلد التنزيلات لتسهيل التمييز بين النسخ.
         </p>
@@ -671,7 +713,9 @@
           <button id="forceCloudSyncBtn" type="button">مزامنة الآن مع Firebase</button>
           <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
         </div>
-        <p id="backupStatus" style="color:var(--muted); font-size:0.85rem; margin-top:12px;">آخر حفظ محلي: غير معروف</p>
+        <p id="backupStatus" style="color:var(--muted); font-size:0.85rem; margin-top:12px;">
+          آخر حفظ محلي: غير معروف
+        </p>
       </div>
     </section>
   </div>
@@ -680,7 +724,10 @@
   <div id="batchModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h2 style="margin:0 0 8px;">تسجيل طلبية جماعية</h2>
-      <label style="margin-bottom:12px;">تاريخ وصول الطلبية<input id="batchArrivalDate" type="date" /></label>
+      <label style="margin-bottom:12px;">
+        تاريخ وصول الطلبية
+        <input id="batchArrivalDate" type="date" />
+      </label>
       <div id="batchChecklist" style="max-height:260px; overflow-y:auto; margin-bottom:12px;"></div>
       <div class="row-actions">
         <button id="batchSaveBtn" class="primary" type="button">إضافة المحدد للصلاحيات</button>
@@ -695,9 +742,18 @@
       <h2 style="margin:0 0 8px;">تم الانتهاء من الصنف</h2>
       <p id="renewItemLabel" style="color:var(--muted); margin:0 0 12px; font-size:0.9rem;"></p>
       <div class="grid" style="grid-template-columns:1fr 1fr;">
-        <label>تاريخ الوصول الجديد<input id="renewArrivalDate" type="date" /></label>
-        <label>تاريخ الانتهاء الجديد<input id="renewDate" type="date" /></label>
-        <label style="grid-column: 1 / -1;">عدد ما جاء في الطلبية (اختياري)<input id="renewQty" type="number" min="0" step="1" placeholder="اختياري" /></label>
+        <label>
+          تاريخ الوصول الجديد
+          <input id="renewArrivalDate" type="date" />
+        </label>
+        <label>
+          تاريخ الانتهاء الجديد
+          <input id="renewDate" type="date" />
+        </label>
+        <label style="grid-column: 1 / -1;">
+          عدد ما جاء في الطلبية (اختياري)
+          <input id="renewQty" type="number" min="0" step="1" placeholder="اختياري" />
+        </label>
       </div>
       <div class="row-actions">
         <button id="renewSaveBtn" class="primary" type="button">إضافة بتاريخ جديد</button>
@@ -714,11 +770,7 @@
       <button class="tab" data-tab="summary" type="button"><span class="icon">📊</span><span>ملخص</span></button>
       <button class="tab" data-tab="items-recipes" type="button"><span class="icon">📦</span><span>ريسبي + أصناف</span></button>
       <button class="tab" data-tab="expiry" type="button"><span class="icon">⏱️</span><span>الصلاحيات</span></button>
-      <button class="tab" data-tab="backup" type="button">
-        <span id="remindersBadge" class="nav-count hidden">0</span>
-        <span class="icon">🔔</span>
-        <span>تذكيرات</span>
-      </button>
+      <button class="tab" data-tab="backup" type="button"><span class="icon">💾</span><span>النسخ</span></button>
     </div>
   </nav>
 
@@ -729,7 +781,8 @@
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     const FIREBASE_CONFIG = { projectId: "eslam-eef20" };
-    const LOCAL_KEY = "mat3ami_state_v5";
+    const OCR_ENDPOINT = ""; // ضع هنا رابط Google Apps Script Web App (/exec)
+    const LOCAL_KEY = "mat3ami_state_v4";
     const DOC_PATH = ["mat3ami_app", "workspace_state"];
 
     const DEFAULT_DEPARTMENTS = ["جبن", "صوصات", "سلطات", "لحوم", "عجائن", "خضار"];
@@ -751,8 +804,6 @@
       updatedAt: new Date(0).toISOString(),
       theme: "dark",
       monthlyGoal: 0,
-      lastBackupDoneDate: "",
-      backupSnoozeUntil: 0,
       departments: [...DEFAULT_DEPARTMENTS],
       catalog: [...DEFAULT_CATALOG],
       expiry: [],
@@ -806,37 +857,6 @@
       return null;
     }
 
-    function isBackupReminderDue() {
-      if (state.lastBackupDoneDate === todayISO()) return false;
-      if (Number(state.backupSnoozeUntil || 0) > Date.now()) return false;
-      return true;
-    }
-
-    function getActiveReminders() {
-      const list = [];
-      if (state.lastBackupDoneDate !== todayISO()) {
-        const snoozed = Number(state.backupSnoozeUntil || 0) > Date.now();
-        list.push({
-          id: "backup",
-          title: "نسخ احتياطي يومي (JSON)",
-          desc: snoozed ? "مؤجل لوقت لاحق اليوم" : "لم يتم تأكيد النسخة الاحتياطية اليوم",
-          canSnooze: true
-        });
-      }
-      const code = getDeliveryDayCode();
-      if (code) {
-        const dayName = code === "sat" ? "السبت" : "الثلاثاء";
-        const count = state.catalog.filter((p) => p.deliveryDay === "both" || p.deliveryDay === code).length;
-        list.push({
-          id: "delivery",
-          title: `طلبية يوم ${dayName}`,
-          desc: `${count} صنف ثابت في انتظار التسجيل`,
-          canSnooze: false
-        });
-      }
-      return list;
-    }
-
     function normalizeState(raw = {}) {
       const departments = Array.isArray(raw.departments) && raw.departments.length
         ? Array.from(new Set([...DEFAULT_DEPARTMENTS, ...raw.departments]))
@@ -849,8 +869,6 @@
         updatedAt: raw.updatedAt || new Date(0).toISOString(),
         theme: raw.theme || "dark",
         monthlyGoal: Number(raw.monthlyGoal || 0),
-        lastBackupDoneDate: raw.lastBackupDoneDate || "",
-        backupSnoozeUntil: Number(raw.backupSnoozeUntil || 0),
         departments,
         catalog,
         expiry: Array.isArray(raw.expiry) ? raw.expiry : [],
@@ -867,7 +885,7 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v4") || localStorage.getItem("mat3ami_state_v3");
+        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v3") || localStorage.getItem("mat3ami_state_v2") || localStorage.getItem("mat3ami_state_v1");
         if (!raw) return;
         state = normalizeState(JSON.parse(raw));
       } catch (e) {
@@ -901,7 +919,6 @@
         await setDoc(ref, {
           updatedAt: state.updatedAt,
           monthlyGoal: state.monthlyGoal,
-          lastBackupDoneDate: state.lastBackupDoneDate,
           departments: state.departments,
           catalog: state.catalog,
           expiry: state.expiry,
@@ -949,50 +966,6 @@
       el("themeBtn").textContent = state.theme === "light" ? "داكن" : "فاتح";
     }
 
-    function exportBackupFile() {
-      const now = new Date();
-      const fileName = `mat3ami-backup-${now.toISOString().slice(0, 10)}_${now.toTimeString().slice(0, 5).replace(":", "-")}.json`;
-      const blob = new Blob([JSON.stringify({ app: "mat3ami", exportedAt: now.toISOString(), state }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`تم تنزيل ${fileName}`);
-    }
-
-    function renderRemindersUI() {
-      const reminders = getActiveReminders();
-      const badge = el("remindersBadge");
-      badge.textContent = reminders.length;
-      badge.classList.toggle("hidden", reminders.length === 0);
-
-      el("topBackupNotify").classList.toggle("hidden", !isBackupReminderDue());
-
-      const box = el("remindersList");
-      if (!reminders.length) {
-        box.innerHTML = '<p style="color:var(--muted); margin:0;">لا توجد تذكيرات معلقة اليوم</p>';
-        return;
-      }
-      box.innerHTML = reminders.map((r) => `
-        <div class="reminder-item">
-          <div>
-            <strong>${escapeHtml(r.title)}</strong>
-            <div style="color:var(--muted); font-size:0.82rem;">${escapeHtml(r.desc)}</div>
-          </div>
-          <div class="row-actions">
-            ${r.id === "backup" ? `
-              <button class="check" data-rem-done="backup" type="button">✓ تم</button>
-              <button class="snooze" data-rem-snooze="backup" type="button">تذكيري لاحقاً</button>
-            ` : `
-              <button class="primary" data-rem-batch="delivery" type="button">تسجيل الطلبية</button>
-            `}
-          </div>
-        </div>
-      `).join("");
-    }
-
     function renderDeliveryBanner() {
       const code = getDeliveryDayCode();
       const banner = el("deliveryBanner");
@@ -1021,12 +994,14 @@
         dineIn: { label: "صالة", sales: 0, count: 0 },
         talabat: { label: "طلبات", sales: 0, count: 0 }
       };
+
       state.targets.forEach((t) => {
         const sales = Number(t.totalSales || 0);
         const count = Number(t.totalCount || 0);
         totalCount += count;
         if (t.brand === "مطعم موران") moranSales += sales;
         else pizzaSales += sales;
+
         if (t.channels) {
           ["delivery", "takeaway", "dineIn", "talabat"].forEach((k) => {
             ch[k].sales += Number(t.channels[k]?.sales || 0);
@@ -1034,6 +1009,7 @@
           });
         }
       });
+
       const totalSales = moranSales + pizzaSales;
       const goal = Number(state.monthlyGoal || 0);
       const pct = goal > 0 ? ((totalSales / goal) * 100).toFixed(1) : "0.0";
@@ -1056,7 +1032,15 @@
       el("tsChannelsBody").innerHTML = Object.values(stats.ch).map((c) => {
         const avg = c.count > 0 ? (c.sales / c.count).toFixed(1) : "0.0";
         const share = stats.totalSales > 0 ? ((c.sales / stats.totalSales) * 100).toFixed(1) : "0.0";
-        return `<tr><td><strong>${c.label}</strong></td><td>${c.sales.toLocaleString("ar-EG")}</td><td>${c.count}</td><td>${avg}</td><td class="status-ok">${share}%</td></tr>`;
+        return `
+          <tr>
+            <td><strong>${c.label}</strong></td>
+            <td>${c.sales.toLocaleString("ar-EG")}</td>
+            <td>${c.count}</td>
+            <td>${avg}</td>
+            <td class="status-ok">${share}%</td>
+          </tr>
+        `;
       }).join("");
     }
 
@@ -1066,7 +1050,10 @@
       if (!state.catalog.length) { tbody.innerHTML = '<tr><td colspan="5">لا توجد أصناف ثابتة</td></tr>'; return; }
       tbody.innerHTML = state.catalog.map((p, idx) => `
         <tr>
-          <td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.dept)}</td><td>${Number(p.defaultDays || 0)} يوم</td><td>${deliveryLabel(p.deliveryDay)}</td>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${escapeHtml(p.dept)}</td>
+          <td>${Number(p.defaultDays || 0)} يوم</td>
+          <td>${deliveryLabel(p.deliveryDay)}</td>
           <td><button type="button" class="danger" data-del-item="${idx}">حذف</button></td>
         </tr>
       `).join("");
@@ -1075,7 +1062,10 @@
     function renderExpiryControls() {
       const allDepts = ["الكل", ...state.departments];
       if (!allDepts.includes(activeDeptFilter)) activeDeptFilter = "الكل";
-      el("deptFilterChips").innerHTML = allDepts.map((d) => `<button type="button" class="chip ${d === activeDeptFilter ? "selected" : ""}" data-dept-filter="${escapeHtml(d)}">${escapeHtml(d)}</button>`).join("");
+      el("deptFilterChips").innerHTML = allDepts.map((d) =>
+        `<button type="button" class="chip ${d === activeDeptFilter ? "selected" : ""}" data-dept-filter="${escapeHtml(d)}">${escapeHtml(d)}</button>`
+      ).join("");
+
       const filtered = activeDeptFilter === "الكل" ? state.catalog : state.catalog.filter((p) => p.dept === activeDeptFilter);
       const select = el("expItemSelect");
       const prevVal = select.value;
@@ -1098,16 +1088,31 @@
       let okCount = 0, alertCount = 0;
       const evaluated = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) })).sort((a, b) => a.info.days - b.info.days);
       evaluated.forEach(({ info }) => info.isAlert ? alertCount++ : okCount++);
+
       el("sumExpOk").textContent = okCount;
       el("sumExpAlert").textContent = alertCount;
       el("sumCatalog").textContent = state.catalog.length;
       el("sumRecipes").textContent = state.recipes.length;
 
       const box = el("summaryExpiryBody");
-      if (!evaluated.length) { box.innerHTML = '<div class="expiry-row"><div class="expiry-title">لا توجد أصناف مسجلة</div></div>'; return; }
+      if (!evaluated.length) {
+        box.innerHTML = '<div class="expiry-row"><div class="expiry-title">لا توجد أصناف مسجلة</div></div>';
+        return;
+      }
       box.innerHTML = evaluated.slice(0, 5).map(({ item, info }) => {
         const qtyTag = item.qty ? ` • عدد: ${Number(item.qty)}` : "";
-        return `<div class="expiry-row"><div class="expiry-main"><div class="expiry-title">${escapeHtml(item.name)}</div><div class="expiry-meta"><span class="dept-tag">${escapeHtml(item.dept)}</span><span class="date-pill">${escapeHtml((item.expiresAt || "").slice(0, 10))}${qtyTag}</span></div></div><div class="expiry-status ${info.cls}">${info.status}</div></div>`;
+        return `
+          <div class="expiry-row">
+            <div class="expiry-main">
+              <div class="expiry-title">${escapeHtml(item.name)}</div>
+              <div class="expiry-meta">
+                <span class="dept-tag">${escapeHtml(item.dept)}</span>
+                <span class="date-pill">${escapeHtml((item.expiresAt || "").slice(0, 10))}${qtyTag}</span>
+              </div>
+            </div>
+            <div class="expiry-status ${info.cls}">${info.status}</div>
+          </div>
+        `;
       }).join("");
     }
 
@@ -1116,14 +1121,35 @@
       const evaluated = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) })).sort((a, b) => a.info.days - b.info.days);
       const alertCount = evaluated.filter((x) => x.info.isAlert).length;
       const expiredCount = evaluated.filter((x) => x.info.days <= 0).length;
+
       el("expiryAlertBadge").textContent = `${alertCount} صنف هينتهي${expiredCount ? ` (${expiredCount} انتهى)` : ""}`;
       el("expiryAlertBadge").classList.toggle("danger", expiredCount > 0);
-      if (!evaluated.length) { box.innerHTML = '<div class="expiry-row"><div class="expiry-title">لا توجد أصناف مسجلة</div></div>'; return; }
+
+      if (!evaluated.length) {
+        box.innerHTML = '<div class="expiry-row"><div class="expiry-title">لا توجد أصناف مسجلة</div></div>';
+        return;
+      }
+
       box.innerHTML = evaluated.map(({ item, idx, info }) => {
         const dateStr = (item.expiresAt || "").slice(0, 10);
         const remText = Number.isFinite(info.days) ? (info.days < 0 ? `منتهي ${Math.abs(info.days)}ي` : info.days === 0 ? "اليوم" : `${info.days}ي`) : "-";
         const qtyText = item.qty ? ` • عدد: ${Number(item.qty)}` : "";
-        return `<div class="expiry-row"><div class="expiry-main"><div class="expiry-title">${escapeHtml(item.name)}</div><div class="expiry-meta"><span class="dept-tag">${escapeHtml(item.dept)}</span><span class="date-pill">${escapeHtml(dateStr)} • ${remText}${escapeHtml(qtyText)}</span></div></div><div class="expiry-status ${info.cls}">${info.status}</div><div class="expiry-actions"><button class="check" data-done-exp="${idx}" type="button">✓</button><button class="danger" data-del-exp="${idx}" type="button">حذف</button></div></div>`;
+        return `
+          <div class="expiry-row">
+            <div class="expiry-main">
+              <div class="expiry-title">${escapeHtml(item.name)}</div>
+              <div class="expiry-meta">
+                <span class="dept-tag">${escapeHtml(item.dept)}</span>
+                <span class="date-pill">${escapeHtml(dateStr)} • ${remText}${escapeHtml(qtyText)}</span>
+              </div>
+            </div>
+            <div class="expiry-status ${info.cls}">${info.status}</div>
+            <div class="expiry-actions">
+              <button class="check" data-done-exp="${idx}" title="تم الانتهاء وتجديد" type="button">✓</button>
+              <button class="danger" data-del-exp="${idx}" type="button">حذف</button>
+            </div>
+          </div>
+        `;
       }).join("");
     }
 
@@ -1137,18 +1163,35 @@
         const count = Number(t.totalCount || 0);
         const avg = count > 0 ? (sales / count).toFixed(1) : "0.0";
         const contrib = stats.goal > 0 ? ((sales / stats.goal) * 100).toFixed(1) + "%" : "-";
-        return `<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.brand)}</td><td>${sales.toLocaleString("ar-EG")}</td><td>${count}</td><td>${avg}</td><td class="status-ok">${contrib}</td><td><button class="danger" data-del-tgt="${idx}" type="button">حذف</button></td></tr>`;
+        return `
+          <tr>
+            <td>${escapeHtml(t.date)}</td>
+            <td>${escapeHtml(t.brand)}</td>
+            <td>${sales.toLocaleString("ar-EG")}</td>
+            <td>${count}</td>
+            <td>${avg}</td>
+            <td class="status-ok">${contrib}</td>
+            <td><button class="danger" data-del-tgt="${idx}" type="button">حذف</button></td>
+          </tr>
+        `;
       }).join("");
     }
 
     function renderRecipes() {
       const box = el("recipesList");
       if (!state.recipes.length) { box.innerHTML = '<p style="color:var(--muted); margin:0;">لا توجد ريسبي محفوظة</p>'; return; }
-      box.innerHTML = state.recipes.map((r, idx) => `<div class="recipe-item"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center;"><strong>${escapeHtml(r.name)} — <span style="color:var(--muted);">${escapeHtml(r.yield)}</span></strong><button class="danger" data-del-rec="${idx}" type="button">حذف</button></div><p style="margin:8px 0 0; white-space:pre-line; color:var(--muted);">${escapeHtml(r.notes || "")}</p></div>`).join("");
+      box.innerHTML = state.recipes.map((r, idx) => `
+        <div class="recipe-item">
+          <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+            <strong>${escapeHtml(r.name)} — <span style="color:var(--muted);">${escapeHtml(r.yield)}</span></strong>
+            <button class="danger" data-del-rec="${idx}" type="button">حذف</button>
+          </div>
+          <p style="margin:8px 0 0; white-space:pre-line; color:var(--muted);">${escapeHtml(r.notes || "")}</p>
+        </div>
+      `).join("");
     }
 
     function renderAll() {
-      renderRemindersUI();
       renderDeliveryBanner();
       renderTargetSummary();
       renderItemsTab();
@@ -1164,40 +1207,6 @@
       return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    // أزرار الإشعار العلوي والتذكيرات
-    el("notifyExportBtn").addEventListener("click", () => {
-      exportBackupFile();
-      state.lastBackupDoneDate = todayISO();
-      state.backupSnoozeUntil = 0;
-      persist();
-    });
-    el("notifyDoneBtn").addEventListener("click", () => {
-      state.lastBackupDoneDate = todayISO();
-      state.backupSnoozeUntil = 0;
-      persist();
-      showToast("تم تأكيد النسخ الاحتياطي لليوم");
-    });
-    el("notifySnoozeBtn").addEventListener("click", () => {
-      state.backupSnoozeUntil = Date.now() + 2 * 60 * 60 * 1000;
-      persist();
-      showToast("سيتم تذكيرك بعد ساعتين");
-    });
-
-    el("remindersList").addEventListener("click", (e) => {
-      if (e.target.closest('[data-rem-done="backup"]')) {
-        state.lastBackupDoneDate = todayISO();
-        state.backupSnoozeUntil = 0;
-        persist();
-        showToast("تم تأكيد النسخ الاحتياطي لليوم");
-      } else if (e.target.closest('[data-rem-snooze="backup"]')) {
-        state.backupSnoozeUntil = Date.now() + 2 * 60 * 60 * 1000;
-        persist();
-        showToast("سيتم تذكيرك بعد ساعتين");
-      } else if (e.target.closest('[data-rem-batch="delivery"]')) {
-        openBatchModal();
-      }
-    });
-
     const TABS = ["target-summary", "targets", "summary", "items-recipes", "expiry", "backup"];
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1209,14 +1218,21 @@
       });
     });
 
-    el("themeBtn").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyTheme(); persist(); });
+    el("themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      persist();
+    });
 
     el("addDeptForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const dept = el("newDeptName").value.trim();
       if (!dept) return;
       if (!state.departments.includes(dept)) state.departments.push(dept);
-      e.target.reset(); persist(); el("itemDept").value = dept; showToast(`تمت إضافة قسم ${dept}`);
+      e.target.reset();
+      persist();
+      el("itemDept").value = dept;
+      showToast(`تمت إضافة قسم ${dept}`);
     });
 
     el("addItemForm").addEventListener("submit", (e) => {
@@ -1227,19 +1243,24 @@
       const deliveryDay = el("itemDeliveryDay").value;
       if (!name) return;
       state.catalog.unshift({ id: "p-" + Date.now(), name, dept, defaultDays, deliveryDay });
-      e.target.reset(); el("itemDays").value = 5; persist(); showToast(`تمت إضافة ${name} إلى الأصناف`);
+      e.target.reset();
+      el("itemDays").value = 5;
+      persist();
+      showToast(`تمت إضافة ${name} إلى الأصناف`);
     });
 
     el("itemsTableBody").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-del-item]");
       if (!btn) return;
-      state.catalog.splice(Number(btn.dataset.delItem), 1); persist();
+      state.catalog.splice(Number(btn.dataset.delItem), 1);
+      persist();
     });
 
     el("deptFilterChips").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-dept-filter]");
       if (!btn) return;
-      activeDeptFilter = btn.dataset.deptFilter; renderExpiryControls();
+      activeDeptFilter = btn.dataset.deptFilter;
+      renderExpiryControls();
     });
 
     el("expItemSelect").addEventListener("change", syncExpiryDates);
@@ -1254,7 +1275,9 @@
       const qtyRaw = el("expQty").value.trim();
       const qty = qtyRaw === "" ? null : Number(qtyRaw);
       state.expiry.unshift({ itemId: preset.id, name: preset.name, dept: preset.dept, arrivalDate, expiresAt, qty });
-      el("expQty").value = ""; persist(); showToast(`تم تسجيل ${preset.name}`);
+      el("expQty").value = "";
+      persist();
+      showToast(`تم تسجيل ${preset.name}`);
     });
 
     function openBatchModal() {
@@ -1262,7 +1285,15 @@
       el("batchArrivalDate").value = todayISO();
       el("batchChecklist").innerHTML = state.catalog.map((p) => {
         const checked = code ? (p.deliveryDay === "both" || p.deliveryDay === code) : false;
-        return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 4px; border-bottom:1px solid rgba(148,163,184,0.12);"><label style="flex-direction:row; align-items:center; gap:8px; color:var(--text); margin:0;"><input type="checkbox" data-batch-id="${escapeHtml(p.id)}" ${checked ? "checked" : ""} /><span>${escapeHtml(p.name)} <small style="color:var(--muted);">(${escapeHtml(p.dept)})</small></span></label><input type="number" min="0" step="1" placeholder="عدد (اختياري)" data-batch-qty="${escapeHtml(p.id)}" style="width:110px;" /></div>`;
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 4px; border-bottom:1px solid rgba(148,163,184,0.12);">
+            <label style="flex-direction:row; align-items:center; gap:8px; color:var(--text); margin:0;">
+              <input type="checkbox" data-batch-id="${escapeHtml(p.id)}" ${checked ? "checked" : ""} />
+              <span>${escapeHtml(p.name)} <small style="color:var(--muted);">(${escapeHtml(p.dept)})</small></span>
+            </label>
+            <input type="number" min="0" step="1" placeholder="عدد (اختياري)" data-batch-qty="${escapeHtml(p.id)}" style="width:110px;" />
+          </div>
+        `;
       }).join("");
       el("batchModal").classList.remove("hidden");
     }
@@ -1279,7 +1310,8 @@
         const id = box.dataset.batchId;
         const preset = state.catalog.find((p) => p.id === id);
         if (!preset) return;
-        const qtyRaw = document.querySelector(`[data-batch-qty="${id}"]`)?.value?.trim() || "";
+        const qtyInput = document.querySelector(`[data-batch-qty="${id}"]`);
+        const qtyRaw = qtyInput?.value?.trim() || "";
         const qty = qtyRaw === "" ? null : Number(qtyRaw);
         state.expiry.unshift({ itemId: preset.id, name: preset.name, dept: preset.dept, arrivalDate, expiresAt: addDaysToDate(arrivalDate, preset.defaultDays), qty });
         added++;
@@ -1295,10 +1327,11 @@
         const item = state.expiry[renewIndex];
         if (!item) return;
         const preset = state.catalog.find((p) => p.name === item.name && p.dept === item.dept);
+        const days = preset ? preset.defaultDays : 5;
         const arrival = todayISO();
         el("renewItemLabel").textContent = `${item.name} (${item.dept})`;
         el("renewArrivalDate").value = arrival;
-        el("renewDate").value = addDaysToDate(arrival, preset ? preset.defaultDays : 5);
+        el("renewDate").value = addDaysToDate(arrival, days);
         el("renewQty").value = item.qty ?? "";
         el("renewModal").classList.remove("hidden");
         return;
@@ -1320,21 +1353,99 @@
       const expiresAt = el("renewDate").value || arrivalDate;
       const qtyRaw = el("renewQty").value.trim();
       const qty = qtyRaw === "" ? null : Number(qtyRaw);
-      if (oldItem) state.expiry.unshift({ itemId: oldItem.itemId || "", name: oldItem.name, dept: oldItem.dept, arrivalDate, expiresAt, qty });
-      renewIndex = null; el("renewModal").classList.add("hidden"); persist(); showToast("تم تسجيل الانتهاء وإضافة الصنف بتاريخ جديد");
+      if (oldItem) {
+        state.expiry.unshift({ itemId: oldItem.itemId || "", name: oldItem.name, dept: oldItem.dept, arrivalDate, expiresAt, qty });
+      }
+      renewIndex = null;
+      el("renewModal").classList.add("hidden");
+      persist();
+      showToast("تم تسجيل الانتهاء وإضافة الصنف بتاريخ جديد");
     });
 
     el("renewDeleteBtn").addEventListener("click", () => {
       if (renewIndex === null) return;
-      state.expiry.splice(renewIndex, 1); renewIndex = null; el("renewModal").classList.add("hidden"); persist(); showToast("تم حذف الصنف");
+      state.expiry.splice(renewIndex, 1);
+      renewIndex = null;
+      el("renewModal").classList.add("hidden");
+      persist();
+      showToast("تم حذف الصنف");
     });
 
     el("renewCancelBtn").addEventListener("click", () => { renewIndex = null; el("renewModal").classList.add("hidden"); });
 
     el("saveMonthlyGoalBtn").addEventListener("click", () => {
       state.monthlyGoal = Math.max(0, Number(el("monthlyGoalInput").value || 0));
-      persist(); showToast("تم حفظ التارجت الشهري المطلوب");
+      persist();
+      showToast("تم حفظ التارجت الشهري المطلوب");
     });
+
+    // استخراج الأرقام من صورة التقرير
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applyExtractedSalesToForm(data = {}) {
+      if (data.date) el("tgtDate").value = data.date;
+      if (data.brand && ["مطعم موران", "مطعم بيتزا كينج"].includes(data.brand)) {
+        el("tgtBrand").value = data.brand;
+      }
+
+      const map = [
+        ["delivery", "delSales", "delCount"],
+        ["takeaway", "takeSales", "takeCount"],
+        ["dineIn", "dineSales", "dineCount"],
+        ["talabat", "talabatSales", "talabatCount"]
+      ];
+
+      map.forEach(([key, salesId, countId]) => {
+        const ch = data.channels?.[key];
+        if (!ch) return;
+        if (ch.sales !== undefined && ch.sales !== null) el(salesId).value = Number(ch.sales);
+        if (ch.count !== undefined && ch.count !== null) el(countId).value = Number(ch.count);
+      });
+    }
+
+    async function handleReportImage(file) {
+      if (!file) return;
+      const preview = el("ocrPreview");
+      preview.src = URL.createObjectURL(file);
+      preview.classList.remove("hidden");
+
+      if (!OCR_ENDPOINT) {
+        el("ocrStatus").textContent = "أضف رابط OCR_ENDPOINT أولاً لتفعيل الاستخراج التلقائي من الصورة.";
+        showToast("مطلوب ربط نقطة استخراج الصور");
+        return;
+      }
+
+      el("ocrStatus").textContent = "جاري تحليل الصورة واستخراج الأرقام...";
+      try {
+        const base64 = await fileToBase64(file);
+        const res = await fetch(OCR_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ mimeType: file.type || "image/jpeg", imageBase64: base64 })
+        });
+        if (!res.ok) throw new Error("OCR request failed");
+        const parsed = await res.json();
+        if (parsed.error) throw new Error(parsed.error);
+        applyExtractedSalesToForm(parsed);
+        el("ocrStatus").textContent = "تمت تعبئة الأرقام — راجعها ثم اضغط حفظ المبيعات اليومية.";
+        showToast("تم استخراج الأرقام من الصورة");
+      } catch {
+        el("ocrStatus").textContent = "تعذر استخراج الأرقام تلقائياً؛ يمكنك إدخالها يدوياً.";
+        showToast("فشل تحليل الصورة");
+      }
+    }
+
+    el("scanCameraBtn").addEventListener("click", () => el("ocrCameraInput").click());
+    el("scanGalleryBtn").addEventListener("click", () => el("ocrGalleryInput").click());
+    el("ocrCameraInput").addEventListener("change", (e) => { handleReportImage(e.target.files?.[0]); e.target.value = ""; });
+    el("ocrGalleryInput").addEventListener("change", (e) => { handleReportImage(e.target.files?.[0]); e.target.value = ""; });
 
     el("targetForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1347,32 +1458,45 @@
       const totalSales = channels.delivery.sales + channels.takeaway.sales + channels.dineIn.sales + channels.talabat.sales;
       const totalCount = channels.delivery.count + channels.takeaway.count + channels.dineIn.count + channels.talabat.count;
       state.targets.unshift({ date: el("tgtDate").value || todayISO(), brand: el("tgtBrand").value, channels, totalSales, totalCount });
-      e.target.reset(); el("tgtDate").value = todayISO(); persist(); showToast("تم حفظ مبيعات اليوم");
+      e.target.reset();
+      el("tgtDate").value = todayISO();
+      persist();
+      showToast("تم حفظ مبيعات اليوم");
     });
 
     el("targetsTableBody").addEventListener("click", (e) => {
       const delBtn = e.target.closest("[data-del-tgt]");
       if (!delBtn) return;
-      state.targets.splice(Number(delBtn.dataset.delTgt), 1); persist();
+      state.targets.splice(Number(delBtn.dataset.delTgt), 1);
+      persist();
     });
 
     el("recipeForm").addEventListener("submit", (e) => {
       e.preventDefault();
       state.recipes.unshift({ name: el("recName").value.trim(), yield: el("recYield").value.trim(), notes: el("recNotes").value.trim() });
-      e.target.reset(); persist(); showToast("تم حفظ الريسبي");
+      e.target.reset();
+      persist();
+      showToast("تم حفظ الريسبي");
     });
 
     el("recipesList").addEventListener("click", (e) => {
       const delBtn = e.target.closest("[data-del-rec]");
       if (!delBtn) return;
-      state.recipes.splice(Number(delBtn.dataset.delRec), 1); persist();
+      state.recipes.splice(Number(delBtn.dataset.delRec), 1);
+      persist();
     });
 
     el("exportJsonBtn").addEventListener("click", () => {
-      exportBackupFile();
-      state.lastBackupDoneDate = todayISO();
-      state.backupSnoozeUntil = 0;
-      persist();
+      const now = new Date();
+      const fileName = `mat3ami-backup-${now.toISOString().slice(0, 10)}_${now.toTimeString().slice(0, 5).replace(":", "-")}.json`;
+      const blob = new Blob([JSON.stringify({ app: "mat3ami", exportedAt: now.toISOString(), state }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`تم تنزيل ${fileName}`);
     });
 
     el("importJsonBtn").addEventListener("click", () => el("importFileInput").click());
@@ -1385,7 +1509,9 @@
         try {
           const parsed = JSON.parse(reader.result);
           state = normalizeState({ ...(parsed.state || parsed), updatedAt: new Date().toISOString() });
-          applyTheme(); persist(true); showToast("تمت استعادة النسخة الاحتياطية بنجاح");
+          applyTheme();
+          persist(true);
+          showToast("تمت استعادة النسخة الاحتياطية بنجاح");
         } catch { showToast("ملف JSON غير صالح"); }
         e.target.value = "";
       };
@@ -1394,7 +1520,8 @@
 
     el("forceCloudSyncBtn").addEventListener("click", async () => {
       if (!cloudReady) { showToast("أضف apiKey لـ Firebase أولاً"); return; }
-      await pushToCloud(); showToast("تمت المزامنة مع Firebase");
+      await pushToCloud();
+      showToast("تمت المزامنة مع Firebase");
     });
 
     function updateTodayHeader() {
