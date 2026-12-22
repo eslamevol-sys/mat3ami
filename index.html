@@ -412,7 +412,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي <small style="color:var(--accent);">v8.3</small></h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.4</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -712,7 +712,10 @@
             </div>
           </div>
 
-          <button id="saveTargetSubmitBtn" class="primary" type="submit">حفظ المبيعات اليومية</button>
+          <div class="row-actions">
+            <button id="saveTargetSubmitBtn" class="primary" type="submit">حفظ المبيعات اليومية</button>
+            <button id="openBatchFromTargetsBtn" type="button" class="warn-btn">تثبيت صلاحيات الطلبية</button>
+          </div>
         </form>
       </div>
 
@@ -1124,7 +1127,6 @@
       const prevDay = daySel.value;
       daySel.innerHTML = '<option value="all">كل أيام الفترة</option>' + days.map((d) => `<option value="${d}">${d}</option>`).join("");
       if (days.includes(prevDay)) daySel.value = prevDay;
-      else if (days.includes(todayISO()) && prevDay === "") daySel.value = todayISO();
       else daySel.value = "all";
     }
 
@@ -1693,7 +1695,7 @@
 
       ctx.fillStyle = "#8ea89e";
       ctx.font = `600 19px ${font}`;
-      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.3", 1016, 566);
+      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.4", 1016, 566);
 
       const link = document.createElement("a");
       link.download = `mat3ami-daily-both-${targetDate}.png`;
@@ -1796,6 +1798,12 @@
 
     el("openBatchModalBtn").addEventListener("click", openBatchModal);
     el("quickBatchBtn").addEventListener("click", openBatchModal);
+    el("openBatchFromTargetsBtn").addEventListener("click", () => {
+      if (!getDeliveryDayCode()) {
+        showToast("اليوم ليس السبت أو الثلاثاء — تم فتح القائمة اليدوية");
+      }
+      openBatchModal();
+    });
     el("batchCloseBtn").addEventListener("click", () => el("batchModal").classList.add("hidden"));
     el("batchSaveBtn").addEventListener("click", () => {
       const arr = el("batchArrivalDate").value || todayISO();
