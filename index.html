@@ -96,6 +96,7 @@
       transition: 0.15s ease;
     }
     button:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #04130d;
@@ -521,18 +522,19 @@
           <div class="row-actions">
             <button id="scanCameraBtn" type="button">تصوير تقرير</button>
             <button id="scanGalleryBtn" type="button">رفع صورة</button>
+            <button id="reparseLastImageBtn" type="button" disabled>إعادة قراءة آخر صورة</button>
             <button id="copyExtractedBtn" type="button">نسخ البيانات</button>
             <button id="applyExtractedBtn" type="button" class="primary">تعبئة الخانات</button>
             <input id="ocrCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
             <input id="ocrGalleryInput" type="file" accept="image/*" class="hidden" />
           </div>
           <small id="ocrStatus" style="display:block; margin-top:8px; color:var(--muted);">
-            صوّر التقرير أو ارفعه لاستخراج البيانات فقط، ثم انسخها أو عبّئها في المبيعات.
+            صوّر التقرير أو ارفعه لاستخراج صافي المبيعات وعدد الطلبات، ثم انسخها أو عبّئها في المبيعات.
           </small>
           <img id="ocrPreview" class="hidden" alt="معاينة التقرير" style="margin-top:10px; max-height:160px; border-radius:12px; border:1px solid var(--border);" />
           <label style="margin-top:10px;">
             البيانات المستخرجة (قابلة للنسخ أو التعديل)
-            <textarea id="extractedDataText" rows="6" placeholder="التاريخ:&#10;المطعم:&#10;دليفري: مبيعات 0 | فواتير 0&#10;تيك أواي: مبيعات 0 | فواتير 0&#10;صالة: مبيعات 0 | فواتير 0&#10;طلبات: مبيعات 0 | فواتير 0"></textarea>
+            <textarea id="extractedDataText" rows="6" placeholder="التاريخ:&#10;المطعم:&#10;دليفري: صافي المبيعات 0 | عدد الطلبات 0&#10;تيك أواي: صافي المبيعات 0 | عدد الطلبات 0&#10;صالة: صافي المبيعات 0 | عدد الطلبات 0&#10;طلبات: صافي المبيعات 0 | عدد الطلبات 0"></textarea>
           </label>
         </div>
 
@@ -683,6 +685,7 @@
     ];
 
     let db = null, cloudReady = false, cloudTimer = null, renewIndex = null, activeDeptFilter = "الكل";
+    let lastOcrRawText = "";
 
     let state = {
       updatedAt: new Date(0).toISOString(),
@@ -976,6 +979,15 @@
       return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
+    function normalizeExtractedDate(rawDate = "") {
+      const m = rawDate.match(/\b(\d{2,4})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/);
+      if (!m) return todayISO();
+      const [, a, b, c] = m;
+      if (a.length === 4) return `${a}-${b.padStart(2, "0")}-${c.padStart(2, "0")}`;
+      const year = c.length === 2 ? `20${c}` : c;
+      return `${year}-${b.padStart(2, "0")}-${a.padStart(2, "0")}`;
+    }
+
     function preprocessImageForOcr(file) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1005,61 +1017,83 @@
     }
 
     function parseOcrToFormattedData(rawText) {
-      const text = rawText.replace(/,/g, "");
-      const dateMatch = text.match(/\b(20\d{2}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/);
-      let date = todayISO();
-      if (dateMatch) {
-        const parts = dateMatch[1].split(/[\/\-]/);
-        if (parts[0].length === 4) {
-          date = `${parts[0]}-${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}`;
+      const cleanText = rawText
+        .replace(/,/g, "")
+        .replace(/[|]/g, " ")
+        .replace(/\r/g, "");
+
+      const date = normalizeExtractedDate(cleanText);
+      const preferredBrand = el("tgtBrand")?.value || "مطعم موران";
+
+      const pizzaIdx = cleanText.search(/pizza\s*king|2[\s\-–—]*pizza/i);
+      const moreInIdx = cleanText.search(/more\s*in|1[\s\-–—]*more/i);
+
+      let sectionText = cleanText;
+      let detectedBrand = preferredBrand;
+
+      if (moreInIdx !== -1 && pizzaIdx !== -1) {
+        if (preferredBrand === "مطعم بيتزا كينج") {
+          sectionText = cleanText.slice(pizzaIdx);
+          detectedBrand = "مطعم بيتزا كينج";
         } else {
-          const yr = parts[2].length === 2 ? "20" + parts[2] : parts[2];
-          date = `${yr}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+          sectionText = cleanText.slice(moreInIdx, pizzaIdx);
+          detectedBrand = "مطعم موران";
         }
+      } else if (pizzaIdx !== -1) {
+        sectionText = cleanText.slice(pizzaIdx);
+        detectedBrand = "مطعم بيتزا كينج";
+      } else if (moreInIdx !== -1) {
+        sectionText = cleanText.slice(moreInIdx);
+        detectedBrand = "مطعم موران";
       }
 
-      const brand = /pizza\s*king|بيتزا/i.test(text) ? "مطعم بيتزا كينج" : "مطعم موران";
+      const lines = sectionText
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l && !/الإجمالي|الجدول|صفوف|منفذ البيع|صافي المبيعات|عدد الطلبات/i.test(l));
 
-      function extractChannel(patterns) {
-        const lines = text.split(/\r?\n/);
-        for (const line of lines) {
-          if (patterns.some((p) => p.test(line))) {
-            const nums = (line.match(/\d+(?:\.\d+)?/g) || []).map(Number);
-            const sales = nums.find((n) => n >= 100) ?? 0;
-            const count = nums.filter((n) => Number.isInteger(n) && n > 0 && n < 5000).pop() ?? 0;
-            return { sales, count };
-          }
-        }
-        return { sales: 0, count: 0 };
+      function extractRow(patterns) {
+        const idx = lines.findIndex((l) => patterns.some((p) => p.test(l)));
+        if (idx === -1) return { netSales: 0, ordersCount: 0 };
+
+        const block = [lines[idx], lines[idx + 1] || "", lines[idx + 2] || ""].join(" ");
+        const countMatch = block.match(/(\d+)\s*(?:طلب|طلبات)/);
+        const ordersCount = countMatch ? Number(countMatch[1]) : 0;
+
+        const decimals = (block.match(/\d+\.\d{1,2}/g) || []).map(Number);
+        const netSales = decimals.length ? decimals[0] : 0;
+
+        return { netSales, ordersCount };
       }
 
       const channels = {
-        delivery: extractChannel([/توصيل/, /delivery/i]),
-        takeaway: extractChannel([/تيك/, /takeaway/i]),
-        dineIn: extractChannel([/طاولات/, /صالة/, /dine/i]),
-        talabat: extractChannel([/طلبات/, /talabat/i])
+        delivery: extractRow([/التوصيل/, /دليفري/, /delivery/i]),
+        dineIn: extractRow([/الطاولات/, /صالة/, /dine/i]),
+        takeaway: extractRow([/تيك\s*أواي/, /تيك/, /takeaway/i]),
+        talabat: extractRow([/^طلبات\b|طلبات/, /talabat/i])
       };
 
       return [
         `التاريخ: ${date}`,
-        `المطعم: ${brand}`,
-        `دليفري: مبيعات ${channels.delivery.sales} | فواتير ${channels.delivery.count}`,
-        `تيك أواي: مبيعات ${channels.takeaway.sales} | فواتير ${channels.takeaway.count}`,
-        `صالة: مبيعات ${channels.dineIn.sales} | فواتير ${channels.dineIn.count}`,
-        `طلبات: مبيعات ${channels.talabat.sales} | فواتير ${channels.talabat.count}`
+        `المطعم: ${detectedBrand}`,
+        `دليفري: صافي المبيعات ${channels.delivery.netSales} | عدد الطلبات ${channels.delivery.ordersCount}`,
+        `تيك أواي: صافي المبيعات ${channels.takeaway.netSales} | عدد الطلبات ${channels.takeaway.ordersCount}`,
+        `صالة: صافي المبيعات ${channels.dineIn.netSales} | عدد الطلبات ${channels.dineIn.ordersCount}`,
+        `طلبات: صافي المبيعات ${channels.talabat.netSales} | عدد الطلبات ${channels.talabat.ordersCount}`
       ].join("\n");
     }
 
     function applyFormattedDataToForm() {
       const txt = el("extractedDataText").value;
-      const dateMatch = txt.match(/التاريخ:\s*(\d{4}-\d{2}-\d{2})/);
-      if (dateMatch) el("tgtDate").value = dateMatch[1];
+      el("tgtDate").value = normalizeExtractedDate(txt);
 
       if (txt.includes("مطعم بيتزا كينج")) el("tgtBrand").value = "مطعم بيتزا كينج";
       else if (txt.includes("مطعم موران")) el("tgtBrand").value = "مطعم موران";
 
       const parseRow = (label, salesId, countId) => {
-        const m = txt.match(new RegExp(`${label}:\\s*مبيعات\\s*([\\d.]+)\\s*\\|\\s*فواتير\\s*(\\d+)`));
+        const m = txt.match(
+          new RegExp(`${label}:\\s*(?:صافي\\s*المبيعات|مبيعات)\\s*([\\d.]+)\\s*\\|\\s*(?:عدد\\s*الطلبات|فواتير)\\s*(\\d+)`)
+        );
         if (m) {
           el(salesId).value = Number(m[1] || 0);
           el(countId).value = Number(m[2] || 0);
@@ -1070,7 +1104,7 @@
       parseRow("تيك أواي", "takeSales", "takeCount");
       parseRow("صالة", "dineSales", "dineCount");
       parseRow("طلبات", "talabatSales", "talabatCount");
-      showToast("تمت تعبئة بيانات المبيعات");
+      showToast("تمت تعبئة صافي المبيعات وعدد الطلبات");
     }
 
     async function handleReportImage(file) {
@@ -1088,7 +1122,9 @@
         });
         const { data } = await worker.recognize(processed);
         await worker.terminate();
-        el("extractedDataText").value = parseOcrToFormattedData(data.text || "");
+        lastOcrRawText = data.text || "";
+        el("reparseLastImageBtn").disabled = !lastOcrRawText;
+        el("extractedDataText").value = parseOcrToFormattedData(lastOcrRawText);
         el("ocrStatus").textContent = "تم استخراج البيانات — راجعها ثم انسخها أو اضغط تعبئة الخانات.";
         showToast("تم استخراج البيانات");
       } catch {
@@ -1101,6 +1137,12 @@
     el("scanGalleryBtn").addEventListener("click", () => el("ocrGalleryInput").click());
     el("ocrCameraInput").addEventListener("change", (e) => { handleReportImage(e.target.files?.[0]); e.target.value = ""; });
     el("ocrGalleryInput").addEventListener("change", (e) => { handleReportImage(e.target.files?.[0]); e.target.value = ""; });
+
+    el("reparseLastImageBtn").addEventListener("click", () => {
+      if (!lastOcrRawText) return;
+      el("extractedDataText").value = parseOcrToFormattedData(lastOcrRawText);
+      showToast("تمت إعادة قراءة الصورة للمطعم المختار");
+    });
 
     el("copyExtractedBtn").addEventListener("click", async () => {
       const val = el("extractedDataText").value.trim();
