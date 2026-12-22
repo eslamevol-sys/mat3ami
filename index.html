@@ -202,6 +202,11 @@
       color: #fca5a5;
       border-color: rgba(239, 68, 68, 0.45);
     }
+    .alert-pill.ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
 
     .grid {
       display: grid;
@@ -361,6 +366,17 @@
       border: 1px solid rgba(245, 158, 11, 0.35);
       direction: ltr;
     }
+    .dup-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    body.light .dup-warn { color: #78350f; }
   </style>
 </head>
 <body>
@@ -385,7 +401,10 @@
       <div class="card">
         <div class="card-head">
           <h2>ملخص التارجت والمساهمة</h2>
-          <button id="exportPngBtn" class="primary" type="button">تصدير تقرير PNG</button>
+          <div class="row-actions">
+            <button id="copyWhatsappBtn" type="button">نسخ ملخص واتساب</button>
+            <button id="exportPngBtn" class="primary" type="button">تصدير تقرير PNG</button>
+          </div>
         </div>
         <div class="kpi-grid">
           <div class="kpi"><small>التارجت الشهري المطلوب</small><strong id="tsMonthlyGoal">0</strong></div>
@@ -394,6 +413,16 @@
           <div class="kpi"><small>مساهمة مطعم موران</small><strong id="tsMoranContrib">0 (0%)</strong></div>
           <div class="kpi"><small>مساهمة مطعم بيتزا كينج</small><strong id="tsPizzaContrib">0 (0%)</strong></div>
           <div class="kpi"><small>متوسط الشيك العام</small><strong id="tsAvgCheck">0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>الوتيرة المطلوبة لإغلاق التارجت</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><small>المتبقي من التارجت</small><strong id="rrRemaining">0</strong></div>
+          <div class="kpi"><small>الأيام المتبقية في الشهر</small><strong id="rrDaysLeft">0</strong></div>
+          <div class="kpi"><small>المطلوب يومياً (إجمالي)</small><strong id="rrDailyNeeded">0</strong></div>
+          <div class="kpi"><small>المتوسط اليومي الفعلي</small><strong id="rrActualAvg">0</strong></div>
         </div>
       </div>
 
@@ -553,6 +582,9 @@
           <h2 id="targetFormTitle">تسجيل مبيعات يومية (منافذ البيع الأربعة)</h2>
           <button id="cancelEditTargetBtn" type="button" class="hidden">إلغاء التعديل</button>
         </div>
+        <div id="duplicateWarning" class="dup-warn hidden">
+          تنبيه: يوجد سجل محفوظ بنفس التاريخ والمطعم بالفعل. عند الحفظ سيتم منع التكرار بالضغط على تأكيد أو يمكنك تعديل السجل القائم.
+        </div>
         <form id="targetForm">
           <div class="grid">
             <label>التاريخ <input id="tgtDate" type="date" required /></label>
@@ -636,12 +668,16 @@
 
     <section id="tab-backup" class="hidden">
       <div class="card">
-        <h2>ملف النسخ الاحتياطي والاستعادة على الهاتف</h2>
+        <div class="card-head">
+          <h2>ملف النسخ الاحتياطي والاستعادة على الهاتف</h2>
+          <span id="backupReminderBadge" class="alert-pill">لم يتم التصدير بعد</span>
+        </div>
         <p style="color:var(--muted); margin-top:0;">
           يتم تنزيل نسخة باسم <code>mat3ami-backup-YYYY-MM-DD_HH-MM.json</code> إلى مجلد التنزيلات لتسهيل التمييز بين النسخ.
         </p>
         <div class="row-actions">
           <button id="exportJsonBtn" class="primary" type="button">تصدير JSON</button>
+          <button id="exportCsvBtn" type="button">تصدير CSV / Excel</button>
           <button id="importJsonBtn" type="button">استعادة من ملف</button>
           <button id="forceCloudSyncBtn" type="button">مزامنة الآن مع Firebase</button>
           <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
@@ -698,7 +734,8 @@
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     const FIREBASE_CONFIG = { projectId: "eslam-eef20" };
-    const LOCAL_KEY = "mat3ami_state_v6";
+    const LOCAL_KEY = "mat3ami_state_v7";
+    const BACKUP_META_KEY = "mat3ami_last_backup_at";
     const DOC_PATH = ["mat3ami_app", "workspace_state"];
     const BRANDS = ["مطعم موران", "مطعم بيتزا كينج"];
 
@@ -711,7 +748,7 @@
       { id: "p-roudy", name: "جبن رومي مبشور", dept: "جبن", defaultDays: 10, warnDays: 3, deliveryDay: "tue" }
     ];
 
-    let db = null, cloudReady = false, cloudTimer = null, renewIndex = null, editTargetIndex = null, activeDeptFilter = "الكل";
+    let db = null, cloudReady = false, cloudTimer = null, renewIndex = null, editTargetIndex = null, activeDeptFilter = "الكل", duplicateConfirmedKey = "";
 
     let state = {
       updatedAt: new Date(0).toISOString(),
@@ -789,7 +826,7 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v5") || localStorage.getItem("mat3ami_state_v4") || localStorage.getItem("mat3ami_state_v3");
+        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v6") || localStorage.getItem("mat3ami_state_v5") || localStorage.getItem("mat3ami_state_v4") || localStorage.getItem("mat3ami_state_v3");
         if (raw) state = normalizeState(JSON.parse(raw));
       } catch (e) { console.warn(e); }
     }
@@ -873,6 +910,7 @@
 
     function getTargetStats() {
       let moranSales = 0, pizzaSales = 0, totalCount = 0;
+      const recordedDates = new Set();
       const ch = {
         delivery: { label: "دليفري", sales: 0, count: 0 },
         takeaway: { label: "تيك أواي", sales: 0, count: 0 },
@@ -882,6 +920,7 @@
       state.targets.forEach((t) => {
         const sales = Number(t.totalSales || 0);
         totalCount += Number(t.totalCount || 0);
+        if (t.date) recordedDates.add(t.date);
         if (t.brand === "مطعم موران") moranSales += sales; else pizzaSales += sales;
         if (t.channels) {
           ["delivery", "takeaway", "dineIn", "talabat"].forEach((k) => {
@@ -892,14 +931,30 @@
       });
       const totalSales = moranSales + pizzaSales;
       const goal = Number(state.monthlyGoal || 0);
+      const now = new Date();
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+      const remaining = Math.max(0, goal - totalSales);
+      const dailyNeeded = goal > 0 ? remaining / daysLeft : 0;
+      const actualAvg = recordedDates.size > 0 ? totalSales / recordedDates.size : 0;
+
       return {
         goal, totalSales, moranSales, pizzaSales, totalCount,
         pct: goal > 0 ? ((totalSales / goal) * 100).toFixed(1) : "0.0",
         moranContrib: goal > 0 ? ((moranSales / goal) * 100).toFixed(1) : "0.0",
         pizzaContrib: goal > 0 ? ((pizzaSales / goal) * 100).toFixed(1) : "0.0",
         avgCheck: totalCount > 0 ? (totalSales / totalCount) : 0,
+        remaining, daysLeft, dailyNeeded, actualAvg,
         ch
       };
+    }
+
+    function renderRunRate() {
+      const s = getTargetStats();
+      el("rrRemaining").textContent = s.remaining.toLocaleString("ar-EG");
+      el("rrDaysLeft").textContent = s.daysLeft;
+      el("rrDailyNeeded").textContent = Math.round(s.dailyNeeded).toLocaleString("ar-EG");
+      el("rrActualAvg").textContent = Math.round(s.actualAvg).toLocaleString("ar-EG");
     }
 
     function renderComparison() {
@@ -976,6 +1031,7 @@
         const share = s.totalSales > 0 ? ((c.sales / s.totalSales) * 100).toFixed(1) : "0.0";
         return `<tr><td><strong>${c.label}</strong></td><td>${c.sales.toLocaleString("ar-EG")}</td><td>${c.count}</td><td>${avg}</td><td class="status-ok">${share}%</td></tr>`;
       }).join("");
+      renderRunRate();
       renderComparison();
       renderMissingDays();
     }
@@ -1048,9 +1104,17 @@
       if (months.includes(prev)) sel.value = prev;
     }
 
+    function checkDuplicateWarning() {
+      const key = `${el("tgtDate").value}__${el("tgtBrand").value}`;
+      const hasDup = state.targets.some((t, idx) => idx !== editTargetIndex && `${t.date}__${t.brand}` === key);
+      el("duplicateWarning").classList.toggle("hidden", !hasDup);
+      return hasDup ? key : "";
+    }
+
     function renderTargets() {
       el("monthlyGoalInput").value = state.monthlyGoal || "";
       renderTargetFilters();
+      checkDuplicateWarning();
       const brandFilter = el("filterBrandSelect").value;
       const monthFilter = el("filterMonthSelect").value;
       const s = getTargetStats();
@@ -1073,14 +1137,56 @@
       box.innerHTML = state.recipes.map((r, idx) => `<div class="recipe-item"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center;"><strong>${escapeHtml(r.name)} — <span style="color:var(--muted);">${escapeHtml(r.yield)}</span></strong><button class="danger" data-del-rec="${idx}" type="button">حذف</button></div><p style="margin:8px 0 0; white-space:pre-line; color:var(--muted);">${escapeHtml(r.notes || "")}</p></div>`).join("");
     }
 
+    function renderBackupReminder() {
+      const last = Number(localStorage.getItem(BACKUP_META_KEY) || 0);
+      const badge = el("backupReminderBadge");
+      if (!last) {
+        badge.textContent = "لم يتم التصدير بعد";
+        badge.className = "alert-pill";
+        return;
+      }
+      const hours = (Date.now() - last) / 3600000;
+      if (hours >= 24) {
+        badge.textContent = `مرّ ${Math.floor(hours)} ساعة بدون نسخة`;
+        badge.className = "alert-pill danger";
+      } else {
+        badge.textContent = "النسخة محدثة اليوم";
+        badge.className = "alert-pill ok";
+      }
+    }
+
     function renderAll() {
       renderDeliveryBanner(); renderTargetSummary(); renderItemsTab(); renderExpiryControls();
-      renderSummary(); renderExpiry(); renderTargets(); renderRecipes();
+      renderSummary(); renderExpiry(); renderTargets(); renderRecipes(); renderBackupReminder();
       el("backupStatus").textContent = "آخر حفظ محلي: " + new Date(state.updatedAt).toLocaleString("ar-EG");
     }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    async function copyWhatsappSummary() {
+      const s = getTargetStats();
+      const chAvg = (c) => (c.count > 0 ? (c.sales / c.count).toFixed(1) : "0.0");
+      const text = [
+        `📊 *ملخص مطعمي — ${todayISO()}*`,
+        `🎯 التارجت الشهري: ${s.goal.toLocaleString("ar-EG")}`,
+        `💰 إجمالي المبيعات: ${s.totalSales.toLocaleString("ar-EG")} (${s.pct}%)`,
+        `🏪 موران: ${s.moranSales.toLocaleString("ar-EG")} (${s.moranContrib}%)`,
+        `🍕 بيتزا كينج: ${s.pizzaSales.toLocaleString("ar-EG")} (${s.pizzaContrib}%)`,
+        `🧾 متوسط الشيك العام: ${s.avgCheck.toFixed(1)}`,
+        `⏳ المتبقي يومياً (${s.daysLeft}ي): ${Math.round(s.dailyNeeded).toLocaleString("ar-EG")}`,
+        `• دليفري: ${s.ch.delivery.sales.toLocaleString("ar-EG")} | ${s.ch.delivery.count} طلب | شيك ${chAvg(s.ch.delivery)}`,
+        `• تيك أواي: ${s.ch.takeaway.sales.toLocaleString("ar-EG")} | ${s.ch.takeaway.count} طلب | شيك ${chAvg(s.ch.takeaway)}`,
+        `• صالة: ${s.ch.dineIn.sales.toLocaleString("ar-EG")} | ${s.ch.dineIn.count} طلب | شيك ${chAvg(s.ch.dineIn)}`,
+        `• طلبات: ${s.ch.talabat.sales.toLocaleString("ar-EG")} | ${s.ch.talabat.count} طلب | شيك ${chAvg(s.ch.talabat)}`
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("تم نسخ ملخص واتساب");
+      } catch {
+        showToast("تعذر النسخ التلقائي");
+      }
     }
 
     async function exportSummaryPng() {
@@ -1089,7 +1195,7 @@
           await document.fonts.ready;
           await Promise.all([
             document.fonts.load('800 36px "Cairo"'),
-            document.fonts.load('700 25px "Cairo"')
+            document.fonts.load('700 24px "Cairo"')
           ]).catch(() => {});
         }
       } catch {}
@@ -1098,7 +1204,7 @@
       const s = getTargetStats();
       const canvas = document.createElement("canvas");
       canvas.width = 960;
-      canvas.height = 540;
+      canvas.height = 560;
       const ctx = canvas.getContext("2d");
 
       ctx.fillStyle = "#0e1512";
@@ -1119,7 +1225,7 @@
       ctx.fillText(`التاريخ: ${todayISO()}`, 900, 128);
 
       const lines = [
-        `التارجت الشهري: ${s.goal.toLocaleString("ar-EG")}`,
+        `التارجت الشهري: ${s.goal.toLocaleString("ar-EG")} | المتبقي يومياً: ${Math.round(s.dailyNeeded).toLocaleString("ar-EG")}`,
         `إجمالي المبيعات: ${s.totalSales.toLocaleString("ar-EG")} (${s.pct}%)`,
         `مساهمة مطعم موران: ${s.moranSales.toLocaleString("ar-EG")} (${s.moranContrib}%)`,
         `مساهمة مطعم بيتزا كينج: ${s.pizzaSales.toLocaleString("ar-EG")} (${s.pizzaContrib}%)`,
@@ -1130,13 +1236,38 @@
 
       ctx.fillStyle = "#eef7f3";
       ctx.font = `700 24px ${fontFamily}`;
-      lines.forEach((line, i) => ctx.fillText(line, 900, 192 + i * 44));
+      lines.forEach((line, i) => ctx.fillText(line, 900, 192 + i * 46));
 
       const link = document.createElement("a");
       link.download = `mat3ami-report-${todayISO()}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
       showToast("تم تصدير تقرير PNG");
+    }
+
+    function exportTargetsCsv() {
+      const headers = [
+        "التاريخ", "المطعم", "دليفري مبيعات", "دليفري طلبات",
+        "تيك أواي مبيعات", "تيك أواي طلبات", "صالة مبيعات", "صالة طلبات",
+        "طلبات مبيعات", "طلبات طلبات", "إجمالي المبيعات", "إجمالي الطلبات"
+      ];
+      const rows = state.targets.map((t) => [
+        t.date || "", t.brand || "",
+        t.channels?.delivery?.sales ?? 0, t.channels?.delivery?.count ?? 0,
+        t.channels?.takeaway?.sales ?? 0, t.channels?.takeaway?.count ?? 0,
+        t.channels?.dineIn?.sales ?? 0, t.channels?.dineIn?.count ?? 0,
+        t.channels?.talabat?.sales ?? 0, t.channels?.talabat?.count ?? 0,
+        t.totalSales ?? 0, t.totalCount ?? 0
+      ]);
+      const csv = "\uFEFF" + [headers, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mat3ami-sales-${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير ملف CSV");
     }
 
     const TABS = ["target-summary", "targets", "summary", "items-recipes", "expiry", "backup"];
@@ -1150,9 +1281,13 @@
       });
     });
 
+    el("copyWhatsappBtn").addEventListener("click", copyWhatsappSummary);
     el("exportPngBtn").addEventListener("click", exportSummaryPng);
+    el("exportCsvBtn").addEventListener("click", exportTargetsCsv);
     el("filterBrandSelect").addEventListener("change", renderTargets);
     el("filterMonthSelect").addEventListener("change", renderTargets);
+    el("tgtDate").addEventListener("input", () => { duplicateConfirmedKey = ""; checkDuplicateWarning(); });
+    el("tgtBrand").addEventListener("change", () => { duplicateConfirmedKey = ""; checkDuplicateWarning(); });
     el("themeBtn").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyTheme(); persist(); });
     el("addDeptForm").addEventListener("submit", (e) => { e.preventDefault(); const d = el("newDeptName").value.trim(); if (!d) return; if (!state.departments.includes(d)) state.departments.push(d); e.target.reset(); persist(); el("itemDept").value = d; showToast(`تمت إضافة قسم ${d}`); });
     el("addItemForm").addEventListener("submit", (e) => { e.preventDefault(); const name = el("itemName").value.trim(); if (!name) return; state.catalog.unshift({ id: "p-" + Date.now(), name, dept: el("itemDept").value, defaultDays: Math.max(1, Number(el("itemDays").value || 1)), warnDays: Math.max(0, Number(el("itemWarnDays").value || 0)), deliveryDay: el("itemDeliveryDay").value }); e.target.reset(); el("itemDays").value = 5; el("itemWarnDays").value = 2; persist(); showToast(`تمت إضافة ${name}`); });
@@ -1227,17 +1362,27 @@
 
     function resetTargetForm() {
       editTargetIndex = null;
+      duplicateConfirmedKey = "";
       el("targetForm").reset();
       el("tgtDate").value = todayISO();
       el("targetFormTitle").textContent = "تسجيل مبيعات يومية (منافذ البيع الأربعة)";
       el("saveTargetSubmitBtn").textContent = "حفظ المبيعات اليومية";
       el("cancelEditTargetBtn").classList.add("hidden");
+      checkDuplicateWarning();
     }
 
     el("cancelEditTargetBtn").addEventListener("click", resetTargetForm);
 
     el("targetForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const dupKey = checkDuplicateWarning();
+      if (dupKey && duplicateConfirmedKey !== dupKey) {
+        duplicateConfirmedKey = dupKey;
+        el("saveTargetSubmitBtn").textContent = "تأكيد الحفظ رغم التكرار";
+        showToast("تم رصد تكرار — اضغط تأكيد الحفظ للمتابعة");
+        return;
+      }
+
       const channels = {
         delivery: { sales: Number(el("delSales").value || 0), count: Number(el("delCount").value || 0) },
         takeaway: { sales: Number(el("takeSales").value || 0), count: Number(el("takeCount").value || 0) },
@@ -1265,6 +1410,7 @@
         const t = state.targets[idx];
         if (!t) return;
         editTargetIndex = idx;
+        duplicateConfirmedKey = "";
         el("tgtDate").value = t.date || todayISO();
         el("tgtBrand").value = t.brand || "مطعم موران";
         el("delSales").value = t.channels?.delivery?.sales ?? 0;
@@ -1278,6 +1424,7 @@
         el("targetFormTitle").textContent = "تعديل سجل مبيعات يومية";
         el("saveTargetSubmitBtn").textContent = "حفظ التعديل";
         el("cancelEditTargetBtn").classList.remove("hidden");
+        checkDuplicateWarning();
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
@@ -1299,6 +1446,8 @@
       const blob = new Blob([JSON.stringify({ app: "mat3ami", exportedAt: now.toISOString(), state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+      localStorage.setItem(BACKUP_META_KEY, String(Date.now()));
+      renderBackupReminder();
       showToast(`تم تنزيل ${fileName}`);
     });
 
