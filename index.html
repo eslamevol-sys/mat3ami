@@ -343,7 +343,7 @@
       <div class="card">
         <h2>ملف النسخ الاحتياطي والاستعادة على الهاتف</h2>
         <p style="color:var(--muted); margin-top:0;">
-          احفظ نسخة <code>mat3ami-backup.json</code> داخل مجلد ثابت على هاتفك (مثل <code>Mat3ami_Backup</code>)، واسترجعها في أي وقت بعد مسح بيانات المتصفح أو الحذف.
+          يتم تنزيل نسخة باسم <code>mat3ami-backup-YYYY-MM-DD_HH-MM.json</code> إلى مجلد التنزيلات لتسهيل التمييز بين النسخ، ويمكنك نقلها لمجلد ثابت مثل <code>Mat3ami_Backup</code> واستعادتها في أي وقت.
         </p>
         <div class="row-actions">
           <button id="exportJsonBtn" class="primary" type="button">تصدير JSON</button>
@@ -661,21 +661,26 @@
       persist();
     });
 
-    // تصدير واستيراد JSON من ملف على الهاتف
+    // تصدير واستيراد JSON من ملف على الهاتف باسم يتضمن التاريخ والوقت
     el("exportJsonBtn").addEventListener("click", () => {
+      const now = new Date();
+      const datePart = now.toISOString().slice(0, 10);
+      const timePart = now.toTimeString().slice(0, 5).replace(":", "-");
+      const fileName = `mat3ami-backup-${datePart}_${timePart}.json`;
+
       const payload = JSON.stringify({
         app: "mat3ami",
-        exportedAt: new Date().toISOString(),
+        exportedAt: now.toISOString(),
         state
       }, null, 2);
       const blob = new Blob([payload], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "mat3ami-backup.json";
+      a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("تم تنزيل mat3ami-backup.json");
+      showToast(`تم تنزيل ${fileName}`);
     });
 
     el("importJsonBtn").addEventListener("click", () => el("importFileInput").click());
