@@ -2,696 +2,736 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>مطعمي — إدارة الصلاحيات والتارجت والريسبي</title>
-  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#10b981" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #070a09;
-      --bg-grad: radial-gradient(circle at 85% -10%, rgba(16, 185, 129, 0.22), transparent 45%),
-                 radial-gradient(circle at 10% 10%, rgba(239, 68, 68, 0.12), transparent 40%),
-                 #070a09;
-      --card: rgba(18, 25, 22, 0.92);
-      --card-2: #17211d;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f8fafc;
-      --muted: #9fb0a8;
-      --green: #10b981;
-      --green-2: #059669;
-      --green-soft: rgba(16, 185, 129, 0.16);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.16);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.16);
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      --surface: #0e1512;
+      --surface-2: #141e1a;
+      --border: rgba(16, 185, 129, 0.22);
+      --text: #eef7f3;
+      --muted: #8ea89e;
+      --accent: #10b981;
+      --accent-2: #059669;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --radius: 16px;
     }
 
     body.light {
-      --bg: #f1f5f3;
-      --bg-grad: radial-gradient(circle at 90% 0%, rgba(16, 185, 129, 0.14), transparent 45%), #f1f5f3;
-      --card: #ffffff;
-      --card-2: #f4f7f5;
-      --border: rgba(15, 23, 42, 0.12);
-      --text: #0f172a;
-      --muted: #52606d;
-      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      --bg: #f3f7f5;
+      --surface: #ffffff;
+      --surface-2: #eef4f1;
+      --border: rgba(16, 185, 129, 0.25);
+      --text: #0e1a15;
+      --muted: #4e635a;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: "Cairo", system-ui, -apple-system, Tahoma, Arial, sans-serif;
-      background: var(--bg-grad);
+      margin: 0;
+      font-family: "Cairo", system-ui, sans-serif;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 92px;
+      padding: 16px 14px 48px;
     }
+
+    .app { max-width: 960px; margin: 0 auto; }
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(7, 10, 9, 0.82);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
     }
-    body.light header { background: rgba(255, 255, 255, 0.88); }
 
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
-    .logo-dot {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--green), #047857);
-      display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 1.05rem;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
-    }
-    .brand-title { font-size: 1.15rem; font-weight: 900; line-height: 1.1; }
-    .brand-sub { font-size: 0.74rem; color: var(--muted); }
+    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .brand small { color: var(--muted); font-size: 0.8rem; }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .badge {
-      font-size: 0.74rem;
-      padding: 6px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--muted);
-      white-space: nowrap;
+      font-size: 0.8rem;
       font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
-    .badge.ok { color: #6ee7b7; border-color: rgba(16,185,129,0.45); background: var(--green-soft); }
-    body.light .badge.ok { color: #047857; }
+    .badge.offline {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
 
-    main { max-width: 960px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+    button, .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04130d;
+      border: none;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #04130d;
+      border-color: var(--accent);
+    }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: var(--radius);
       padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+
+    .grid {
       display: grid;
-      gap: 13px;
-      box-shadow: var(--shadow);
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .card-title { font-size: 1.02rem; font-weight: 800; }
-    .muted { color: var(--muted); font-size: 0.82rem; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-
-    @media (max-width: 720px) {
-      .grid-2, .grid-4 { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 440px) {
-      .grid-4 { grid-template-columns: 1fr; }
-    }
-
-    label { display: grid; gap: 6px; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; color: var(--muted); }
     input, select, textarea {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 12px;
+      font-family: inherit;
       font-size: 0.92rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    textarea { min-height: 155px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.55; }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
-    }
-
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    button {
-      background: var(--card-2);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 14px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: right;
+    }
+    th { color: var(--muted); font-weight: 700; }
+
+    .status-ok { color: #34d399; font-weight: 700; }
+    .status-warn { color: #fbbf24; font-weight: 700; }
+    .status-exp { color: #f87171; font-weight: 700; }
+
+    .hidden { display: none !important; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #06281c;
+      color: #a7f3d0;
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
       font-size: 0.88rem;
-      font-weight: 800;
-      font-family: inherit;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      z-index: 999;
     }
-    button:active { transform: scale(0.98); }
-    button.primary {
-      background: linear-gradient(135deg, var(--green), var(--green-2));
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
-    }
-    button.danger { background: var(--red-soft); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
-    body.light button.danger { color: #b91c1c; }
-    button.active {
-      border-color: rgba(16,185,129,0.55);
-      background: var(--green-soft);
-      color: #6ee7b7;
-    }
-    body.light button.active { color: #047857; }
-
-    .kpi {
-      position: relative;
-      overflow: hidden;
-      background: var(--card-2);
+    .recipe-item {
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      display: grid;
-      gap: 4px;
-    }
-    .kpi::after {
-      content: "";
-      position: absolute;
-      width: 68px; height: 68px; border-radius: 50%;
-      left: -20px; bottom: -26px;
-      background: var(--green-soft);
-    }
-    .kpi .val { font-size: 1.32rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-
-    .brand-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: var(--surface-2);
+      border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
     }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 6px; text-align: center; }
-    th:first-child, td:first-child { text-align: right; font-weight: 700; }
-    th { color: var(--muted); font-weight: 800; font-size: 0.78rem; }
-    td input { padding: 7px 8px; border-radius: 10px; text-align: center; font-variant-numeric: tabular-nums; }
-
-    .status-msg { font-size: 0.84rem; padding: 10px 12px; border-radius: 13px; display: none; font-weight: 700; }
-    .status-msg.show { display: block; }
-    .status-msg.ok { background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
-    .status-msg.warn { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
-    body.light .status-msg.ok { color: #047857; }
-    body.light .status-msg.warn { color: #b45309; }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 10px; left: 12px; right: 12px;
-      max-width: 936px; margin: 0 auto;
-      background: rgba(15, 22, 19, 0.92);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 6px;
-      gap: 6px;
-      z-index: 30;
-      box-shadow: var(--shadow);
-    }
-    body.light .bottom-nav { background: rgba(255, 255, 255, 0.94); }
-    .bottom-nav button { padding: 10px 6px; border-radius: 14px; }
-
-    .hidden { display: none !important; }
-    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
-    .pill.ok { background: var(--green-soft); color: #6ee7b7; }
-    .pill.warn { background: var(--amber-soft); color: #fcd34d; }
-    .pill.bad { background: var(--red-soft); color: #fca5a5; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-wrap">
-      <div class="logo-dot">م</div>
-      <div>
-        <div class="brand-title">مطعمي</div>
-        <div class="brand-sub" id="clockText">جارٍ التحميل...</div>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>مطعمي</h1>
+        <small id="clockText">جاري التحميل...</small>
       </div>
-    </div>
-    <div class="header-actions">
-      <button id="themeToggleBtn" type="button" title="تبديل المظهر">فاتح</button>
-      <span class="badge" id="cloudBadge">محلي</span>
-    </div>
-  </header>
+      <div class="controls">
+        <button id="themeBtn" type="button">فاتح</button>
+        <span id="cloudBadge" class="badge offline">جاري الاتصال بـ Firebase...</span>
+      </div>
+    </header>
 
-  <main>
-    <section id="tab-targets" class="grid">
+    <nav class="tabs">
+      <button class="tab active" data-tab="expiry" type="button">الصلاحيات</button>
+      <button class="tab" data-tab="targets" type="button">التارجت</button>
+      <button class="tab" data-tab="recipes" type="button">الريسبي</button>
+      <button class="tab" data-tab="backup" type="button">النسخ والملف</button>
+    </nav>
+
+    <!-- تبويب الصلاحيات -->
+    <section id="tab-expiry">
       <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <div>
-            <div class="card-title">توزيع تقرير المبيعات</div>
-            <div class="muted">يلتقط التاريخ والفرع تلقائياً من النص أو الحقول</div>
+        <h2>إضافة صنف للصلاحية</h2>
+        <form id="expiryForm">
+          <div class="grid">
+            <label>
+              اسم الصنف
+              <input id="expName" type="text" placeholder="مثال: صوص شيدر" required />
+            </label>
+            <label>
+              القسم
+              <select id="expDept">
+                <option value="صوصات">صوصات</option>
+                <option value="أجبان">أجبان</option>
+                <option value="لحوم">لحوم</option>
+                <option value="عجائن">عجائن</option>
+                <option value="خضار">خضار</option>
+              </select>
+            </label>
+            <label>
+              تاريخ الانتهاء
+              <input id="expDate" type="datetime-local" required />
+            </label>
           </div>
-          <select id="savedDatesSelect" style="max-width:210px"></select>
-        </div>
-
-        <div class="grid-2">
-          <label>
-            تاريخ التقرير
-            <input type="date" id="reportDateInput" />
-          </label>
-          <label>
-            الفرع
-            <input type="text" id="branchInput" placeholder="مثال: الرحاب" />
-          </label>
-        </div>
-
-        <label>
-          النص المنظم للنسخ واللصق
-          <textarea id="reportPasteInput" placeholder="التاريخ: 2026-12-22&#10;الفرع: الرحاب&#10;&#10;[MoreIn]&#10;التوصيل | 0 | 0&#10;الطاولات | 0 | 0&#10;تيك اواي | 0 | 0&#10;طلبات | 0 | 0&#10;&#10;[Pizza King]&#10;التوصيل | 0 | 0&#10;الطاولات | 0 | 0&#10;تيك اواي | 0 | 0&#10;طلبات | 0 | 0"></textarea>
-        </label>
-
-        <div class="row">
-          <button class="primary" id="parseBtn" type="button">توزيع النص تلقائياً</button>
-          <button id="saveReportBtn" type="button">حفظ التقرير</button>
-          <button id="copyTemplateBtn" type="button">نسخ قالب فاضي</button>
-          <button class="danger" id="clearPasteBtn" type="button">تفريغ</button>
-        </div>
-
-        <div id="targetStatus" class="status-msg"></div>
-      </div>
-
-      <div class="grid-4">
-        <div class="kpi"><span class="muted">إجمالي صافي المبيعات</span><span class="val" id="kpiSales">0.00</span></div>
-        <div class="kpi"><span class="muted">إجمالي الطلبات</span><span class="val" id="kpiOrders">0</span></div>
-        <div class="kpi"><span class="muted">MoreIn (موران)</span><span class="val" id="kpiMoreIn">0.00</span></div>
-        <div class="kpi"><span class="muted">Pizza King</span><span class="val" id="kpiPizza">0.00</span></div>
+          <button class="primary" type="submit">إضافة</button>
+        </form>
       </div>
 
       <div class="card">
-        <div class="card-title">مراجعة البيانات الموزعة</div>
-        <div id="brandsTables"></div>
+        <h2>العدّاد التنازلي الحي</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الصنف</th>
+                <th>القسم</th>
+                <th>المتبقي</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="expiryTableBody">
+              <tr><td colspan="5">لا توجد أصناف مسجلة</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <section id="tab-expiry" class="hidden">
+    <!-- تبويب التارجت -->
+    <section id="tab-targets" class="hidden">
       <div class="card">
-        <div class="card-title">إضافة صنف للصلاحية</div>
-        <div class="grid-2">
-          <label>اسم الصنف<input id="expName" type="text" placeholder="مثال: صوص شيدر" /></label>
-          <label>القسم<select id="expCat"><option>صوصات</option><option>سلاطات</option><option>منتجات</option></select></label>
-          <label>تاريخ الانتهاء<input id="expDate" type="datetime-local" /></label>
-          <div class="row" style="align-items:end"><button class="primary" id="addExpBtn" type="button">إضافة</button></div>
-        </div>
+        <h2>تسجيل تقرير تارجت يومي</h2>
+        <form id="targetForm">
+          <div class="grid">
+            <label>
+              التاريخ
+              <input id="tgtDate" type="date" required />
+            </label>
+            <label>
+              البراند / القسم
+              <select id="tgtBrand">
+                <option value="مطعم مؤمن">مطعم مؤمن</option>
+                <option value="مطعم بيتزا">مطعم بيتزا</option>
+              </select>
+            </label>
+            <label>
+              المبيعات الفعلية
+              <input id="tgtSales" type="number" step="0.01" min="0" required />
+            </label>
+            <label>
+              التارجت المطلوب
+              <input id="tgtGoal" type="number" step="0.01" min="0" required />
+            </label>
+          </div>
+          <button class="primary" type="submit">حفظ التقرير</button>
+        </form>
       </div>
 
       <div class="card">
-        <div class="card-title">العدّاد التنازلي الحي</div>
-        <table>
-          <thead><tr><th>الصنف</th><th>القسم</th><th>المتبقي</th><th>الحالة</th><th>إجراء</th></tr></thead>
-          <tbody id="expBody"></tbody>
-        </table>
+        <h2>سجل التقارير</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>البراند</th>
+                <th>الفعلي</th>
+                <th>التارجت</th>
+                <th>النسبة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="targetsTableBody">
+              <tr><td colspan="6">لا توجد تقارير محفوظة</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
+    <!-- تبويب الريسبي -->
     <section id="tab-recipes" class="hidden">
       <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <div class="card-title">حاسبة الريسبي</div>
-          <label style="max-width:160px">عدد الدفعات (×)<input id="batchFactor" type="number" min="0.5" step="0.5" value="1" /></label>
-        </div>
-        <div id="recipesList" class="grid-2"></div>
+        <h2>إضافة ريسبي</h2>
+        <form id="recipeForm">
+          <div class="grid">
+            <label>
+              اسم الصنف / الريسبي
+              <input id="recName" type="text" placeholder="مثال: عجينة بيتزا" required />
+            </label>
+            <label>
+              الكمية / المعيار
+              <input id="recYield" type="text" placeholder="مثال: 5 كجم" required />
+            </label>
+          </div>
+          <label style="margin-bottom:10px;">
+            المكونات وطريقة التحضير
+            <textarea id="recNotes" rows="3" placeholder="اكتب المكونات والنسب..."></textarea>
+          </label>
+          <button class="primary" type="submit">حفظ الريسبي</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>الريسبي المحفوظة</h2>
+        <div id="recipesList"></div>
       </div>
     </section>
-  </main>
 
-  <nav class="bottom-nav">
-    <button data-tab="targets" class="active" type="button">التارجت</button>
-    <button data-tab="expiry" type="button">الصلاحيات</button>
-    <button data-tab="recipes" type="button">الريسبي</button>
-  </nav>
+    <!-- تبويب النسخ والملف -->
+    <section id="tab-backup" class="hidden">
+      <div class="card">
+        <h2>ملف النسخ الاحتياطي والاستعادة على الهاتف</h2>
+        <p style="color:var(--muted); margin-top:0;">
+          احفظ نسخة <code>mat3ami-backup.json</code> داخل مجلد ثابت على هاتفك (مثل <code>Mat3ami_Backup</code>)، واسترجعها في أي وقت بعد مسح بيانات المتصفح أو الحذف.
+        </p>
+        <div class="row-actions">
+          <button id="exportJsonBtn" class="primary" type="button">تصدير JSON</button>
+          <button id="importJsonBtn" type="button">استعادة من ملف</button>
+          <button id="forceCloudSyncBtn" type="button">مزامنة الآن مع Firebase</button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <p id="backupStatus" style="color:var(--muted); font-size:0.85rem; margin-top:12px;">
+          آخر حفظ محلي: غير معروف
+        </p>
+      </div>
+    </section>
+  </div>
 
-  <script>
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // ضع إعدادات مشروع Firebase الخاص بك (eslam-eef20) هنا إذا لم تكن مضبوطة
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDB0KB4985-beEwWn_Aieg1DYBmmv1pC0Q",
-      authDomain: "eslam-eef20.firebaseapp.com",
-      databaseURL: "https://eslam-eef20.firebaseio.com",
-      projectId: "eslam-eef20",
-      storageBucket: "eslam-eef20.firebasestorage.app",
-      messagingSenderId: "852383374715",
-      appId: "1:852383374715:web:3a1f74298b40dbb94bb1de",
-      measurementId: "G-H65XW03815"
+      projectId: "eslam-eef20"
     };
-    let firestoreDb = null;
 
-    async function initFirebaseIfConfigured() {
-      if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.projectId) return;
-      try {
-        const [{ initializeApp }, { getFirestore, doc, setDoc, getDocs, collection }] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
-        ]);
-        const app = initializeApp(FIREBASE_CONFIG);
-        firestoreDb = { db: getFirestore(app), doc, setDoc, getDocs, collection };
-        const badge = document.getElementById("cloudBadge");
-        badge.textContent = "متصل بـ Firebase";
-        badge.classList.add("ok");
-        await syncReportsFromFirestore();
-      } catch (e) { console.warn(e); }
-    }
+    const LOCAL_KEY = "mat3ami_state_v1";
+    const DOC_PATH = ["mat3ami_app", "workspace_state"];
 
-    async function syncReportsFromFirestore() {
-      if (!firestoreDb) return;
-      try {
-        const snap = await firestoreDb.getDocs(firestoreDb.collection(firestoreDb.db, "matami_sales"));
-        snap.forEach((docSnap) => {
-          const data = docSnap.data();
-          if (data && data.reportDate) state.reports[data.reportDate] = data;
-        });
-        persistLocal();
-        renderTargets();
-      } catch (e) { console.warn(e); }
-    }
+    let db = null;
+    let cloudReady = false;
+    let cloudTimer = null;
 
-    const OUTLETS = [
-      { key: "delivery", label: "التوصيل" },
-      { key: "dineIn", label: "الطاولات" },
-      { key: "takeaway", label: "تيك أواي" },
-      { key: "talabat", label: "طلبات" }
-    ];
-
-    function emptyBrands() {
-      const make = () => Object.fromEntries(OUTLETS.map(o => [o.key, { netSales: 0, ordersCount: 0 }]));
-      return { MoreIn: make(), "Pizza King": make() };
-    }
-
-    function normalizeDateToISO(rawDate) {
-      if (!rawDate) return "";
-      const cleaned = rawDate.trim();
-      if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(cleaned)) {
-        const [y, m, d] = cleaned.split("-");
-        return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
-      }
-      const match = cleaned.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-      if (match) {
-        const year = match[3].length === 2 ? `20${match[3]}` : match[3];
-        return `${year}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
-      }
-      return "";
-    }
-
-    function normalizeBrandKey(rawBrand) {
-      const s = (rawBrand || "").toLowerCase().trim();
-      if (s.includes("morein") || s.includes("موران") || s.includes("مؤمن")) return "MoreIn";
-      if (s.includes("pizza") || s.includes("بيتزا")) return "Pizza King";
-      return null;
-    }
-
-    function normalizeOutletKey(rawOutlet) {
-      const s = (rawOutlet || "").toLowerCase().trim();
-      if (s.includes("توصيل") || s.includes("دليفري") || s.includes("delivery")) return "delivery";
-      if (s.includes("طاولات") || s.includes("صالة") || s.includes("صاله") || s.includes("dine")) return "dineIn";
-      if (s.includes("تيك") || s.includes("takeaway")) return "takeaway";
-      if (s.includes("طلبات") || s.includes("talabat")) return "talabat";
-      return null;
-    }
-
-    function parseSalesReportText(text) {
-      const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const result = { reportDate: "", branch: "", brands: emptyBrands(), matchedRows: 0, warnings: [] };
-      let currentBrand = null;
-
-      for (const line of lines) {
-        const dateMatch = line.match(/^(?:التاريخ|تاريخ)\s*[:：]\s*(.+)$/i);
-        if (dateMatch) {
-          const iso = normalizeDateToISO(dateMatch[1]);
-          if (iso) result.reportDate = iso;
-          else result.warnings.push(`تعذر التعرف على التاريخ: ${dateMatch[1]}`);
-          continue;
-        }
-        const branchMatch = line.match(/^(?:الفرع|فرع)\s*[:：]\s*(.+)$/i);
-        if (branchMatch) { result.branch = branchMatch[1].trim(); continue; }
-        const brandMatch = line.match(/^\[(.+?)\]$/);
-        if (brandMatch) {
-          currentBrand = normalizeBrandKey(brandMatch[1]);
-          if (!currentBrand) result.warnings.push(`براند غير معروف: ${brandMatch[1]}`);
-          continue;
-        }
-        if (currentBrand && line.includes("|")) {
-          const parts = line.split("|").map(p => p.trim());
-          if (parts.length >= 3) {
-            const outletKey = normalizeOutletKey(parts[0]);
-            const netSales = Number(parts[1].replace(/[,،\s]/g, ""));
-            const ordersCount = parseInt(parts[2].replace(/[^\d]/g, ""), 10);
-            if (outletKey && !Number.isNaN(netSales) && !Number.isNaN(ordersCount)) {
-              result.brands[currentBrand][outletKey] = { netSales, ordersCount };
-              result.matchedRows += 1;
-            } else result.warnings.push(`سطر غير مكتمل: ${line}`);
-          }
-        }
-      }
-      return result;
-    }
-
-    const STORAGE_KEY = "matami_state_v1";
-    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+    let state = {
+      updatedAt: new Date(0).toISOString(),
       theme: "dark",
-      activeDate: "",
-      reports: {},
       expiry: [],
-      recipes: [
-        { name: "خلطة بيتزا (دفعة)", items: [{ n: "دقيق", g: 1000 }, { n: "ماء", g: 600 }, { n: "خميرة", g: 15 }] },
-        { name: "صوص شيدر (دفعة)", items: [{ n: "جبن شيدر", g: 500 }, { n: "حليب", g: 300 }, { n: "زبدة", g: 60 }] }
-      ]
+      targets: [],
+      recipes: []
     };
+
+    const el = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function saveLocal() {
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+      el("backupStatus").textContent = "آخر حفظ محلي: " + new Date(state.updatedAt).toLocaleString("ar-EG");
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = {
+          updatedAt: parsed.updatedAt || new Date(0).toISOString(),
+          theme: parsed.theme || "dark",
+          expiry: Array.isArray(parsed.expiry) ? parsed.expiry : [],
+          targets: Array.isArray(parsed.targets) ? parsed.targets : [],
+          recipes: Array.isArray(parsed.recipes) ? parsed.recipes : []
+        };
+      } catch (e) {
+        console.warn("Local load error:", e);
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        if (!FIREBASE_CONFIG.apiKey) {
+          el("cloudBadge").textContent = "محلي + ملف JSON (أضف apiKey لـ Firebase)";
+          el("cloudBadge").classList.add("offline");
+          return;
+        }
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getFirestore(app);
+        cloudReady = true;
+        el("cloudBadge").textContent = "متصل بـ Firebase";
+        el("cloudBadge").classList.remove("offline");
+        await pullFromCloudIfNewer();
+      } catch (e) {
+        el("cloudBadge").textContent = "وضع أوفلاين / محلي";
+        el("cloudBadge").classList.add("offline");
+      }
+    }
+
+    async function pushToCloud() {
+      if (!cloudReady || !db) return;
+      try {
+        const ref = doc(db, DOC_PATH[0], DOC_PATH[1]);
+        await setDoc(ref, {
+          updatedAt: state.updatedAt,
+          expiry: state.expiry,
+          targets: state.targets,
+          recipes: state.recipes,
+          theme: state.theme
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Cloud push failed:", e);
+      }
+    }
+
+    async function pullFromCloudIfNewer() {
+      if (!cloudReady || !db) return;
+      try {
+        const ref = doc(db, DOC_PATH[0], DOC_PATH[1]);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return;
+        const remote = snap.data();
+        const remoteTime = Date.parse(remote.updatedAt || 0);
+        const localTime = Date.parse(state.updatedAt || 0);
+        if (remoteTime > localTime || (state.expiry.length === 0 && state.targets.length === 0 && state.recipes.length === 0)) {
+          state = {
+            updatedAt: remote.updatedAt || new Date().toISOString(),
+            theme: remote.theme || state.theme,
+            expiry: Array.isArray(remote.expiry) ? remote.expiry : [],
+            targets: Array.isArray(remote.targets) ? remote.targets : [],
+            recipes: Array.isArray(remote.recipes) ? remote.recipes : []
+          };
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+          applyTheme();
+          renderAll();
+          showToast("تمت استعادة البيانات من Firebase");
+        }
+      } catch (e) {
+        console.warn("Cloud pull failed:", e);
+      }
+    }
+
+    function persist(syncCloud = true) {
+      saveLocal();
+      renderAll();
+      if (syncCloud && cloudReady) {
+        clearTimeout(cloudTimer);
+        cloudTimer = setTimeout(pushToCloud, 1200);
+      }
+    }
 
     function applyTheme() {
-      const isLight = state.theme === "light";
-      document.body.classList.toggle("light", isLight);
-      document.getElementById("themeToggleBtn").textContent = isLight ? "داكن" : "فاتح";
+      document.body.classList.toggle("light", state.theme === "light");
+      el("themeBtn").textContent = state.theme === "light" ? "داكن" : "فاتح";
     }
 
-    document.getElementById("themeToggleBtn").addEventListener("click", () => {
-      state.theme = state.theme === "light" ? "dark" : "light";
-      persistLocal();
-      applyTheme();
-    });
-
-    function persistLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-
-    function showStatus(msg, type = "ok") {
-      const el = document.getElementById("targetStatus");
-      el.textContent = msg;
-      el.className = `status-msg show ${type}`;
+    function formatRemaining(isoStr) {
+      const diff = Date.parse(isoStr) - Date.now();
+      if (Number.isNaN(diff)) return { text: "-", cls: "" };
+      if (diff <= 0) return { text: "منتهي", cls: "status-exp" };
+      const mins = Math.floor(diff / 60000);
+      const hours = Math.floor(mins / 60);
+      const days = Math.floor(hours / 24);
+      if (days > 0) return { text: `${days} يوم و ${hours % 24} س`, cls: days <= 2 ? "status-warn" : "status-ok" };
+      return { text: `${hours} س و ${mins % 60} د`, cls: "status-warn" };
     }
 
-    function getActiveReport() {
-      const d = document.getElementById("reportDateInput").value || state.activeDate;
-      if (!d) return { reportDate: "", branch: document.getElementById("branchInput").value || "", brands: emptyBrands() };
-      if (!state.reports[d]) {
-        state.reports[d] = { reportDate: d, branch: document.getElementById("branchInput").value || "", brands: emptyBrands() };
+    function renderExpiry() {
+      const tbody = el("expiryTableBody");
+      if (!state.expiry.length) {
+        tbody.innerHTML = '<tr><td colspan="5">لا توجد أصناف مسجلة</td></tr>';
+        return;
       }
-      return state.reports[d];
+      tbody.innerHTML = state.expiry.map((item, idx) => {
+        const rem = formatRemaining(item.expiresAt);
+        const statusText = rem.text === "منتهي" ? "منتهي" : rem.cls === "status-warn" ? "قريب الانتهاء" : "سليم";
+        return `
+          <tr>
+            <td>${escapeHtml(item.name)}</td>
+            <td>${escapeHtml(item.dept)}</td>
+            <td class="${rem.cls}">${rem.text}</td>
+            <td class="${rem.cls}">${statusText}</td>
+            <td><button class="danger" data-del-exp="${idx}" type="button">حذف</button></td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderTargets() {
-      const sel = document.getElementById("savedDatesSelect");
-      const dates = Object.keys(state.reports).sort().reverse();
-      sel.innerHTML = `<option value="">سجل التواريخ (${dates.length})</option>` + dates.map(d => `<option value="${d}">${d}</option>`).join("");
-
-      const rep = getActiveReport();
-      if (rep.reportDate) document.getElementById("reportDateInput").value = rep.reportDate;
-      if (rep.branch) document.getElementById("branchInput").value = rep.branch;
-
-      let totalSales = 0, totalOrders = 0;
-      const brandTotals = {};
-      const container = document.getElementById("brandsTables");
-      container.innerHTML = "";
-
-      for (const [brandKey, labelAr] of [["MoreIn", "MoreIn (موران)"], ["Pizza King", "Pizza King (بيتزا كينج)"]]) {
-        let bSales = 0, bOrders = 0;
-        const rowsHtml = OUTLETS.map(o => {
-          const cell = rep.brands[brandKey][o.key] || { netSales: 0, ordersCount: 0 };
-          bSales += Number(cell.netSales) || 0;
-          bOrders += Number(cell.ordersCount) || 0;
-          const avg = cell.ordersCount ? (cell.netSales / cell.ordersCount).toFixed(2) : "0.00";
-          return `
-            <tr>
-              <td>${o.label}</td>
-              <td><input type="number" step="0.01" value="${cell.netSales}" data-brand="${brandKey}" data-outlet="${o.key}" data-field="netSales" /></td>
-              <td><input type="number" step="1" value="${cell.ordersCount}" data-brand="${brandKey}" data-outlet="${o.key}" data-field="ordersCount" /></td>
-              <td>${avg}</td>
-            </tr>
-          `;
-        }).join("");
-
-        brandTotals[brandKey] = bSales;
-        totalSales += bSales;
-        totalOrders += bOrders;
-
-        const block = document.createElement("div");
-        block.className = "brand-box";
-        block.innerHTML = `
-          <div class="row" style="justify-content:space-between;margin-bottom:8px">
-            <strong>${labelAr}</strong>
-            <span class="pill ok">${bSales.toFixed(2)} | ${bOrders} طلب</span>
-          </div>
-          <table>
-            <thead><tr><th>المنفذ</th><th>صافي المبيعات</th><th>عدد الطلبات</th><th>متوسط الشيك</th></tr></thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        `;
-        container.appendChild(block);
+      const tbody = el("targetsTableBody");
+      if (!state.targets.length) {
+        tbody.innerHTML = '<tr><td colspan="6">لا توجد تقارير محفوظة</td></tr>';
+        return;
       }
-
-      document.getElementById("kpiSales").textContent = totalSales.toFixed(2);
-      document.getElementById("kpiOrders").textContent = totalOrders;
-      document.getElementById("kpiMoreIn").textContent = (brandTotals.MoreIn || 0).toFixed(2);
-      document.getElementById("kpiPizza").textContent = (brandTotals["Pizza King"] || 0).toFixed(2);
-
-      container.querySelectorAll("input").forEach(inp => {
-        inp.addEventListener("change", () => {
-          const d = document.getElementById("reportDateInput").value;
-          if (!d) return showStatus("اختر تاريخ التقرير أولاً.", "warn");
-          const r = getActiveReport();
-          const { brand, outlet, field } = inp.dataset;
-          r.brands[brand][outlet][field] = field === "ordersCount" ? parseInt(inp.value || "0", 10) : Number(inp.value || "0");
-          persistLocal();
-          renderTargets();
-        });
-      });
+      tbody.innerHTML = state.targets.map((t, idx) => {
+        const pct = t.goal > 0 ? ((t.sales / t.goal) * 100).toFixed(1) : "0.0";
+        return `
+          <tr>
+            <td>${escapeHtml(t.date)}</td>
+            <td>${escapeHtml(t.brand)}</td>
+            <td>${Number(t.sales).toLocaleString("ar-EG")}</td>
+            <td>${Number(t.goal).toLocaleString("ar-EG")}</td>
+            <td class="${Number(pct) >= 100 ? "status-ok" : "status-warn"}">${pct}%</td>
+            <td><button class="danger" data-del-tgt="${idx}" type="button">حذف</button></td>
+          </tr>
+        `;
+      }).join("");
     }
-
-    document.getElementById("parseBtn").addEventListener("click", () => {
-      const parsed = parseSalesReportText(document.getElementById("reportPasteInput").value);
-      const targetDate = parsed.reportDate || document.getElementById("reportDateInput").value;
-      if (!targetDate) return showStatus("اكتب (التاريخ: YYYY-MM-DD) أو اختره من الحقل.", "warn");
-      state.activeDate = targetDate;
-      state.reports[targetDate] = {
-        reportDate: targetDate,
-        branch: parsed.branch || document.getElementById("branchInput").value || "",
-        brands: parsed.brands
-      };
-      document.getElementById("reportDateInput").value = targetDate;
-      if (parsed.branch) document.getElementById("branchInput").value = parsed.branch;
-      persistLocal();
-      renderTargets();
-      showStatus(`تم توزيع ${parsed.matchedRows} صفوف لتاريخ ${targetDate}`, parsed.warnings.length ? "warn" : "ok");
-    });
-
-    document.getElementById("saveReportBtn").addEventListener("click", async () => {
-      const d = document.getElementById("reportDateInput").value;
-      if (!d) return showStatus("حدد تاريخ التقرير قبل الحفظ.", "warn");
-      const rep = getActiveReport();
-      rep.reportDate = d;
-      rep.branch = document.getElementById("branchInput").value.trim();
-      state.activeDate = d;
-      state.reports[d] = rep;
-      persistLocal();
-      if (firestoreDb) {
-        const docId = `${d}_${rep.branch || "default"}`.replace(/[\/\s]+/g, "_");
-        await firestoreDb.setDoc(firestoreDb.doc(firestoreDb.db, "matami_sales", docId), rep, { merge: true });
-        showStatus(`تم حفظ تقرير ${d} محلياً وفي Firestore.`, "ok");
-      } else showStatus(`تم حفظ تقرير ${d} محلياً.`, "ok");
-      renderTargets();
-    });
-
-    document.getElementById("copyTemplateBtn").addEventListener("click", async () => {
-      const tpl = [
-        "التاريخ: ", "الفرع: ", "", "[MoreIn]",
-        "التوصيل | 0 | 0", "الطاولات | 0 | 0", "تيك اواي | 0 | 0", "طلبات | 0 | 0", "",
-        "[Pizza King]", "التوصيل | 0 | 0", "الطاولات | 0 | 0", "تيك اواي | 0 | 0", "طلبات | 0 | 0"
-      ].join("\n");
-      try { await navigator.clipboard.writeText(tpl); showStatus("تم نسخ القالب الفاضي.", "ok"); }
-      catch { document.getElementById("reportPasteInput").value = tpl; }
-    });
-
-    document.getElementById("clearPasteBtn").addEventListener("click", () => {
-      document.getElementById("reportPasteInput").value = "";
-      document.getElementById("targetStatus").className = "status-msg";
-    });
-
-    document.getElementById("savedDatesSelect").addEventListener("change", (e) => {
-      if (!e.target.value) return;
-      state.activeDate = e.target.value;
-      document.getElementById("reportDateInput").value = e.target.value;
-      renderTargets();
-    });
-
-    document.getElementById("addExpBtn").addEventListener("click", () => {
-      const name = document.getElementById("expName").value.trim();
-      const cat = document.getElementById("expCat").value;
-      const dt = document.getElementById("expDate").value;
-      if (!name || !dt) return;
-      state.expiry.push({ id: Date.now(), name, cat, expiresAt: new Date(dt).getTime() });
-      document.getElementById("expName").value = "";
-      persistLocal();
-      renderExpiry();
-    });
-
-    function renderExpiry() {
-      const now = Date.now();
-      const body = document.getElementById("expBody");
-      body.innerHTML = state.expiry.map(item => {
-        const diff = item.expiresAt - now;
-        const hrs = Math.floor(diff / 3600000);
-        const mins = Math.floor((diff % 3600000) / 60000);
-        const secs = Math.max(0, Math.floor((diff % 60000) / 1000));
-        const pill = diff <= 0 ? `<span class="pill bad">منتهي</span>` : diff < 86400000 ? `<span class="pill warn">قريب</span>` : `<span class="pill ok">سليم</span>`;
-        const txt = diff <= 0 ? "00:00:00" : `${hrs}س ${mins}د ${secs}ث`;
-        return `<tr><td>${item.name}</td><td>${item.cat}</td><td>${txt}</td><td>${pill}</td><td><button class="danger" onclick="delExp(${item.id})">حذف</button></td></tr>`;
-      }).join("") || `<tr><td colspan="5" class="muted">لا توجد أصناف مسجلة</td></tr>`;
-    }
-
-    window.delExp = (id) => {
-      state.expiry = state.expiry.filter(x => x.id !== id);
-      persistLocal();
-      renderExpiry();
-    };
 
     function renderRecipes() {
-      const f = Math.max(0.1, Number(document.getElementById("batchFactor").value || 1));
-      document.getElementById("recipesList").innerHTML = state.recipes.map(r => `
-        <div class="kpi">
-          <strong>${r.name}</strong>
-          <ul style="margin-top:8px;padding-right:18px;display:grid;gap:4px">
-            ${r.items.map(i => `<li>${i.n}: ${(i.g * f).toFixed(0)} جم</li>`).join("")}
-          </ul>
+      const box = el("recipesList");
+      if (!state.recipes.length) {
+        box.innerHTML = '<p style="color:var(--muted); margin:0;">لا توجد ريسبي محفوظة</p>';
+        return;
+      }
+      box.innerHTML = state.recipes.map((r, idx) => `
+        <div class="recipe-item">
+          <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+            <strong>${escapeHtml(r.name)} — <span style="color:var(--muted);">${escapeHtml(r.yield)}</span></strong>
+            <button class="danger" data-del-rec="${idx}" type="button">حذف</button>
+          </div>
+          <p style="margin:8px 0 0; white-space:pre-line; color:var(--muted);">${escapeHtml(r.notes || "")}</p>
         </div>
       `).join("");
     }
-    document.getElementById("batchFactor").addEventListener("input", renderRecipes);
 
-    document.querySelectorAll(".bottom-nav button").forEach(btn => {
+    function renderAll() {
+      renderExpiry();
+      renderTargets();
+      renderRecipes();
+      el("backupStatus").textContent = "آخر حفظ محلي: " + new Date(state.updatedAt).toLocaleString("ar-EG");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // التبويبات
+    document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        ["targets", "expiry", "recipes"].forEach(t => {
-          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const target = btn.dataset.tab;
+        ["expiry", "targets", "recipes", "backup"].forEach((name) => {
+          el("tab-" + name).classList.toggle("hidden", name !== target);
         });
       });
     });
 
-    setInterval(() => {
-      document.getElementById("clockText").textContent = new Date().toLocaleString("ar-EG");
-      if (!document.getElementById("tab-expiry").classList.contains("hidden")) renderExpiry();
-    }, 1000);
+    // المظهر
+    el("themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      persist();
+    });
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => console.warn(err));
+    // الصلاحيات
+    el("expiryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.expiry.unshift({
+        name: el("expName").value.trim(),
+        dept: el("expDept").value,
+        expiresAt: new Date(el("expDate").value).toISOString()
       });
+      e.target.reset();
+      persist();
+      showToast("تمت إضافة الصنف");
+    });
+
+    el("expiryTableBody").addEventListener("click", (e) => {
+      const idx = e.target.dataset.delExp;
+      if (idx === undefined) return;
+      state.expiry.splice(Number(idx), 1);
+      persist();
+    });
+
+    // التارجت
+    el("targetForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.targets.unshift({
+        date: el("tgtDate").value,
+        brand: el("tgtBrand").value,
+        sales: Number(el("tgtSales").value || 0),
+        goal: Number(el("tgtGoal").value || 0)
+      });
+      e.target.reset();
+      persist();
+      showToast("تم حفظ التقرير");
+    });
+
+    el("targetsTableBody").addEventListener("click", (e) => {
+      const idx = e.target.dataset.delTgt;
+      if (idx === undefined) return;
+      state.targets.splice(Number(idx), 1);
+      persist();
+    });
+
+    // الريسبي
+    el("recipeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.recipes.unshift({
+        name: el("recName").value.trim(),
+        yield: el("recYield").value.trim(),
+        notes: el("recNotes").value.trim()
+      });
+      e.target.reset();
+      persist();
+      showToast("تم حفظ الريسبي");
+    });
+
+    el("recipesList").addEventListener("click", (e) => {
+      const idx = e.target.dataset.delRec;
+      if (idx === undefined) return;
+      state.recipes.splice(Number(idx), 1);
+      persist();
+    });
+
+    // تصدير واستيراد JSON من ملف على الهاتف
+    el("exportJsonBtn").addEventListener("click", () => {
+      const payload = JSON.stringify({
+        app: "mat3ami",
+        exportedAt: new Date().toISOString(),
+        state
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mat3ami-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تنزيل mat3ami-backup.json");
+    });
+
+    el("importJsonBtn").addEventListener("click", () => el("importFileInput").click());
+
+    el("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = parsed.state || parsed;
+          state = {
+            updatedAt: new Date().toISOString(),
+            theme: incoming.theme || "dark",
+            expiry: Array.isArray(incoming.expiry) ? incoming.expiry : [],
+            targets: Array.isArray(incoming.targets) ? incoming.targets : [],
+            recipes: Array.isArray(incoming.recipes) ? incoming.recipes : []
+          };
+          applyTheme();
+          persist(true);
+          showToast("تمت استعادة النسخة الاحتياطية بنجاح");
+        } catch {
+          showToast("ملف JSON غير صالح");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    el("forceCloudSyncBtn").addEventListener("click", async () => {
+      if (!cloudReady) {
+        showToast("أضف apiKey لـ Firebase أولاً");
+        return;
+      }
+      await pushToCloud();
+      showToast("تمت المزامنة مع Firebase");
+    });
+
+    // الساعة وتحديث العدّاد كل دقيقة
+    function tick() {
+      el("clockText").textContent = new Date().toLocaleString("ar-EG");
+      renderExpiry();
     }
 
+    // Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    loadLocal();
     applyTheme();
-    initFirebaseIfConfigured();
-    renderTargets();
-    renderExpiry();
-    renderRecipes();
+    renderAll();
+    tick();
+    setInterval(tick, 60000);
+    initFirebase();
   </script>
 </body>
 </html>
