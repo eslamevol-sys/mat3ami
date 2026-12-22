@@ -142,7 +142,8 @@
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 0.72rem;
+      font-size: 0.68rem;
+      line-height: 1.2;
     }
     .tab .icon { font-size: 1rem; line-height: 1; }
     .tab.active {
@@ -372,34 +373,59 @@
       <button id="openBatchModalBtn" class="primary" type="button">تسجيل طلبية اليوم</button>
     </div>
 
-    <!-- تبويبة ملخص -->
-    <section id="tab-summary">
+    <!-- تبويبة ملخص التارجت -->
+    <section id="tab-target-summary">
       <div class="card">
         <h2>ملخص التارجت والمساهمة</h2>
         <div class="kpi-grid">
           <div class="kpi">
             <small>التارجت الشهري المطلوب</small>
-            <strong id="sumMonthlyGoal">0</strong>
+            <strong id="tsMonthlyGoal">0</strong>
           </div>
           <div class="kpi">
             <small>إجمالي المبيعات (موران + بيتزا كينج)</small>
-            <strong id="sumSales">0</strong>
+            <strong id="tsTotalSales">0</strong>
           </div>
           <div class="kpi">
             <small>نسبة تحقيق التارجت</small>
-            <strong id="sumPct" class="status-ok">0%</strong>
+            <strong id="tsPct" class="status-ok">0%</strong>
           </div>
           <div class="kpi">
             <small>مساهمة مطعم موران</small>
-            <strong id="sumMoranContrib">0%</strong>
+            <strong id="tsMoranContrib">0 (0%)</strong>
           </div>
           <div class="kpi">
             <small>مساهمة مطعم بيتزا كينج</small>
-            <strong id="sumPizzaContrib">0%</strong>
+            <strong id="tsPizzaContrib">0 (0%)</strong>
+          </div>
+          <div class="kpi">
+            <small>متوسط الشيك العام</small>
+            <strong id="tsAvgCheck">0</strong>
           </div>
         </div>
       </div>
 
+      <div class="card">
+        <h2>تفصيل منافذ البيع الأربعة</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>المنفذ</th>
+                <th>إجمالي المبيعات</th>
+                <th>الفواتير</th>
+                <th>متوسط الشيك</th>
+                <th>نسبة من المبيعات</th>
+              </tr>
+            </thead>
+            <tbody id="tsChannelsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- تبويبة ملخص عامة -->
+    <section id="tab-summary" class="hidden">
       <div class="card">
         <h2>ملخص الصلاحيات والأصناف</h2>
         <div class="kpi-grid">
@@ -415,6 +441,10 @@
             <small>الأصناف الثابتة</small>
             <strong id="sumCatalog">0</strong>
           </div>
+          <div class="kpi">
+            <small>عدد الريسبي</small>
+            <strong id="sumRecipes">0</strong>
+          </div>
         </div>
       </div>
 
@@ -424,8 +454,8 @@
       </div>
     </section>
 
-    <!-- تبويب الأصناف الثابتة -->
-    <section id="tab-items" class="hidden">
+    <!-- تبويبة ريسبي + أصناف -->
+    <section id="tab-items-recipes" class="hidden">
       <div class="card">
         <h2>إضافة قسم جديد</h2>
         <form id="addDeptForm">
@@ -490,6 +520,32 @@
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <h2>إضافة ريسبي</h2>
+        <form id="recipeForm">
+          <div class="grid">
+            <label>
+              اسم الصنف / الريسبي
+              <input id="recName" type="text" placeholder="مثال: عجينة بيتزا" required />
+            </label>
+            <label>
+              الكمية / المعيار
+              <input id="recYield" type="text" placeholder="مثال: 5 كجم" required />
+            </label>
+          </div>
+          <label style="margin-bottom:10px;">
+            المكونات وطريقة التحضير
+            <textarea id="recNotes" rows="3" placeholder="اكتب المكونات والنسب..."></textarea>
+          </label>
+          <button class="primary" type="submit">حفظ الريسبي</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>الريسبي المحفوظة</h2>
+        <div id="recipesList"></div>
+      </div>
     </section>
 
     <!-- تبويب الصلاحيات -->
@@ -538,7 +594,7 @@
       </div>
     </section>
 
-    <!-- تبويب التارجت -->
+    <!-- تبويب التارجت (تسجيل فقط) -->
     <section id="tab-targets" class="hidden">
       <div class="card">
         <h2>التارجت الشهري المطلوب (موحد)</h2>
@@ -550,20 +606,6 @@
           <label style="justify-content:flex-end;">
             <button id="saveMonthlyGoalBtn" class="primary" type="button">حفظ التارجت الشهري</button>
           </label>
-        </div>
-        <div class="kpi-grid" style="margin-top:8px;">
-          <div class="kpi">
-            <small>مساهمة مطعم موران</small>
-            <strong id="tgtMoranSummary">0 (0%)</strong>
-          </div>
-          <div class="kpi">
-            <small>مساهمة مطعم بيتزا كينج</small>
-            <strong id="tgtPizzaSummary">0 (0%)</strong>
-          </div>
-          <div class="kpi">
-            <small>متوسط الشيك العام</small>
-            <strong id="tgtAvgCheckSummary">0</strong>
-          </div>
         </div>
       </div>
 
@@ -621,7 +663,7 @@
       </div>
 
       <div class="card">
-        <h2>سجل المبيعات ومتوسط الشيك</h2>
+        <h2>سجل المبيعات اليومية</h2>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -640,35 +682,6 @@
             </tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <!-- تبويب الريسبي -->
-    <section id="tab-recipes" class="hidden">
-      <div class="card">
-        <h2>إضافة ريسبي</h2>
-        <form id="recipeForm">
-          <div class="grid">
-            <label>
-              اسم الصنف / الريسبي
-              <input id="recName" type="text" placeholder="مثال: عجينة بيتزا" required />
-            </label>
-            <label>
-              الكمية / المعيار
-              <input id="recYield" type="text" placeholder="مثال: 5 كجم" required />
-            </label>
-          </div>
-          <label style="margin-bottom:10px;">
-            المكونات وطريقة التحضير
-            <textarea id="recNotes" rows="3" placeholder="اكتب المكونات والنسب..."></textarea>
-          </label>
-          <button class="primary" type="submit">حفظ الريسبي</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>الريسبي المحفوظة</h2>
-        <div id="recipesList"></div>
       </div>
     </section>
 
@@ -737,11 +750,11 @@
 
   <nav class="bottom-nav" aria-label="التنقل السفلي">
     <div class="bottom-nav-inner">
-      <button class="tab active" data-tab="summary" type="button"><span class="icon">📊</span><span>ملخص</span></button>
-      <button class="tab" data-tab="items" type="button"><span class="icon">📦</span><span>الأصناف</span></button>
-      <button class="tab" data-tab="expiry" type="button"><span class="icon">⏱️</span><span>الصلاحيات</span></button>
+      <button class="tab active" data-tab="target-summary" type="button"><span class="icon">📈</span><span>ملخص التارجت</span></button>
       <button class="tab" data-tab="targets" type="button"><span class="icon">🎯</span><span>التارجت</span></button>
-      <button class="tab" data-tab="recipes" type="button"><span class="icon">📋</span><span>الريسبي</span></button>
+      <button class="tab" data-tab="summary" type="button"><span class="icon">📊</span><span>ملخص</span></button>
+      <button class="tab" data-tab="items-recipes" type="button"><span class="icon">📦</span><span>ريسبي + أصناف</span></button>
+      <button class="tab" data-tab="expiry" type="button"><span class="icon">⏱️</span><span>الصلاحيات</span></button>
       <button class="tab" data-tab="backup" type="button"><span class="icon">💾</span><span>النسخ</span></button>
     </div>
   </nav>
@@ -959,20 +972,60 @@
 
     function getTargetStats() {
       let moranSales = 0, pizzaSales = 0, totalCount = 0;
+      const ch = {
+        delivery: { label: "دليفري", sales: 0, count: 0 },
+        takeaway: { label: "تيك أواي", sales: 0, count: 0 },
+        dineIn: { label: "صالة", sales: 0, count: 0 },
+        talabat: { label: "طلبات", sales: 0, count: 0 }
+      };
+
       state.targets.forEach((t) => {
         const sales = Number(t.totalSales || 0);
         const count = Number(t.totalCount || 0);
         totalCount += count;
         if (t.brand === "مطعم موران") moranSales += sales;
         else pizzaSales += sales;
+
+        if (t.channels) {
+          ["delivery", "takeaway", "dineIn", "talabat"].forEach((k) => {
+            ch[k].sales += Number(t.channels[k]?.sales || 0);
+            ch[k].count += Number(t.channels[k]?.count || 0);
+          });
+        }
       });
+
       const totalSales = moranSales + pizzaSales;
       const goal = Number(state.monthlyGoal || 0);
       const pct = goal > 0 ? ((totalSales / goal) * 100).toFixed(1) : "0.0";
       const moranContrib = goal > 0 ? ((moranSales / goal) * 100).toFixed(1) : "0.0";
       const pizzaContrib = goal > 0 ? ((pizzaSales / goal) * 100).toFixed(1) : "0.0";
       const avgCheck = totalCount > 0 ? (totalSales / totalCount) : 0;
-      return { goal, totalSales, moranSales, pizzaSales, totalCount, pct, moranContrib, pizzaContrib, avgCheck };
+      return { goal, totalSales, moranSales, pizzaSales, totalCount, pct, moranContrib, pizzaContrib, avgCheck, ch };
+    }
+
+    function renderTargetSummary() {
+      const stats = getTargetStats();
+      el("tsMonthlyGoal").textContent = stats.goal.toLocaleString("ar-EG");
+      el("tsTotalSales").textContent = stats.totalSales.toLocaleString("ar-EG");
+      el("tsPct").textContent = stats.pct + "%";
+      el("tsPct").className = Number(stats.pct) >= 100 ? "status-ok" : "status-warn";
+      el("tsMoranContrib").textContent = `${stats.moranSales.toLocaleString("ar-EG")} (${stats.moranContrib}%)`;
+      el("tsPizzaContrib").textContent = `${stats.pizzaSales.toLocaleString("ar-EG")} (${stats.pizzaContrib}%)`;
+      el("tsAvgCheck").textContent = stats.avgCheck.toFixed(1);
+
+      el("tsChannelsBody").innerHTML = Object.values(stats.ch).map((c) => {
+        const avg = c.count > 0 ? (c.sales / c.count).toFixed(1) : "0.0";
+        const share = stats.totalSales > 0 ? ((c.sales / stats.totalSales) * 100).toFixed(1) : "0.0";
+        return `
+          <tr>
+            <td><strong>${c.label}</strong></td>
+            <td>${c.sales.toLocaleString("ar-EG")}</td>
+            <td>${c.count}</td>
+            <td>${avg}</td>
+            <td class="status-ok">${share}%</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderItemsTab() {
@@ -1002,7 +1055,7 @@
       const prevVal = select.value;
       select.innerHTML = filtered.length
         ? filtered.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.dept)} — ${p.defaultDays}ي)</option>`).join("")
-        : `<option value="">أضف أصنافاً من تبويب الأصناف أولاً</option>`;
+        : `<option value="">أضف أصنافاً من تبويب ريسبي + أصناف أولاً</option>`;
       if (filtered.some((p) => p.id === prevVal)) select.value = prevVal;
       syncExpiryDates();
     }
@@ -1016,14 +1069,6 @@
     }
 
     function renderSummary() {
-      const stats = getTargetStats();
-      el("sumMonthlyGoal").textContent = stats.goal.toLocaleString("ar-EG");
-      el("sumSales").textContent = stats.totalSales.toLocaleString("ar-EG");
-      el("sumPct").textContent = stats.pct + "%";
-      el("sumPct").className = Number(stats.pct) >= 100 ? "status-ok" : "status-warn";
-      el("sumMoranContrib").textContent = `${stats.moranContrib}%`;
-      el("sumPizzaContrib").textContent = `${stats.pizzaContrib}%`;
-
       let okCount = 0, alertCount = 0;
       const evaluated = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) })).sort((a, b) => a.info.days - b.info.days);
       evaluated.forEach(({ info }) => info.isAlert ? alertCount++ : okCount++);
@@ -1031,6 +1076,7 @@
       el("sumExpOk").textContent = okCount;
       el("sumExpAlert").textContent = alertCount;
       el("sumCatalog").textContent = state.catalog.length;
+      el("sumRecipes").textContent = state.recipes.length;
 
       const box = el("summaryExpiryBody");
       if (!evaluated.length) {
@@ -1094,10 +1140,6 @@
     function renderTargets() {
       el("monthlyGoalInput").value = state.monthlyGoal || "";
       const stats = getTargetStats();
-      el("tgtMoranSummary").textContent = `${stats.moranSales.toLocaleString("ar-EG")} (${stats.moranContrib}%)`;
-      el("tgtPizzaSummary").textContent = `${stats.pizzaSales.toLocaleString("ar-EG")} (${stats.pizzaContrib}%)`;
-      el("tgtAvgCheckSummary").textContent = stats.avgCheck.toFixed(1);
-
       const tbody = el("targetsTableBody");
       if (!state.targets.length) { tbody.innerHTML = '<tr><td colspan="7">لا توجد تقارير محفوظة</td></tr>'; return; }
       tbody.innerHTML = state.targets.map((t, idx) => {
@@ -1135,6 +1177,7 @@
 
     function renderAll() {
       renderDeliveryBanner();
+      renderTargetSummary();
       renderItemsTab();
       renderExpiryControls();
       renderSummary();
@@ -1148,7 +1191,7 @@
       return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    const TABS = ["summary", "items", "expiry", "targets", "recipes", "backup"];
+    const TABS = ["target-summary", "targets", "summary", "items-recipes", "expiry", "backup"];
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
