@@ -437,7 +437,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي <small style="color:var(--accent);">v8.9</small></h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.9.1</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -640,8 +640,10 @@
         </div>
 
         <div class="row-actions" style="margin-bottom:10px;">
-          <button id="custOcrBtn" type="button" class="small warn-btn">تصوير / رفع كارت عميل (OCR)</button>
-          <input id="custOcrInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <button id="custPickGalleryBtn" type="button" class="small warn-btn">اختيار صورة من الجهاز</button>
+          <button id="custTakePhotoBtn" type="button" class="small">تصوير بالكاميرا</button>
+          <input id="custGalleryInput" type="file" accept="image/*" class="hidden" />
+          <input id="custCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
           <span id="custOcrStatus" style="color:var(--muted); font-size:0.8rem;"></span>
         </div>
 
@@ -1435,6 +1437,21 @@
       if (address) el("custAddress").value = address;
     }
 
+    async function handleCustomerOcrFile(file) {
+      if (!file) return;
+      try {
+        el("custOcrStatus").textContent = "جاري قراءة الصورة...";
+        const Tesseract = await loadTesseract();
+        const { data } = await Tesseract.recognize(file, "ara+eng");
+        parseCustomerFromText(data?.text || "");
+        el("custOcrStatus").textContent = "تمت التعبئة — راجع الاسم والرقم والعنوان ثم احفظ";
+        showToast("تم استخراج بيانات العميل من الصورة");
+      } catch {
+        el("custOcrStatus").textContent = "تعذر قراءة الصورة";
+        showToast("فشل OCR على الصورة");
+      }
+    }
+
     function renderCustomers() {
       const q = (el("custSearchInput")?.value || "").trim().toLowerCase();
       const tierFilter = el("custTierFilter")?.value || "all";
@@ -1608,21 +1625,10 @@
       finally { e.target.value = ""; }
     });
 
-    el("custOcrBtn").addEventListener("click", () => el("custOcrInput").click());
-    el("custOcrInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0]; if (!file) return;
-      try {
-        el("custOcrStatus").textContent = "جاري قراءة الكارت...";
-        const Tesseract = await loadTesseract();
-        const { data } = await Tesseract.recognize(file, "ara+eng");
-        parseCustomerFromText(data?.text || "");
-        el("custOcrStatus").textContent = "تمت التعبئة — راجع الاسم والرقم والعنوان ثم احفظ";
-        showToast("تم استخراج بيانات العميل من الصورة");
-      } catch {
-        el("custOcrStatus").textContent = "تعذر قراءة الصورة";
-        showToast("فشل OCR على الصورة");
-      } finally { e.target.value = ""; }
-    });
+    el("custPickGalleryBtn").addEventListener("click", () => el("custGalleryInput").click());
+    el("custTakePhotoBtn").addEventListener("click", () => el("custCameraInput").click());
+    el("custGalleryInput").addEventListener("change", async (e) => { const file = e.target.files?.[0]; await handleCustomerOcrFile(file); e.target.value = ""; });
+    el("custCameraInput").addEventListener("change", async (e) => { const file = e.target.files?.[0]; await handleCustomerOcrFile(file); e.target.value = ""; });
 
     function buildTargetRecordFromForm() {
       const channels = {
@@ -1677,7 +1683,7 @@
         ctx.fillStyle = accent; ctx.font = `700 20px ${font}`; ctx.fillText(`الحصة من يوم الفرعين: ${(share * 100).toFixed(1)}%`, x + w - 28, y + 284);
       };
       drawCard(556, 172, 460, 326, "مطعم موران", moran, "#10b981"); drawCard(64, 172, 460, 326, "مطعم بيتزا كينج", pizza, "#f59e0b");
-      ctx.fillStyle = "#8ea89e"; ctx.font = `600 19px ${font}`; ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.9", 1016, 566);
+      ctx.fillStyle = "#8ea89e"; ctx.font = `600 19px ${font}`; ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.9.1", 1016, 566);
       const link = document.createElement("a"); link.download = `mat3ami-daily-both-${targetDate}.png`; link.href = canvas.toDataURL("image/png"); link.click(); showToast("تم تصدير تقرير اليوم للمطعمين");
     }
 
