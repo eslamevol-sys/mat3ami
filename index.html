@@ -112,6 +112,7 @@
       border-color: rgba(239, 68, 68, 0.4);
       padding: 7px 12px;
     }
+    button.small { padding: 6px 10px; font-size: 0.8rem; }
 
     .bottom-nav {
       position: fixed;
@@ -235,7 +236,7 @@
       padding: 12px;
     }
     .kpi small { color: var(--muted); font-size: 0.78rem; display: block; }
-    .kpi strong { font-size: 1.2rem; font-weight: 800; display: block; margin-top: 4px; }
+    .kpi strong { font-size: 1.15rem; font-weight: 800; display: block; margin-top: 4px; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
@@ -341,6 +342,22 @@
       border-radius: var(--radius);
       padding: 18px;
     }
+    .missing-days {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .day-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      direction: ltr;
+    }
   </style>
 </head>
 <body>
@@ -364,7 +381,10 @@
     <!-- تبويبة ملخص التارجت -->
     <section id="tab-target-summary">
       <div class="card">
-        <h2>ملخص التارجت والمساهمة</h2>
+        <div class="card-head">
+          <h2>ملخص التارجت والمساهمة</h2>
+          <button id="exportPngBtn" class="primary" type="button">تصدير تقرير PNG</button>
+        </div>
         <div class="kpi-grid">
           <div class="kpi"><small>التارجت الشهري المطلوب</small><strong id="tsMonthlyGoal">0</strong></div>
           <div class="kpi"><small>إجمالي المبيعات (موران + بيتزا كينج)</small><strong id="tsTotalSales">0</strong></div>
@@ -373,6 +393,22 @@
           <div class="kpi"><small>مساهمة مطعم بيتزا كينج</small><strong id="tsPizzaContrib">0 (0%)</strong></div>
           <div class="kpi"><small>متوسط الشيك العام</small><strong id="tsAvgCheck">0</strong></div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>مقارنة آخر 7 أيام باللي قبلهم</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><small>مبيعات آخر 7 أيام</small><strong id="cmpLast7Sales">0</strong></div>
+          <div class="kpi"><small>مبيعات الـ 7 أيام السابقة</small><strong id="cmpPrev7Sales">0</strong></div>
+          <div class="kpi"><small>نسبة التغير في المبيعات</small><strong id="cmpSalesPct">0%</strong></div>
+          <div class="kpi"><small>متوسط شيك آخر 7 أيام</small><strong id="cmpLast7Avg">0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>تنبيه الأيام الناقصة في الشهر الحالي</h2>
+        <div id="missingDaysSummary" style="color:var(--muted); font-size:0.88rem;">...</div>
+        <div id="missingDaysList" class="missing-days"></div>
       </div>
 
       <div class="card">
@@ -431,6 +467,7 @@
             <label>اسم الصنف <input id="itemName" type="text" placeholder="مثال: جبن موتزاريلا" required /></label>
             <label>ينتسب إلى (القسم) <select id="itemDept" required></select></label>
             <label>مدة الصلاحية (بالأيام) <input id="itemDays" type="number" min="1" step="1" value="5" required /></label>
+            <label>حد التنبيه قبل الانتهاء (أيام) <input id="itemWarnDays" type="number" min="0" step="1" value="2" required /></label>
             <label>
               يوم الطلبية الثابت
               <select id="itemDeliveryDay">
@@ -449,8 +486,8 @@
         <h2>قائمة الأصناف الثابتة</h2>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>الصنف</th><th>القسم</th><th>الصلاحية</th><th>الطلبية</th><th>حذف</th></tr></thead>
-            <tbody id="itemsTableBody"><tr><td colspan="5">لا توجد أصناف ثابتة</td></tr></tbody>
+            <thead><tr><th>الصنف</th><th>القسم</th><th>الصلاحية</th><th>التنبيه</th><th>الطلبية</th><th>حذف</th></tr></thead>
+            <tbody id="itemsTableBody"><tr><td colspan="6">لا توجد أصناف ثابتة</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -487,6 +524,7 @@
             <label>القسم <input id="expDeptDisplay" type="text" readonly /></label>
             <label>تاريخ الوصول / الإنتاج <input id="expArrivalDate" type="date" required /></label>
             <label>تاريخ الانتهاء (تلقائي — ناقص يوم) <input id="expDate" type="date" required /></label>
+            <label>حد التنبيه (أيام) <input id="expWarnDays" type="number" min="0" step="1" value="2" /></label>
             <label>عدد ما جاء في الطلبية (اختياري) <input id="expQty" type="number" min="0" step="1" placeholder="اختياري" /></label>
           </div>
           <button class="primary" type="submit">تسجيل الصلاحية</button>
@@ -502,7 +540,7 @@
       </div>
     </section>
 
-    <!-- تبويب التارجت (تسجيل يدوي فقط) -->
+    <!-- تبويب التارجت -->
     <section id="tab-targets" class="hidden">
       <div class="card">
         <h2>التارجت الشهري المطلوب (موحد)</h2>
@@ -513,7 +551,10 @@
       </div>
 
       <div class="card">
-        <h2>تسجيل مبيعات يومية (منافذ البيع الأربعة)</h2>
+        <div class="card-head">
+          <h2 id="targetFormTitle">تسجيل مبيعات يومية (منافذ البيع الأربعة)</h2>
+          <button id="cancelEditTargetBtn" type="button" class="hidden">إلغاء التعديل</button>
+        </div>
         <form id="targetForm">
           <div class="grid">
             <label>التاريخ <input id="tgtDate" type="date" required /></label>
@@ -558,12 +599,24 @@
             </div>
           </div>
 
-          <button class="primary" type="submit">حفظ المبيعات اليومية</button>
+          <button id="saveTargetSubmitBtn" class="primary" type="submit">حفظ المبيعات اليومية</button>
         </form>
       </div>
 
       <div class="card">
-        <h2>سجل المبيعات اليومية</h2>
+        <div class="card-head">
+          <h2>سجل المبيعات اليومية</h2>
+          <div class="row-actions">
+            <select id="filterBrandSelect">
+              <option value="all">كل المطاعم</option>
+              <option value="مطعم موران">مطعم موران</option>
+              <option value="مطعم بيتزا كينج">مطعم بيتزا كينج</option>
+            </select>
+            <select id="filterMonthSelect">
+              <option value="all">كل الشهور</option>
+            </select>
+          </div>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -648,19 +701,19 @@
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     const FIREBASE_CONFIG = { projectId: "eslam-eef20" };
-    const LOCAL_KEY = "mat3ami_state_v4";
+    const LOCAL_KEY = "mat3ami_state_v5";
     const DOC_PATH = ["mat3ami_app", "workspace_state"];
 
     const DEFAULT_DEPARTMENTS = ["جبن", "صوصات", "سلطات", "لحوم", "عجائن", "خضار"];
     const DEFAULT_CATALOG = [
-      { id: "p-cheddar", name: "صوص شيدر", dept: "صوصات", defaultDays: 5, deliveryDay: "both" },
-      { id: "p-ranch", name: "صوص رانش", dept: "صوصات", defaultDays: 7, deliveryDay: "sat" },
-      { id: "p-coleslaw", name: "سلطة كولسلو", dept: "سلطات", defaultDays: 3, deliveryDay: "both" },
-      { id: "p-mozzarella", name: "جبن موتزاريلا", dept: "جبن", defaultDays: 6, deliveryDay: "both" },
-      { id: "p-roudy", name: "جبن رومي مبشور", dept: "جبن", defaultDays: 10, deliveryDay: "tue" }
+      { id: "p-cheddar", name: "صوص شيدر", dept: "صوصات", defaultDays: 5, warnDays: 2, deliveryDay: "both" },
+      { id: "p-ranch", name: "صوص رانش", dept: "صوصات", defaultDays: 7, warnDays: 2, deliveryDay: "sat" },
+      { id: "p-coleslaw", name: "سلطة كولسلو", dept: "سلطات", defaultDays: 3, warnDays: 1, deliveryDay: "both" },
+      { id: "p-mozzarella", name: "جبن موتزاريلا", dept: "جبن", defaultDays: 6, warnDays: 2, deliveryDay: "both" },
+      { id: "p-roudy", name: "جبن رومي مبشور", dept: "جبن", defaultDays: 10, warnDays: 3, deliveryDay: "tue" }
     ];
 
-    let db = null, cloudReady = false, cloudTimer = null, renewIndex = null, activeDeptFilter = "الكل";
+    let db = null, cloudReady = false, cloudTimer = null, renewIndex = null, editTargetIndex = null, activeDeptFilter = "الكل";
 
     let state = {
       updatedAt: new Date(0).toISOString(),
@@ -717,14 +770,14 @@
       const departments = Array.isArray(raw.departments) && raw.departments.length
         ? Array.from(new Set([...DEFAULT_DEPARTMENTS, ...raw.departments])) : [...DEFAULT_DEPARTMENTS];
       const catalog = Array.isArray(raw.catalog) && raw.catalog.length
-        ? raw.catalog.map((c) => ({ ...c, deliveryDay: c.deliveryDay || "both" })) : [...DEFAULT_CATALOG];
+        ? raw.catalog.map((c) => ({ ...c, warnDays: Number(c.warnDays ?? 2), deliveryDay: c.deliveryDay || "both" })) : [...DEFAULT_CATALOG];
       return {
         updatedAt: raw.updatedAt || new Date(0).toISOString(),
         theme: raw.theme || "dark",
         monthlyGoal: Number(raw.monthlyGoal || 0),
         departments,
         catalog,
-        expiry: Array.isArray(raw.expiry) ? raw.expiry : [],
+        expiry: Array.isArray(raw.expiry) ? raw.expiry.map((x) => ({ ...x, warnDays: Number(x.warnDays ?? 2) })) : [],
         targets: Array.isArray(raw.targets) ? raw.targets : [],
         recipes: Array.isArray(raw.recipes) ? raw.recipes : []
       };
@@ -738,7 +791,7 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v3");
+        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v4") || localStorage.getItem("mat3ami_state_v3");
         if (raw) state = normalizeState(JSON.parse(raw));
       } catch (e) { console.warn(e); }
     }
@@ -812,10 +865,11 @@
     function evaluateExpiry(item) {
       const dateStr = (item.expiresAt || "").slice(0, 10);
       const days = diffDaysFromToday(dateStr);
+      const warnThreshold = Number(item.warnDays ?? 2);
       if (days === null || Number.isNaN(days)) return { days: Infinity, label: "-", status: "غير محدد", cls: "", isAlert: false };
       if (days < 0) return { days, label: `${dateStr} (منتهي منذ ${Math.abs(days)} يوم)`, status: "منتهي", cls: "status-exp", isAlert: true };
       if (days === 0) return { days, label: `${dateStr} (ينتهي اليوم)`, status: "ينتهي اليوم", cls: "status-exp", isAlert: true };
-      if (days <= 2) return { days, label: `${dateStr} (${days} يوم)`, status: "قريب الانتهاء", cls: "status-warn", isAlert: true };
+      if (days <= warnThreshold) return { days, label: `${dateStr} (${days} يوم)`, status: `تنبيه (${days}ي)`, cls: "status-warn", isAlert: true };
       return { days, label: `${dateStr} (${days} يوم)`, status: "سليم", cls: "status-ok", isAlert: false };
     }
 
@@ -850,6 +904,52 @@
       };
     }
 
+    function renderComparison() {
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      let last7Sales = 0, last7Count = 0, prev7Sales = 0;
+      state.targets.forEach((t) => {
+        if (!t.date) return;
+        const [y, m, d] = t.date.split("-").map(Number);
+        const diff = Math.round((todayUtc - Date.UTC(y, m - 1, d)) / 86400000);
+        if (diff >= 0 && diff < 7) {
+          last7Sales += Number(t.totalSales || 0);
+          last7Count += Number(t.totalCount || 0);
+        } else if (diff >= 7 && diff < 14) {
+          prev7Sales += Number(t.totalSales || 0);
+        }
+      });
+      el("cmpLast7Sales").textContent = last7Sales.toLocaleString("ar-EG");
+      el("cmpPrev7Sales").textContent = prev7Sales.toLocaleString("ar-EG");
+      const pctEl = el("cmpSalesPct");
+      if (prev7Sales > 0) {
+        const pct = (((last7Sales - prev7Sales) / prev7Sales) * 100).toFixed(1);
+        pctEl.textContent = (Number(pct) >= 0 ? "+" : "") + pct + "%";
+        pctEl.className = Number(pct) >= 0 ? "status-ok" : "status-exp";
+      } else {
+        pctEl.textContent = "-";
+        pctEl.className = "";
+      }
+      el("cmpLast7Avg").textContent = last7Count > 0 ? (last7Sales / last7Count).toFixed(1) : "0.0";
+    }
+
+    function renderMissingDays() {
+      const now = new Date();
+      const yr = now.getFullYear();
+      const mo = String(now.getMonth() + 1).padStart(2, "0");
+      const dayOfMonth = now.getDate();
+      const recordedDates = new Set(state.targets.map((t) => t.date));
+      const missing = [];
+      for (let d = 1; d <= dayOfMonth; d++) {
+        const iso = `${yr}-${mo}-${String(d).padStart(2, "0")}`;
+        if (!recordedDates.has(iso)) missing.push(iso);
+      }
+      el("missingDaysSummary").textContent = missing.length
+        ? `يوجد ${missing.length} يوم بدون تسجيل حتى اليوم في ${yr}-${mo}:`
+        : `تم تسجيل جميع الأيام حتى اليوم في ${yr}-${mo}.`;
+      el("missingDaysList").innerHTML = missing.slice(0, 15).map((d) => `<span class="day-pill">${d}</span>`).join("");
+    }
+
     function renderTargetSummary() {
       const s = getTargetStats();
       el("tsMonthlyGoal").textContent = s.goal.toLocaleString("ar-EG");
@@ -864,13 +964,15 @@
         const share = s.totalSales > 0 ? ((c.sales / s.totalSales) * 100).toFixed(1) : "0.0";
         return `<tr><td><strong>${c.label}</strong></td><td>${c.sales.toLocaleString("ar-EG")}</td><td>${c.count}</td><td>${avg}</td><td class="status-ok">${share}%</td></tr>`;
       }).join("");
+      renderComparison();
+      renderMissingDays();
     }
 
     function renderItemsTab() {
       el("itemDept").innerHTML = state.departments.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
       const tbody = el("itemsTableBody");
-      if (!state.catalog.length) { tbody.innerHTML = '<tr><td colspan="5">لا توجد أصناف ثابتة</td></tr>'; return; }
-      tbody.innerHTML = state.catalog.map((p, idx) => `<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.dept)}</td><td>${Number(p.defaultDays || 0)} يوم</td><td>${deliveryLabel(p.deliveryDay)}</td><td><button type="button" class="danger" data-del-item="${idx}">حذف</button></td></tr>`).join("");
+      if (!state.catalog.length) { tbody.innerHTML = '<tr><td colspan="6">لا توجد أصناف ثابتة</td></tr>'; return; }
+      tbody.innerHTML = state.catalog.map((p, idx) => `<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.dept)}</td><td>${Number(p.defaultDays || 0)} يوم</td><td>${Number(p.warnDays ?? 2)}ي</td><td>${deliveryLabel(p.deliveryDay)}</td><td><button type="button" class="danger" data-del-item="${idx}">حذف</button></td></tr>`).join("");
     }
 
     function renderExpiryControls() {
@@ -889,6 +991,7 @@
       const preset = state.catalog.find((p) => p.id === el("expItemSelect").value);
       if (!preset) { el("expDeptDisplay").value = ""; return; }
       el("expDeptDisplay").value = preset.dept;
+      el("expWarnDays").value = Number(preset.warnDays ?? 2);
       if (!el("expArrivalDate").value) el("expArrivalDate").value = todayISO();
       el("expDate").value = addDaysToDate(el("expArrivalDate").value, preset.defaultDays);
     }
@@ -925,16 +1028,30 @@
       }).join("");
     }
 
+    function renderTargetFilters() {
+      const months = Array.from(new Set(state.targets.map((t) => (t.date || "").slice(0, 7)).filter(Boolean))).sort().reverse();
+      const sel = el("filterMonthSelect");
+      const prev = sel.value;
+      sel.innerHTML = '<option value="all">كل الشهور</option>' + months.map((m) => `<option value="${m}">${m}</option>`).join("");
+      if (months.includes(prev)) sel.value = prev;
+    }
+
     function renderTargets() {
       el("monthlyGoalInput").value = state.monthlyGoal || "";
+      renderTargetFilters();
+      const brandFilter = el("filterBrandSelect").value;
+      const monthFilter = el("filterMonthSelect").value;
       const s = getTargetStats();
       const tbody = el("targetsTableBody");
-      if (!state.targets.length) { tbody.innerHTML = '<tr><td colspan="7">لا توجد تقارير محفوظة</td></tr>'; return; }
-      tbody.innerHTML = state.targets.map((t, idx) => {
+      const rows = state.targets
+        .map((t, idx) => ({ t, idx }))
+        .filter(({ t }) => (brandFilter === "all" || t.brand === brandFilter) && (monthFilter === "all" || (t.date || "").startsWith(monthFilter)));
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7">لا توجد تقارير محفوظة</td></tr>'; return; }
+      tbody.innerHTML = rows.map(({ t, idx }) => {
         const sales = Number(t.totalSales || 0), count = Number(t.totalCount || 0);
         const avg = count > 0 ? (sales / count).toFixed(1) : "0.0";
         const contrib = s.goal > 0 ? ((sales / s.goal) * 100).toFixed(1) + "%" : "-";
-        return `<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.brand)}</td><td>${sales.toLocaleString("ar-EG")}</td><td>${count}</td><td>${avg}</td><td class="status-ok">${contrib}</td><td><button class="danger" data-del-tgt="${idx}" type="button">حذف</button></td></tr>`;
+        return `<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.brand)}</td><td>${sales.toLocaleString("ar-EG")}</td><td>${count}</td><td>${avg}</td><td class="status-ok">${contrib}</td><td><div class="row-actions"><button class="small" data-edit-tgt="${idx}" type="button">تعديل</button><button class="danger" data-del-tgt="${idx}" type="button">حذف</button></div></td></tr>`;
       }).join("");
     }
 
@@ -954,6 +1071,50 @@
       return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
+    function exportSummaryPng() {
+      const s = getTargetStats();
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 520;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#0e1512";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+      ctx.direction = "rtl";
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 36px Cairo, sans-serif";
+      ctx.fillText("تقرير مطعمي — ملخص التارجت", 850, 85);
+
+      ctx.fillStyle = "#8ea89e";
+      ctx.font = "22px Cairo, sans-serif";
+      ctx.fillText(`التاريخ: ${todayISO()}`, 850, 125);
+
+      const lines = [
+        `التارجت الشهري: ${s.goal.toLocaleString("ar-EG")}`,
+        `إجمالي المبيعات: ${s.totalSales.toLocaleString("ar-EG")} (${s.pct}%)`,
+        `مساهمة مطعم موران: ${s.moranSales.toLocaleString("ar-EG")} (${s.moranContrib}%)`,
+        `مساهمة مطعم بيتزا كينج: ${s.pizzaSales.toLocaleString("ar-EG")} (${s.pizzaContrib}%)`,
+        `متوسط الشيك العام: ${s.avgCheck.toFixed(1)}`,
+        `دليفري: ${s.ch.delivery.sales.toLocaleString("ar-EG")} (${s.ch.delivery.count}) | تيك أواي: ${s.ch.takeaway.sales.toLocaleString("ar-EG")} (${s.ch.takeaway.count})`,
+        `صالة: ${s.ch.dineIn.sales.toLocaleString("ar-EG")} (${s.ch.dineIn.count}) | طلبات: ${s.ch.talabat.sales.toLocaleString("ar-EG")} (${s.ch.talabat.count})`
+      ];
+
+      ctx.fillStyle = "#eef7f3";
+      ctx.font = "bold 25px Cairo, sans-serif";
+      lines.forEach((line, i) => ctx.fillText(line, 850, 190 + i * 44));
+
+      const link = document.createElement("a");
+      link.download = `mat3ami-report-${todayISO()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("تم تصدير تقرير PNG");
+    }
+
     const TABS = ["target-summary", "targets", "summary", "items-recipes", "expiry", "backup"];
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -965,14 +1126,17 @@
       });
     });
 
+    el("exportPngBtn").addEventListener("click", exportSummaryPng);
+    el("filterBrandSelect").addEventListener("change", renderTargets);
+    el("filterMonthSelect").addEventListener("change", renderTargets);
     el("themeBtn").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyTheme(); persist(); });
     el("addDeptForm").addEventListener("submit", (e) => { e.preventDefault(); const d = el("newDeptName").value.trim(); if (!d) return; if (!state.departments.includes(d)) state.departments.push(d); e.target.reset(); persist(); el("itemDept").value = d; showToast(`تمت إضافة قسم ${d}`); });
-    el("addItemForm").addEventListener("submit", (e) => { e.preventDefault(); const name = el("itemName").value.trim(); if (!name) return; state.catalog.unshift({ id: "p-" + Date.now(), name, dept: el("itemDept").value, defaultDays: Math.max(1, Number(el("itemDays").value || 1)), deliveryDay: el("itemDeliveryDay").value }); e.target.reset(); el("itemDays").value = 5; persist(); showToast(`تمت إضافة ${name}`); });
+    el("addItemForm").addEventListener("submit", (e) => { e.preventDefault(); const name = el("itemName").value.trim(); if (!name) return; state.catalog.unshift({ id: "p-" + Date.now(), name, dept: el("itemDept").value, defaultDays: Math.max(1, Number(el("itemDays").value || 1)), warnDays: Math.max(0, Number(el("itemWarnDays").value || 0)), deliveryDay: el("itemDeliveryDay").value }); e.target.reset(); el("itemDays").value = 5; el("itemWarnDays").value = 2; persist(); showToast(`تمت إضافة ${name}`); });
     el("itemsTableBody").addEventListener("click", (e) => { const b = e.target.closest("[data-del-item]"); if (b) { state.catalog.splice(Number(b.dataset.delItem), 1); persist(); } });
     el("deptFilterChips").addEventListener("click", (e) => { const b = e.target.closest("[data-dept-filter]"); if (b) { activeDeptFilter = b.dataset.deptFilter; renderExpiryControls(); } });
     el("expItemSelect").addEventListener("change", syncExpiryDates);
     el("expArrivalDate").addEventListener("input", syncExpiryDates);
-    el("expiryForm").addEventListener("submit", (e) => { e.preventDefault(); const p = state.catalog.find((x) => x.id === el("expItemSelect").value); if (!p) return; const arr = el("expArrivalDate").value || todayISO(); const qtyRaw = el("expQty").value.trim(); state.expiry.unshift({ itemId: p.id, name: p.name, dept: p.dept, arrivalDate: arr, expiresAt: el("expDate").value || addDaysToDate(arr, p.defaultDays), qty: qtyRaw === "" ? null : Number(qtyRaw) }); el("expQty").value = ""; persist(); showToast(`تم تسجيل ${p.name}`); });
+    el("expiryForm").addEventListener("submit", (e) => { e.preventDefault(); const p = state.catalog.find((x) => x.id === el("expItemSelect").value); if (!p) return; const arr = el("expArrivalDate").value || todayISO(); const qtyRaw = el("expQty").value.trim(); state.expiry.unshift({ itemId: p.id, name: p.name, dept: p.dept, arrivalDate: arr, expiresAt: el("expDate").value || addDaysToDate(arr, p.defaultDays), warnDays: Math.max(0, Number(el("expWarnDays").value ?? p.warnDays ?? 2)), qty: qtyRaw === "" ? null : Number(qtyRaw) }); el("expQty").value = ""; persist(); showToast(`تم تسجيل ${p.name}`); });
 
     function openBatchModal() {
       const code = getDeliveryDayCode();
@@ -994,7 +1158,7 @@
         const p = state.catalog.find((x) => x.id === box.dataset.batchId);
         if (!p) return;
         const qRaw = document.querySelector(`[data-batch-qty="${p.id}"]`)?.value?.trim() || "";
-        state.expiry.unshift({ itemId: p.id, name: p.name, dept: p.dept, arrivalDate: arr, expiresAt: addDaysToDate(arr, p.defaultDays), qty: qRaw === "" ? null : Number(qRaw) });
+        state.expiry.unshift({ itemId: p.id, name: p.name, dept: p.dept, arrivalDate: arr, expiresAt: addDaysToDate(arr, p.defaultDays), warnDays: Number(p.warnDays ?? 2), qty: qRaw === "" ? null : Number(qRaw) });
         added++;
       });
       el("batchModal").classList.add("hidden");
@@ -1029,13 +1193,24 @@
       const old = state.expiry[renewIndex];
       const arr = el("renewArrivalDate").value || todayISO();
       const qRaw = el("renewQty").value.trim();
-      if (old) state.expiry.unshift({ itemId: old.itemId || "", name: old.name, dept: old.dept, arrivalDate: arr, expiresAt: el("renewDate").value || arr, qty: qRaw === "" ? null : Number(qRaw) });
+      if (old) state.expiry.unshift({ itemId: old.itemId || "", name: old.name, dept: old.dept, arrivalDate: arr, expiresAt: el("renewDate").value || arr, warnDays: Number(old.warnDays ?? 2), qty: qRaw === "" ? null : Number(qRaw) });
       renewIndex = null; el("renewModal").classList.add("hidden"); persist(); showToast("تم التجديد");
     });
     el("renewDeleteBtn").addEventListener("click", () => { if (renewIndex !== null) { state.expiry.splice(renewIndex, 1); renewIndex = null; el("renewModal").classList.add("hidden"); persist(); } });
     el("renewCancelBtn").addEventListener("click", () => { renewIndex = null; el("renewModal").classList.add("hidden"); });
 
     el("saveMonthlyGoalBtn").addEventListener("click", () => { state.monthlyGoal = Math.max(0, Number(el("monthlyGoalInput").value || 0)); persist(); showToast("تم حفظ التارجت الشهري"); });
+
+    function resetTargetForm() {
+      editTargetIndex = null;
+      el("targetForm").reset();
+      el("tgtDate").value = todayISO();
+      el("targetFormTitle").textContent = "تسجيل مبيعات يومية (منافذ البيع الأربعة)";
+      el("saveTargetSubmitBtn").textContent = "حفظ المبيعات اليومية";
+      el("cancelEditTargetBtn").classList.add("hidden");
+    }
+
+    el("cancelEditTargetBtn").addEventListener("click", resetTargetForm);
 
     el("targetForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1047,11 +1222,50 @@
       };
       const totalSales = channels.delivery.sales + channels.takeaway.sales + channels.dineIn.sales + channels.talabat.sales;
       const totalCount = channels.delivery.count + channels.takeaway.count + channels.dineIn.count + channels.talabat.count;
-      state.targets.unshift({ date: el("tgtDate").value || todayISO(), brand: el("tgtBrand").value, channels, totalSales, totalCount });
-      e.target.reset(); el("tgtDate").value = todayISO(); persist(); showToast("تم حفظ مبيعات اليوم");
+      const record = { date: el("tgtDate").value || todayISO(), brand: el("tgtBrand").value, channels, totalSales, totalCount };
+      if (editTargetIndex !== null && state.targets[editTargetIndex]) {
+        state.targets[editTargetIndex] = record;
+        showToast("تم تحديث السجل اليومي");
+      } else {
+        state.targets.unshift(record);
+        showToast("تم حفظ مبيعات اليوم");
+      }
+      resetTargetForm();
+      persist();
     });
 
-    el("targetsTableBody").addEventListener("click", (e) => { const b = e.target.closest("[data-del-tgt]"); if (b) { state.targets.splice(Number(b.dataset.delTgt), 1); persist(); } });
+    el("targetsTableBody").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-tgt]");
+      if (editBtn) {
+        const idx = Number(editBtn.dataset.editTgt);
+        const t = state.targets[idx];
+        if (!t) return;
+        editTargetIndex = idx;
+        el("tgtDate").value = t.date || todayISO();
+        el("tgtBrand").value = t.brand || "مطعم موران";
+        el("delSales").value = t.channels?.delivery?.sales ?? 0;
+        el("delCount").value = t.channels?.delivery?.count ?? 0;
+        el("takeSales").value = t.channels?.takeaway?.sales ?? 0;
+        el("takeCount").value = t.channels?.takeaway?.count ?? 0;
+        el("dineSales").value = t.channels?.dineIn?.sales ?? 0;
+        el("dineCount").value = t.channels?.dineIn?.count ?? 0;
+        el("talabatSales").value = t.channels?.talabat?.sales ?? 0;
+        el("talabatCount").value = t.channels?.talabat?.count ?? 0;
+        el("targetFormTitle").textContent = "تعديل سجل مبيعات يومية";
+        el("saveTargetSubmitBtn").textContent = "حفظ التعديل";
+        el("cancelEditTargetBtn").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-tgt]");
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.delTgt);
+        state.targets.splice(idx, 1);
+        if (editTargetIndex === idx) resetTargetForm();
+        persist();
+      }
+    });
+
     el("recipeForm").addEventListener("submit", (e) => { e.preventDefault(); state.recipes.unshift({ name: el("recName").value.trim(), yield: el("recYield").value.trim(), notes: el("recNotes").value.trim() }); e.target.reset(); persist(); showToast("تم حفظ الريسبي"); });
     el("recipesList").addEventListener("click", (e) => { const b = e.target.closest("[data-del-rec]"); if (b) { state.recipes.splice(Number(b.dataset.delRec), 1); persist(); } });
 
