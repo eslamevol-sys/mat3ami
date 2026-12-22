@@ -82,7 +82,7 @@
       border-color: rgba(245, 158, 11, 0.35);
     }
 
-    button, .btn {
+    button {
       font-family: inherit;
       font-weight: 700;
       font-size: 0.88rem;
@@ -128,8 +128,8 @@
       max-width: 960px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
     }
     .tab {
       display: flex;
@@ -137,14 +137,14 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 8px 4px;
+      padding: 7px 2px;
       border-radius: 12px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.72rem;
     }
-    .tab .icon { font-size: 1.05rem; line-height: 1; }
+    .tab .icon { font-size: 1rem; line-height: 1; }
     .tab.active {
       background: rgba(16, 185, 129, 0.16);
       color: #34d399;
@@ -169,6 +169,25 @@
     }
     .card-head h2, .card h2 { margin: 0; font-size: 1.05rem; }
     .card > h2 { margin-bottom: 12px; }
+
+    .delivery-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    body.light .delivery-banner {
+      color: #78350f;
+      background: rgba(245, 158, 11, 0.16);
+    }
 
     .alert-pill {
       padding: 5px 12px;
@@ -213,7 +232,7 @@
       margin-bottom: 12px;
     }
     .chip {
-      padding: 7px 12px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.82rem;
       border: 1px solid var(--border);
@@ -309,6 +328,12 @@
       </div>
     </header>
 
+    <!-- تذكير طلبيات السبت والثلاثاء -->
+    <div id="deliveryBanner" class="delivery-banner hidden">
+      <span id="deliveryBannerText">تذكير طلبية اليوم</span>
+      <button id="openBatchModalBtn" class="primary" type="button">تسجيل طلبية اليوم</button>
+    </div>
+
     <!-- تبويبة ملخص -->
     <section id="tab-summary">
       <div class="card">
@@ -331,8 +356,8 @@
             <strong id="sumPct" class="status-ok">0%</strong>
           </div>
           <div class="kpi">
-            <small>عدد الريسبي</small>
-            <strong id="sumRecipes">0</strong>
+            <small>الأصناف الثابتة</small>
+            <strong id="sumCatalog">0</strong>
           </div>
         </div>
       </div>
@@ -357,46 +382,14 @@
       </div>
     </section>
 
-    <!-- تبويب الصلاحيات -->
-    <section id="tab-expiry" class="hidden">
+    <!-- تبويب الأصناف الثابتة -->
+    <section id="tab-items" class="hidden">
       <div class="card">
-        <div class="card-head">
-          <h2>تسجيل صلاحية من البنود الثابتة</h2>
-          <button id="toggleCatalogBtn" type="button">+ إدارة البنود والأقسام</button>
-        </div>
-
-        <div id="deptFilterChips" class="chips"></div>
-
-        <form id="expiryForm">
-          <div class="grid">
-            <label>
-              البند الثابت
-              <select id="expPresetSelect" required></select>
-            </label>
-            <label>
-              القسم (تلقائي حسب البند)
-              <input id="expDeptDisplay" type="text" readonly />
-            </label>
-            <label>
-              تاريخ الانتهاء
-              <input id="expDate" type="date" required />
-            </label>
-            <label>
-              مدة الصلاحية (بالأيام — تُحسب تلقائياً)
-              <input id="expDays" type="number" min="0" step="1" required />
-            </label>
-          </div>
-          <button class="primary" type="submit">تسجيل التاريخ</button>
-        </form>
-      </div>
-
-      <!-- لوحة إدارة البنود الثابتة والأقسام -->
-      <div id="catalogCard" class="card hidden">
-        <h2>إضافة بند ثابت أو قسم جديد</h2>
-        <form id="addDeptForm" style="margin-bottom:14px;">
+        <h2>إضافة قسم جديد</h2>
+        <form id="addDeptForm">
           <div class="grid" style="grid-template-columns: 2fr 1fr;">
             <label>
-              اسم قسم جديد (مثال: مشروبات، مقبلات)
+              اسم القسم (مثال: جبن، صوصات، سلطات)
               <input id="newDeptName" type="text" placeholder="اكتب اسم القسم" required />
             </label>
             <label style="justify-content:flex-end;">
@@ -404,38 +397,90 @@
             </label>
           </div>
         </form>
+      </div>
 
-        <form id="addPresetForm">
+      <div class="card">
+        <h2>إضافة صنف ثابت</h2>
+        <form id="addItemForm">
           <div class="grid">
             <label>
-              اسم البند الثابت
-              <input id="presetName" type="text" placeholder="مثال: صوص بافلو" required />
+              اسم الصنف
+              <input id="itemName" type="text" placeholder="مثال: جبن موتزاريلا" required />
             </label>
             <label>
-              القسم
-              <select id="presetDept"></select>
+              ينتسب إلى (القسم)
+              <select id="itemDept" required></select>
             </label>
             <label>
-              المدة الافتراضية (أيام)
-              <input id="presetDays" type="number" min="1" step="1" value="5" required />
+              مدة الصلاحية (بالأيام)
+              <input id="itemDays" type="number" min="1" step="1" value="5" required />
+            </label>
+            <label>
+              يوم الطلبية الثابت
+              <select id="itemDeliveryDay">
+                <option value="both">السبت والثلاثاء</option>
+                <option value="sat">السبت فقط</option>
+                <option value="tue">الثلاثاء فقط</option>
+                <option value="none">حسب الحاجة</option>
+              </select>
             </label>
           </div>
-          <button class="primary" type="submit">حفظ البند في القائمة الثابتة</button>
+          <button class="primary" type="submit">حفظ في الأصناف</button>
         </form>
+      </div>
 
-        <div style="overflow-x:auto; margin-top:14px;">
+      <div class="card">
+        <h2>قائمة الأصناف الثابتة</h2>
+        <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>البند</th>
+                <th>الصنف</th>
                 <th>القسم</th>
-                <th>المدة الافتراضية</th>
+                <th>الصلاحية</th>
+                <th>الطلبية</th>
                 <th>حذف</th>
               </tr>
             </thead>
-            <tbody id="catalogTableBody"></tbody>
+            <tbody id="itemsTableBody">
+              <tr><td colspan="5">لا توجد أصناف ثابتة</td></tr>
+            </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- تبويب الصلاحيات -->
+    <section id="tab-expiry" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2>تسجيل صلاحية من الأصناف</h2>
+          <button id="quickBatchBtn" type="button">تسجيل طلبية جماعية</button>
+        </div>
+
+        <div id="deptFilterChips" class="chips"></div>
+
+        <form id="expiryForm">
+          <div class="grid">
+            <label>
+              اختر الصنف
+              <select id="expItemSelect" required></select>
+            </label>
+            <label>
+              القسم
+              <input id="expDeptDisplay" type="text" readonly />
+            </label>
+            <label>
+              تاريخ الوصول / الإنتاج
+              <input id="expArrivalDate" type="date" required />
+            </label>
+            <label>
+              تاريخ الانتهاء (تلقائي)
+              <input id="expDate" type="date" required />
+            </label>
+          </div>
+          <button class="primary" type="submit">تسجيل الصلاحية</button>
+        </form>
       </div>
 
       <div class="card">
@@ -548,7 +593,7 @@
       <div class="card">
         <h2>ملف النسخ الاحتياطي والاستعادة على الهاتف</h2>
         <p style="color:var(--muted); margin-top:0;">
-          يتم تنزيل نسخة باسم <code>mat3ami-backup-YYYY-MM-DD_HH-MM.json</code> إلى مجلد التنزيلات لتسهيل التمييز بين النسخ، ويمكنك نقلها لمجلد ثابت مثل <code>Mat3ami_Backup</code> واستعادتها في أي وقت.
+          يتم تنزيل نسخة باسم <code>mat3ami-backup-YYYY-MM-DD_HH-MM.json</code> إلى مجلد التنزيلات لتسهيل التمييز بين النسخ.
         </p>
         <div class="row-actions">
           <button id="exportJsonBtn" class="primary" type="button">تصدير JSON</button>
@@ -563,6 +608,22 @@
     </section>
   </div>
 
+  <!-- نافذة تسجيل طلبية جماعية (السبت / الثلاثاء) -->
+  <div id="batchModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="margin:0 0 8px;">تسجيل طلبية جماعية</h2>
+      <label style="margin-bottom:12px;">
+        تاريخ وصول الطلبية
+        <input id="batchArrivalDate" type="date" />
+      </label>
+      <div id="batchChecklist" style="max-height:260px; overflow-y:auto; margin-bottom:12px;"></div>
+      <div class="row-actions">
+        <button id="batchSaveBtn" class="primary" type="button">إضافة المحدد للصلاحيات</button>
+        <button id="batchCloseBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة تجديد الصنف بعد علامة الصح -->
   <div id="renewModal" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -570,12 +631,12 @@
       <p id="renewItemLabel" style="color:var(--muted); margin:0 0 12px; font-size:0.9rem;"></p>
       <div class="grid" style="grid-template-columns:1fr 1fr;">
         <label>
-          تاريخ الانتهاء الجديد
-          <input id="renewDate" type="date" />
+          تاريخ الوصول الجديد
+          <input id="renewArrivalDate" type="date" />
         </label>
         <label>
-          مدة الصلاحية (أيام)
-          <input id="renewDays" type="number" min="0" step="1" />
+          تاريخ الانتهاء الجديد
+          <input id="renewDate" type="date" />
         </label>
       </div>
       <div class="row-actions">
@@ -591,6 +652,10 @@
       <button class="tab active" data-tab="summary" type="button">
         <span class="icon">📊</span>
         <span>ملخص</span>
+      </button>
+      <button class="tab" data-tab="items" type="button">
+        <span class="icon">📦</span>
+        <span>الأصناف</span>
       </button>
       <button class="tab" data-tab="expiry" type="button">
         <span class="icon">⏱️</span>
@@ -626,16 +691,16 @@
       projectId: "eslam-eef20"
     };
 
-    const LOCAL_KEY = "mat3ami_state_v2";
+    const LOCAL_KEY = "mat3ami_state_v3";
     const DOC_PATH = ["mat3ami_app", "workspace_state"];
 
-    const DEFAULT_DEPARTMENTS = ["صوصات", "سلطات", "جبن", "لحوم", "عجائن", "خضار"];
+    const DEFAULT_DEPARTMENTS = ["جبن", "صوصات", "سلطات", "لحوم", "عجائن", "خضار"];
     const DEFAULT_CATALOG = [
-      { id: "p-cheddar", name: "صوص شيدر", dept: "صوصات", defaultDays: 5 },
-      { id: "p-ranch", name: "صوص رانش", dept: "صوصات", defaultDays: 7 },
-      { id: "p-coleslaw", name: "سلطة كولسلو", dept: "سلطات", defaultDays: 3 },
-      { id: "p-mozzarella", name: "جبن موتزاريلا", dept: "جبن", defaultDays: 6 },
-      { id: "p-roudy", name: "جبن رومي مبشور", dept: "جبن", defaultDays: 10 }
+      { id: "p-cheddar", name: "صوص شيدر", dept: "صوصات", defaultDays: 5, deliveryDay: "both" },
+      { id: "p-ranch", name: "صوص رانش", dept: "صوصات", defaultDays: 7, deliveryDay: "sat" },
+      { id: "p-coleslaw", name: "سلطة كولسلو", dept: "سلطات", defaultDays: 3, deliveryDay: "both" },
+      { id: "p-mozzarella", name: "جبن موتزاريلا", dept: "جبن", defaultDays: 6, deliveryDay: "both" },
+      { id: "p-roudy", name: "جبن رومي مبشور", dept: "جبن", defaultDays: 10, deliveryDay: "tue" }
     ];
 
     let db = null;
@@ -672,6 +737,13 @@
       return `${y}-${m}-${day}`;
     }
 
+    function addDaysToDate(dateStr, days) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + Number(days || 0)));
+      return dt.toISOString().slice(0, 10);
+    }
+
     function diffDaysFromToday(dateStr) {
       if (!dateStr) return null;
       const [y, m, d] = dateStr.split("-").map(Number);
@@ -681,12 +753,18 @@
       return Math.round((target - today) / 86400000);
     }
 
-    function addDaysToToday(days) {
-      const n = Number(days);
-      if (Number.isNaN(n)) return "";
-      const now = new Date();
-      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + n));
-      return d.toISOString().slice(0, 10);
+    function deliveryLabel(code) {
+      if (code === "sat") return "السبت";
+      if (code === "tue") return "الثلاثاء";
+      if (code === "both") return "السبت والثلاثاء";
+      return "حسب الحاجة";
+    }
+
+    function getDeliveryDayCode() {
+      const day = new Date().getDay(); // 6 = السبت, 2 = الثلاثاء
+      if (day === 6) return "sat";
+      if (day === 2) return "tue";
+      return null;
     }
 
     function normalizeState(raw = {}) {
@@ -694,7 +772,7 @@
         ? Array.from(new Set([...DEFAULT_DEPARTMENTS, ...raw.departments]))
         : [...DEFAULT_DEPARTMENTS];
       const catalog = Array.isArray(raw.catalog) && raw.catalog.length
-        ? raw.catalog
+        ? raw.catalog.map((c) => ({ ...c, deliveryDay: c.deliveryDay || "both" }))
         : [...DEFAULT_CATALOG];
 
       return {
@@ -716,7 +794,7 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v1");
+        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v2") || localStorage.getItem("mat3ami_state_v1");
         if (!raw) return;
         state = normalizeState(JSON.parse(raw));
       } catch (e) {
@@ -796,6 +874,19 @@
       el("themeBtn").textContent = state.theme === "light" ? "داكن" : "فاتح";
     }
 
+    function renderDeliveryBanner() {
+      const code = getDeliveryDayCode();
+      const banner = el("deliveryBanner");
+      if (!code) {
+        banner.classList.add("hidden");
+        return;
+      }
+      const dayName = code === "sat" ? "السبت" : "الثلاثاء";
+      const count = state.catalog.filter((p) => p.deliveryDay === "both" || p.deliveryDay === code).length;
+      el("deliveryBannerText").textContent = `تذكير: اليوم ${dayName} — موعد وصول الطلبية (${count} صنف ثابت)`;
+      banner.classList.remove("hidden");
+    }
+
     function evaluateExpiry(item) {
       const dateStr = (item.expiresAt || "").slice(0, 10);
       const days = diffDaysFromToday(dateStr);
@@ -814,57 +905,60 @@
       return { days, label: `${dateStr} (${days} يوم)`, status: "سليم", cls: "status-ok", isAlert: false };
     }
 
-    function renderCatalogControls() {
-      const filterBox = el("deptFilterChips");
+    function renderItemsTab() {
+      el("itemDept").innerHTML = state.departments.map((d) =>
+        `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`
+      ).join("");
+
+      const tbody = el("itemsTableBody");
+      if (!state.catalog.length) {
+        tbody.innerHTML = '<tr><td colspan="5">لا توجد أصناف ثابتة</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.catalog.map((p, idx) => `
+        <tr>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${escapeHtml(p.dept)}</td>
+          <td>${Number(p.defaultDays || 0)} يوم</td>
+          <td>${deliveryLabel(p.deliveryDay)}</td>
+          <td><button type="button" class="danger" data-del-item="${idx}">حذف</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderExpiryControls() {
       const allDepts = ["الكل", ...state.departments];
       if (!allDepts.includes(activeDeptFilter)) activeDeptFilter = "الكل";
 
-      filterBox.innerHTML = allDepts.map((d) => `
+      el("deptFilterChips").innerHTML = allDepts.map((d) => `
         <button type="button" class="chip ${d === activeDeptFilter ? "selected" : ""}" data-dept-filter="${escapeHtml(d)}">
           ${escapeHtml(d)}
         </button>
       `).join("");
 
-      el("presetDept").innerHTML = state.departments.map((d) =>
-        `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`
-      ).join("");
-
-      const filteredCatalog = activeDeptFilter === "الكل"
+      const filtered = activeDeptFilter === "الكل"
         ? state.catalog
         : state.catalog.filter((p) => p.dept === activeDeptFilter);
 
-      const select = el("expPresetSelect");
+      const select = el("expItemSelect");
       const prevVal = select.value;
-      select.innerHTML = filteredCatalog.length
-        ? filteredCatalog.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.dept)})</option>`).join("")
-        : `<option value="">لا توجد بنود في هذا القسم</option>`;
+      select.innerHTML = filtered.length
+        ? filtered.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.dept)} — ${p.defaultDays}ي)</option>`).join("")
+        : `<option value="">أضف أصنافاً من تبويب الأصناف أولاً</option>`;
 
-      if (filteredCatalog.some((p) => p.id === prevVal)) {
-        select.value = prevVal;
-      }
-      syncPresetFields();
-
-      el("catalogTableBody").innerHTML = state.catalog.map((p, idx) => `
-        <tr>
-          <td>${escapeHtml(p.name)}</td>
-          <td>${escapeHtml(p.dept)}</td>
-          <td>${Number(p.defaultDays || 0)} يوم</td>
-          <td><button type="button" class="danger" data-del-preset="${idx}">حذف</button></td>
-        </tr>
-      `).join("");
+      if (filtered.some((p) => p.id === prevVal)) select.value = prevVal;
+      syncExpiryDates();
     }
 
-    function syncPresetFields() {
-      const id = el("expPresetSelect").value;
-      const preset = state.catalog.find((p) => p.id === id);
+    function syncExpiryDates() {
+      const preset = state.catalog.find((p) => p.id === el("expItemSelect").value);
       if (!preset) {
         el("expDeptDisplay").value = "";
         return;
       }
       el("expDeptDisplay").value = preset.dept;
-      const days = Number(preset.defaultDays || 1);
-      el("expDays").value = days;
-      el("expDate").value = addDaysToToday(days);
+      if (!el("expArrivalDate").value) el("expArrivalDate").value = todayISO();
+      el("expDate").value = addDaysToDate(el("expArrivalDate").value, preset.defaultDays);
     }
 
     function renderSummary() {
@@ -888,7 +982,7 @@
       el("sumSales").textContent = totalSales.toLocaleString("ar-EG");
       el("sumPct").textContent = pct + "%";
       el("sumPct").className = Number(pct) >= 100 ? "status-ok" : "status-warn";
-      el("sumRecipes").textContent = state.recipes.length;
+      el("sumCatalog").textContent = state.catalog.length;
 
       const body = el("summaryExpiryBody");
       if (!evaluated.length) {
@@ -907,14 +1001,12 @@
 
     function renderExpiry() {
       const tbody = el("expiryTableBody");
-      const alertBadge = el("expiryAlertBadge");
-
       const evaluated = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) }));
       const alertCount = evaluated.filter((x) => x.info.isAlert).length;
       const expiredCount = evaluated.filter((x) => x.info.days <= 0).length;
 
-      alertBadge.textContent = `${alertCount} صنف هينتهي${expiredCount ? ` (${expiredCount} انتهى)` : ""}`;
-      alertBadge.classList.toggle("danger", expiredCount > 0);
+      el("expiryAlertBadge").textContent = `${alertCount} صنف هينتهي${expiredCount ? ` (${expiredCount} انتهى)` : ""}`;
+      el("expiryAlertBadge").classList.toggle("danger", expiredCount > 0);
 
       if (!evaluated.length) {
         tbody.innerHTML = '<tr><td colspan="5">لا توجد أصناف مسجلة</td></tr>';
@@ -976,7 +1068,9 @@
     }
 
     function renderAll() {
-      renderCatalogControls();
+      renderDeliveryBanner();
+      renderItemsTab();
+      renderExpiryControls();
       renderSummary();
       renderExpiry();
       renderTargets();
@@ -990,77 +1084,8 @@
       }[m]));
     }
 
-    // الحساب التلقائي المتبادل للتاريخ والمدة
-    el("expDate").addEventListener("input", () => {
-      const days = diffDaysFromToday(el("expDate").value);
-      if (days !== null && !Number.isNaN(days)) el("expDays").value = days;
-    });
-    el("expDays").addEventListener("input", () => {
-      const d = addDaysToToday(el("expDays").value);
-      if (d) el("expDate").value = d;
-    });
-    el("renewDate").addEventListener("input", () => {
-      const days = diffDaysFromToday(el("renewDate").value);
-      if (days !== null && !Number.isNaN(days)) el("renewDays").value = days;
-    });
-    el("renewDays").addEventListener("input", () => {
-      const d = addDaysToToday(el("renewDays").value);
-      if (d) el("renewDate").value = d;
-    });
-
-    el("expPresetSelect").addEventListener("change", syncPresetFields);
-
-    el("deptFilterChips").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-dept-filter]");
-      if (!btn) return;
-      activeDeptFilter = btn.dataset.deptFilter;
-      renderCatalogControls();
-    });
-
-    el("toggleCatalogBtn").addEventListener("click", () => {
-      el("catalogCard").classList.toggle("hidden");
-    });
-
-    el("addDeptForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const dept = el("newDeptName").value.trim();
-      if (!dept) return;
-      if (!state.departments.includes(dept)) {
-        state.departments.push(dept);
-      }
-      activeDeptFilter = dept;
-      e.target.reset();
-      persist();
-      showToast(`تمت إضافة قسم ${dept}`);
-    });
-
-    el("addPresetForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = el("presetName").value.trim();
-      const dept = el("presetDept").value;
-      const defaultDays = Math.max(1, Number(el("presetDays").value || 1));
-      if (!name) return;
-
-      const id = "p-" + Date.now();
-      state.catalog.unshift({ id, name, dept, defaultDays });
-      e.target.reset();
-      el("presetDays").value = 5;
-      persist();
-      el("expPresetSelect").value = id;
-      syncPresetFields();
-      showToast(`تم حفظ البند الثابت: ${name}`);
-    });
-
-    el("catalogTableBody").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-del-preset]");
-      if (!btn) return;
-      state.catalog.splice(Number(btn.dataset.delPreset), 1);
-      persist();
-      showToast("تم حذف البند من القائمة الثابتة");
-    });
-
-    // التبويبات السفلية
-    const TABS = ["summary", "expiry", "targets", "recipes", "backup"];
+    // التنقل السفلي
+    const TABS = ["summary", "items", "expiry", "targets", "recipes", "backup"];
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
@@ -1079,28 +1104,114 @@
       persist();
     });
 
-    // تسجيل الصلاحية من البند الثابت
+    // إضافة قسم وصنف ثابت
+    el("addDeptForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dept = el("newDeptName").value.trim();
+      if (!dept) return;
+      if (!state.departments.includes(dept)) state.departments.push(dept);
+      e.target.reset();
+      persist();
+      el("itemDept").value = dept;
+      showToast(`تمت إضافة قسم ${dept}`);
+    });
+
+    el("addItemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = el("itemName").value.trim();
+      const dept = el("itemDept").value;
+      const defaultDays = Math.max(1, Number(el("itemDays").value || 1));
+      const deliveryDay = el("itemDeliveryDay").value;
+      if (!name) return;
+
+      const id = "p-" + Date.now();
+      state.catalog.unshift({ id, name, dept, defaultDays, deliveryDay });
+      e.target.reset();
+      el("itemDays").value = 5;
+      persist();
+      showToast(`تمت إضافة ${name} إلى الأصناف`);
+    });
+
+    el("itemsTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-item]");
+      if (!btn) return;
+      state.catalog.splice(Number(btn.dataset.delItem), 1);
+      persist();
+    });
+
+    // الصلاحيات
+    el("deptFilterChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-dept-filter]");
+      if (!btn) return;
+      activeDeptFilter = btn.dataset.deptFilter;
+      renderExpiryControls();
+    });
+
+    el("expItemSelect").addEventListener("change", syncExpiryDates);
+    el("expArrivalDate").addEventListener("input", syncExpiryDates);
+
     el("expiryForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const preset = state.catalog.find((p) => p.id === el("expPresetSelect").value);
-      if (!preset) {
-        showToast("اختر بنداً ثابتاً أولاً");
-        return;
-      }
-      const expiresAt = el("expDate").value;
-      const days = diffDaysFromToday(expiresAt) ?? 0;
-
+      const preset = state.catalog.find((p) => p.id === el("expItemSelect").value);
+      if (!preset) return;
+      const arrivalDate = el("expArrivalDate").value || todayISO();
+      const expiresAt = el("expDate").value || addDaysToDate(arrivalDate, preset.defaultDays);
       state.expiry.unshift({
-        presetId: preset.id,
+        itemId: preset.id,
         name: preset.name,
         dept: preset.dept,
-        expiresAt,
-        days
+        arrivalDate,
+        expiresAt
       });
       persist();
       showToast(`تم تسجيل ${preset.name}`);
     });
 
+    // تسجيل طلبية جماعية (السبت / الثلاثاء)
+    function openBatchModal() {
+      const code = getDeliveryDayCode();
+      const arrival = todayISO();
+      el("batchArrivalDate").value = arrival;
+      el("batchChecklist").innerHTML = state.catalog.map((p) => {
+        const checked = code ? (p.deliveryDay === "both" || p.deliveryDay === code) : false;
+        return `
+          <label style="flex-direction:row; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid rgba(148,163,184,0.12); color:var(--text);">
+            <input type="checkbox" data-batch-id="${escapeHtml(p.id)}" ${checked ? "checked" : ""} />
+            <span>${escapeHtml(p.name)} <small style="color:var(--muted);">(${escapeHtml(p.dept)} — ${p.defaultDays} يوم)</small></span>
+          </label>
+        `;
+      }).join("");
+      el("batchModal").classList.remove("hidden");
+    }
+
+    el("openBatchModalBtn").addEventListener("click", openBatchModal);
+    el("quickBatchBtn").addEventListener("click", openBatchModal);
+    el("batchCloseBtn").addEventListener("click", () => el("batchModal").classList.add("hidden"));
+
+    el("batchSaveBtn").addEventListener("click", () => {
+      const arrivalDate = el("batchArrivalDate").value || todayISO();
+      const checkedIds = Array.from(document.querySelectorAll("[data-batch-id]:checked")).map((i) => i.dataset.batchId);
+      let added = 0;
+      checkedIds.forEach((id) => {
+        const preset = state.catalog.find((p) => p.id === id);
+        if (!preset) return;
+        state.expiry.unshift({
+          itemId: preset.id,
+          name: preset.name,
+          dept: preset.dept,
+          arrivalDate,
+          expiresAt: addDaysToDate(arrivalDate, preset.defaultDays)
+        });
+        added++;
+      });
+      el("batchModal").classList.add("hidden");
+      if (added) {
+        persist();
+        showToast(`تم تسجيل ${added} صنف من الطلبية`);
+      }
+    });
+
+    // علامة الصح للتجديد
     el("expiryTableBody").addEventListener("click", (e) => {
       const doneBtn = e.target.closest("[data-done-exp]");
       if (doneBtn) {
@@ -1108,11 +1219,11 @@
         const item = state.expiry[renewIndex];
         if (!item) return;
         const preset = state.catalog.find((p) => p.name === item.name && p.dept === item.dept);
-        const defaultDays = preset ? preset.defaultDays : 5;
-        const nextDate = addDaysToToday(defaultDays);
-        el("renewItemLabel").textContent = `${item.name} (${item.dept}) — حدد تاريخ جديد لإضافته كصنف جديد أو احذفه.`;
-        el("renewDate").value = nextDate;
-        el("renewDays").value = diffDaysFromToday(nextDate);
+        const days = preset ? preset.defaultDays : 5;
+        const arrival = todayISO();
+        el("renewItemLabel").textContent = `${item.name} (${item.dept})`;
+        el("renewArrivalDate").value = arrival;
+        el("renewDate").value = addDaysToDate(arrival, days);
         el("renewModal").classList.remove("hidden");
         return;
       }
@@ -1124,18 +1235,25 @@
       }
     });
 
+    el("renewArrivalDate").addEventListener("input", () => {
+      const oldItem = renewIndex !== null ? state.expiry[renewIndex] : null;
+      const preset = oldItem ? state.catalog.find((p) => p.name === oldItem.name && p.dept === oldItem.dept) : null;
+      const days = preset ? preset.defaultDays : 5;
+      el("renewDate").value = addDaysToDate(el("renewArrivalDate").value, days);
+    });
+
     el("renewSaveBtn").addEventListener("click", () => {
       if (renewIndex === null) return;
       const oldItem = state.expiry[renewIndex];
-      const newDate = el("renewDate").value || todayISO();
-      const newDays = diffDaysFromToday(newDate) ?? 0;
+      const arrivalDate = el("renewArrivalDate").value || todayISO();
+      const expiresAt = el("renewDate").value || arrivalDate;
       if (oldItem) {
         state.expiry.unshift({
-          presetId: oldItem.presetId || "",
+          itemId: oldItem.itemId || "",
           name: oldItem.name,
           dept: oldItem.dept,
-          expiresAt: newDate,
-          days: newDays
+          arrivalDate,
+          expiresAt
         });
       }
       renewIndex = null;
