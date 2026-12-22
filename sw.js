@@ -1,4 +1,5 @@
-const CACHE_NAME = "matami-cache-v8";
+const CACHE_NAME = "mat3ami-v8-2026-12-22";
+;
 const CORE_ASSETS = [
   "./",
   "./index.html",
