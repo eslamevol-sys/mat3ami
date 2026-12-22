@@ -143,8 +143,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 7px 2px;
+      gap: 3px;
+      padding: 7px 3px;
       border-radius: 12px;
       border: 1px solid transparent;
       background: transparent;
@@ -153,6 +153,14 @@
       line-height: 1.2;
     }
     .tab .icon { font-size: 1rem; line-height: 1; }
+    .tab-label-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-wrap: nowrap;
+      max-width: 100%;
+    }
     .tab.active {
       background: rgba(16, 185, 129, 0.16);
       color: #34d399;
@@ -160,21 +168,19 @@
     }
     body.light .tab.active { color: var(--accent-2); }
     .nav-badge {
-      position: absolute;
-      top: 2px;
-      left: 6px;
-      min-width: 17px;
-      height: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 15px;
+      height: 15px;
       padding: 0 4px;
       border-radius: 999px;
       background: var(--danger);
       color: #fff;
-      font-size: 0.65rem;
+      font-size: 0.6rem;
       font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       line-height: 1;
+      flex-shrink: 0;
     }
 
     .card {
@@ -579,7 +585,10 @@
       <div class="card">
         <div class="card-head">
           <h2>تسجيل صلاحية من الأصناف</h2>
-          <button id="quickBatchBtn" type="button">تسجيل طلبية جماعية</button>
+          <div class="row-actions">
+            <button id="soundToggleBtn" type="button" class="small">الصوت: مفعل</button>
+            <button id="quickBatchBtn" type="button">تسجيل طلبية جماعية</button>
+          </div>
         </div>
         <div id="deptFilterChips" class="chips"></div>
         <form id="expiryForm">
@@ -643,32 +652,32 @@
           <div class="channel-box">
             <h3>دليفري</h3>
             <div class="channel-grid">
-              <label>المبيعات <input id="delSales" type="number" min="0" step="0.01" value="0" /></label>
-              <label>عدد الفواتير <input id="delCount" type="number" min="0" step="1" value="0" /></label>
+              <label>المبيعات <input id="delSales" type="number" min="0" step="0.01" placeholder="0" /></label>
+              <label>عدد الفواتير <input id="delCount" type="number" min="0" step="1" placeholder="0" /></label>
             </div>
           </div>
 
           <div class="channel-box">
             <h3>تيك أواي</h3>
             <div class="channel-grid">
-              <label>المبيعات <input id="takeSales" type="number" min="0" step="0.01" value="0" /></label>
-              <label>عدد الفواتير <input id="takeCount" type="number" min="0" step="1" value="0" /></label>
+              <label>المبيعات <input id="takeSales" type="number" min="0" step="0.01" placeholder="0" /></label>
+              <label>عدد الفواتير <input id="takeCount" type="number" min="0" step="1" placeholder="0" /></label>
             </div>
           </div>
 
           <div class="channel-box">
             <h3>صالة</h3>
             <div class="channel-grid">
-              <label>المبيعات <input id="dineSales" type="number" min="0" step="0.01" value="0" /></label>
-              <label>عدد الفواتير <input id="dineCount" type="number" min="0" step="1" value="0" /></label>
+              <label>المبيعات <input id="dineSales" type="number" min="0" step="0.01" placeholder="0" /></label>
+              <label>عدد الفواتير <input id="dineCount" type="number" min="0" step="1" placeholder="0" /></label>
             </div>
           </div>
 
           <div class="channel-box">
             <h3>طلبات</h3>
             <div class="channel-grid">
-              <label>المبيعات <input id="talabatSales" type="number" min="0" step="0.01" value="0" /></label>
-              <label>عدد الفواتير <input id="talabatCount" type="number" min="0" step="1" value="0" /></label>
+              <label>المبيعات <input id="talabatSales" type="number" min="0" step="0.01" placeholder="0" /></label>
+              <label>عدد الفواتير <input id="talabatCount" type="number" min="0" step="1" placeholder="0" /></label>
             </div>
           </div>
 
@@ -786,12 +795,12 @@
 
   <nav class="bottom-nav" aria-label="التنقل السفلي">
     <div class="bottom-nav-inner">
-      <button class="tab active" data-tab="target-summary" type="button"><span class="icon">📈</span><span>ملخص التارجت</span></button>
-      <button class="tab" data-tab="targets" type="button"><span class="icon">🎯</span><span>التارجت</span></button>
-      <button class="tab" data-tab="summary" type="button"><span class="icon">📊</span><span>ملخص</span></button>
-      <button class="tab" data-tab="items-recipes" type="button"><span class="icon">📦</span><span>ريسبي + أصناف</span></button>
-      <button class="tab" data-tab="expiry" type="button"><span id="expiryNavBadge" class="nav-badge hidden">0</span><span class="icon">⏱️</span><span>الصلاحيات</span></button>
-      <button class="tab" data-tab="backup" type="button"><span class="icon">💾</span><span>النسخ</span></button>
+      <button class="tab active" data-tab="target-summary" type="button"><span class="icon">📈</span><span class="tab-label-row"><span>ملخص التارجت</span></span></button>
+      <button class="tab" data-tab="targets" type="button"><span class="icon">🎯</span><span class="tab-label-row"><span>التارجت</span></span></button>
+      <button class="tab" data-tab="summary" type="button"><span class="icon">📊</span><span class="tab-label-row"><span>ملخص</span></span></button>
+      <button class="tab" data-tab="items-recipes" type="button"><span class="icon">📦</span><span class="tab-label-row"><span>ريسبي + أصناف</span></span></button>
+      <button class="tab" data-tab="expiry" type="button"><span class="icon">⏱️</span><span class="tab-label-row"><span>الصلاحيات</span><span id="expiryNavBadge" class="nav-badge hidden">0</span></span></button>
+      <button class="tab" data-tab="backup" type="button"><span class="icon">💾</span><span class="tab-label-row"><span>النسخ</span></span></button>
     </div>
   </nav>
 
@@ -804,6 +813,7 @@
     const FIREBASE_CONFIG = { projectId: "eslam-eef20" };
     const LOCAL_KEY = "mat3ami_state_v8";
     const BACKUP_META_KEY = "mat3ami_last_backup_at";
+    const SOUND_KEY = "mat3ami_expiry_sound_v8";
     const DOC_PATH = ["mat3ami_app", "workspace_state"];
     const BRANDS = ["مطعم موران", "مطعم بيتزا كينج"];
 
@@ -816,7 +826,7 @@
       { id: "p-roudy", name: "جبن رومي مبشور", dept: "جبن", defaultDays: 10, warnDays: 3, deliveryDay: "tue" }
     ];
 
-    let db = null, cloudReady = false, cloudTimer = null, renewIndex = null, editTargetIndex = null, activeDeptFilter = "الكل", forceAddDupOnce = false;
+    let db = null, cloudReady = false, cloudTimer = null, renewIndex = null, editTargetIndex = null, activeDeptFilter = "الكل", forceAddDupOnce = false, lastAlertSignature = "";
 
     let state = {
       updatedAt: new Date(0).toISOString(),
@@ -838,6 +848,42 @@
       t.classList.remove("hidden");
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function isSoundEnabled() {
+      const v = localStorage.getItem(SOUND_KEY);
+      return v === null ? true : v === "1";
+    }
+
+    function updateSoundBtn() {
+      const enabled = isSoundEnabled();
+      el("soundToggleBtn").textContent = enabled ? "الصوت: مفعل" : "الصوت: متوقف";
+      el("soundToggleBtn").classList.toggle("warn-btn", !enabled);
+    }
+
+    function playExpiryBeep(urgent = false) {
+      if (!isSoundEnabled()) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = urgent ? [784, 587, 784] : [659, 523];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.13);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.14);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 700);
+      } catch {}
     }
 
     function todayISO() {
@@ -1170,7 +1216,7 @@
       }).join("");
     }
 
-    function renderExpiry() {
+    function renderExpiry(shouldBeep = false) {
       const box = el("expiryTableBody");
       const query = (el("expirySearchInput")?.value || "").trim().toLowerCase();
       const evaluatedAll = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) })).sort((a, b) => a.info.days - b.info.days);
@@ -1186,6 +1232,12 @@
         navBadge.classList.remove("hidden");
       } else {
         navBadge.classList.add("hidden");
+      }
+
+      const sig = `${todayISO()}:${alertCount}:${expiredCount}`;
+      if (shouldBeep && alertCount > 0 && sig !== lastAlertSignature) {
+        lastAlertSignature = sig;
+        playExpiryBeep(expiredCount > 0);
       }
 
       const evaluated = query
@@ -1272,8 +1324,9 @@
     }
 
     function renderAll() {
+      updateSoundBtn();
       renderDeliveryBanner(); renderTargetSummary(); renderItemsTab(); renderExpiryControls();
-      renderSummary(); renderExpiry(); renderTargets(); renderRecipes(); renderClosures(); renderBackupReminder();
+      renderSummary(); renderExpiry(false); renderTargets(); renderRecipes(); renderClosures(); renderBackupReminder();
       el("backupStatus").textContent = "آخر حفظ محلي: " + new Date(state.updatedAt).toLocaleString("ar-EG");
     }
 
@@ -1362,14 +1415,25 @@
         btn.classList.add("active");
         const target = btn.dataset.tab;
         TABS.forEach((name) => el("tab-" + name).classList.toggle("hidden", name !== target));
+        if (target === "expiry") {
+          renderExpiry(true);
+        }
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
+    });
+
+    el("soundToggleBtn").addEventListener("click", () => {
+      const next = !isSoundEnabled();
+      localStorage.setItem(SOUND_KEY, next ? "1" : "0");
+      updateSoundBtn();
+      if (next) playExpiryBeep(false);
+      showToast(next ? "تم تفعيل تنبيه الصلاحيات الصوتي" : "تم إيقاف تنبيه الصلاحيات الصوتي");
     });
 
     el("copyWhatsappBtn").addEventListener("click", copyWhatsappSummary);
     el("exportPngBtn").addEventListener("click", exportSummaryPng);
     el("exportCsvBtn").addEventListener("click", exportTargetsCsv);
-    el("expirySearchInput").addEventListener("input", renderExpiry);
+    el("expirySearchInput").addEventListener("input", () => renderExpiry(false));
     el("recipeSearchInput").addEventListener("input", renderRecipes);
     el("filterBrandSelect").addEventListener("change", renderTargets);
     el("filterMonthSelect").addEventListener("change", renderTargets);
@@ -1447,11 +1511,19 @@
 
     el("saveMonthlyGoalBtn").addEventListener("click", () => { state.monthlyGoal = Math.max(0, Number(el("monthlyGoalInput").value || 0)); persist(); showToast("تم حفظ التارجت الشهري"); });
 
+    function setChannelInput(id, val) {
+      const num = Number(val || 0);
+      el(id).value = num > 0 ? String(num) : "";
+    }
+
     function resetTargetForm() {
       editTargetIndex = null;
       forceAddDupOnce = false;
       el("targetForm").reset();
       el("tgtDate").value = todayISO();
+      ["delSales", "delCount", "takeSales", "takeCount", "dineSales", "dineCount", "talabatSales", "talabatCount"].forEach((id) => {
+        el(id).value = "";
+      });
       el("targetFormTitle").textContent = "تسجيل مبيعات يومية (منافذ البيع الأربعة)";
       el("saveTargetSubmitBtn").textContent = "حفظ المبيعات اليومية";
       el("cancelEditTargetBtn").classList.add("hidden");
@@ -1503,14 +1575,14 @@
         editTargetIndex = idx; forceAddDupOnce = false;
         el("tgtDate").value = t.date || todayISO();
         el("tgtBrand").value = t.brand || "مطعم موران";
-        el("delSales").value = t.channels?.delivery?.sales ?? 0;
-        el("delCount").value = t.channels?.delivery?.count ?? 0;
-        el("takeSales").value = t.channels?.takeaway?.sales ?? 0;
-        el("takeCount").value = t.channels?.takeaway?.count ?? 0;
-        el("dineSales").value = t.channels?.dineIn?.sales ?? 0;
-        el("dineCount").value = t.channels?.dineIn?.count ?? 0;
-        el("talabatSales").value = t.channels?.talabat?.sales ?? 0;
-        el("talabatCount").value = t.channels?.talabat?.count ?? 0;
+        setChannelInput("delSales", t.channels?.delivery?.sales);
+        setChannelInput("delCount", t.channels?.delivery?.count);
+        setChannelInput("takeSales", t.channels?.takeaway?.sales);
+        setChannelInput("takeCount", t.channels?.takeaway?.count);
+        setChannelInput("dineSales", t.channels?.dineIn?.sales);
+        setChannelInput("dineCount", t.channels?.dineIn?.count);
+        setChannelInput("talabatSales", t.channels?.talabat?.sales);
+        setChannelInput("talabatCount", t.channels?.talabat?.count);
         el("targetFormTitle").textContent = "تعديل سجل مبيعات يومية";
         el("saveTargetSubmitBtn").textContent = "حفظ التعديل";
         el("cancelEditTargetBtn").classList.remove("hidden");
@@ -1582,7 +1654,42 @@
     }
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js?v=8", { updateViaCache: "reload" }).catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+        const promptUpdate = (worker) => {
+          if (!worker || el("updateBanner")) return;
+          const bar = document.createElement("div");
+          bar.id = "updateBanner";
+          bar.className = "delivery-banner";
+          bar.style.cssText = "position:fixed;bottom:76px;left:14px;right:14px;z-index:950;max-width:952px;margin:0 auto;";
+          bar.innerHTML = '<span>تتوفر نسخة أحدث من مطعمي</span><button id="applyUpdateBtn" class="primary small" type="button">تحديث الآن</button>';
+          document.body.appendChild(bar);
+          el("applyUpdateBtn").addEventListener("click", () => worker.postMessage({ type: "SKIP_WAITING" }));
+        };
+
+        if (reg.waiting) promptUpdate(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener("statechange", () => {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) {
+              promptUpdate(installing);
+            }
+          });
+        });
+
+        const checkNow = () => reg.update().catch(() => {});
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") checkNow();
+        });
+        checkNow();
+      }).catch(() => {});
     }
 
     loadLocal(); applyTheme(); updateTodayHeader(); renderAll(); initFirebase();
