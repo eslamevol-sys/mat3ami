@@ -104,13 +104,13 @@
       background: rgba(16, 185, 129, 0.18);
       color: #34d399;
       border-color: rgba(16, 185, 129, 0.45);
-      padding: 6px 10px;
+      padding: 7px 12px;
     }
     button.danger {
       background: rgba(239, 68, 68, 0.15);
       color: #fca5a5;
       border-color: rgba(239, 68, 68, 0.4);
-      padding: 6px 10px;
+      padding: 7px 12px;
     }
 
     .bottom-nav {
@@ -266,6 +266,91 @@
     }
     th { color: var(--muted); font-weight: 700; }
 
+    /* بطاقات الصلاحيات المرنة للموبايل */
+    .expiry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .expiry-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .expiry-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .expiry-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .expiry-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .dept-tag {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    body.light .dept-tag {
+      color: var(--accent-2);
+    }
+    .date-pill {
+      direction: ltr;
+      unicode-bidi: isolate;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .expiry-status {
+      text-align: center;
+      white-space: nowrap;
+      font-size: 0.82rem;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .expiry-actions {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .expiry-actions button {
+      white-space: nowrap;
+      margin: 0;
+    }
+    @media (max-width: 480px) {
+      .expiry-row {
+        grid-template-columns: 1fr auto;
+      }
+      .expiry-status {
+        grid-column: 1 / -1;
+        text-align: right;
+      }
+    }
+
     .status-ok { color: #34d399; font-weight: 700; }
     .status-warn { color: #fbbf24; font-weight: 700; }
     .status-exp { color: #f87171; font-weight: 700; }
@@ -328,7 +413,6 @@
       </div>
     </header>
 
-    <!-- تذكير طلبيات السبت والثلاثاء -->
     <div id="deliveryBanner" class="delivery-banner hidden">
       <span id="deliveryBannerText">تذكير طلبية اليوم</span>
       <button id="openBatchModalBtn" class="primary" type="button">تسجيل طلبية اليوم</button>
@@ -488,22 +572,7 @@
           <h2>العدّاد التنازلي</h2>
           <span id="expiryAlertBadge" class="alert-pill">0 صنف هينتهي</span>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>الصنف</th>
-                <th>القسم</th>
-                <th>الانتهاء / المدة</th>
-                <th>الحالة</th>
-                <th>إجراء</th>
-              </tr>
-            </thead>
-            <tbody id="expiryTableBody">
-              <tr><td colspan="5">لا توجد أصناف مسجلة</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <div id="expiryTableBody" class="expiry-list"></div>
       </div>
     </section>
 
@@ -737,7 +806,6 @@
       return `${y}-${m}-${day}`;
     }
 
-    // طرح يوم من المدة لأن يوم الوصول/الكتابة يُحتسب ضمن الصلاحية
     function addDaysToDate(dateStr, days) {
       if (!dateStr) return "";
       const [y, m, d] = dateStr.split("-").map(Number);
@@ -1002,8 +1070,11 @@
     }
 
     function renderExpiry() {
-      const tbody = el("expiryTableBody");
-      const evaluated = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) }));
+      const box = el("expiryTableBody");
+      const evaluated = state.expiry
+        .map((item, idx) => ({ item, idx, info: evaluateExpiry(item) }))
+        .sort((a, b) => a.info.days - b.info.days);
+
       const alertCount = evaluated.filter((x) => x.info.isAlert).length;
       const expiredCount = evaluated.filter((x) => x.info.days <= 0).length;
 
@@ -1011,24 +1082,37 @@
       el("expiryAlertBadge").classList.toggle("danger", expiredCount > 0);
 
       if (!evaluated.length) {
-        tbody.innerHTML = '<tr><td colspan="5">لا توجد أصناف مسجلة</td></tr>';
+        box.innerHTML = '<div class="expiry-row"><div class="expiry-title">لا توجد أصناف مسجلة</div></div>';
         return;
       }
 
-      tbody.innerHTML = evaluated.map(({ item, idx, info }) => `
-        <tr>
-          <td>${escapeHtml(item.name)}</td>
-          <td>${escapeHtml(item.dept)}</td>
-          <td class="${info.cls}">${info.label}</td>
-          <td class="${info.cls}">${info.status}</td>
-          <td>
-            <div class="row-actions">
+      box.innerHTML = evaluated.map(({ item, idx, info }) => {
+        const dateStr = (item.expiresAt || "").slice(0, 10);
+        const remText = Number.isFinite(info.days)
+          ? info.days < 0
+            ? `منتهي ${Math.abs(info.days)}ي`
+            : info.days === 0
+              ? "اليوم"
+              : `${info.days}ي`
+          : "-";
+
+        return `
+          <div class="expiry-row">
+            <div class="expiry-main">
+              <div class="expiry-title">${escapeHtml(item.name)}</div>
+              <div class="expiry-meta">
+                <span class="dept-tag">${escapeHtml(item.dept)}</span>
+                <span class="date-pill">${escapeHtml(dateStr)} • ${remText}</span>
+              </div>
+            </div>
+            <div class="expiry-status ${info.cls}">${info.status}</div>
+            <div class="expiry-actions">
               <button class="check" data-done-exp="${idx}" title="تم الانتهاء وتجديد" type="button">✓</button>
               <button class="danger" data-del-exp="${idx}" type="button">حذف</button>
             </div>
-          </td>
-        </tr>
-      `).join("");
+          </div>
+        `;
+      }).join("");
     }
 
     function renderTargets() {
