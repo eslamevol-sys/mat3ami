@@ -248,9 +248,18 @@
 
   <script>
     // ==========================================
-    // 1. إعدادات Firebase (اختياري - ضع بياناتك هنا)
+    // 1. إعدادات Firebase (مشروع Eslam)
     // ==========================================
-    const FIREBASE_CONFIG = null; // مثال: { apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" }
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDB0KB4985-beEwWn_Aieg1DYBmmv1pC0Q",
+      authDomain: "eslam-eef20.firebaseapp.com",
+      databaseURL: "https://eslam-eef20.firebaseio.com",
+      projectId: "eslam-eef20",
+      storageBucket: "eslam-eef20.firebasestorage.app",
+      messagingSenderId: "852383374715",
+      appId: "1:852383374715:web:3a1f74298b40dbb94bb1de",
+      measurementId: "G-H65XW03815"
+    };
     let firestoreDb = null;
 
     async function initFirebaseIfConfigured() {
