@@ -113,7 +113,6 @@
       padding: 6px 10px;
     }
 
-    /* شريط التبويبات السفلي الثابت */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -207,6 +206,26 @@
     .kpi small { color: var(--muted); font-size: 0.78rem; display: block; }
     .kpi strong { font-size: 1.25rem; font-weight: 800; display: block; margin-top: 4px; }
 
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .chip.selected {
+      background: var(--accent);
+      color: #04130d;
+      border-color: var(--accent);
+    }
+
     label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; color: var(--muted); }
     input, select, textarea {
       font-family: inherit;
@@ -257,7 +276,6 @@
       margin-bottom: 10px;
     }
 
-    /* نافذة تجديد الصنف بعد علامة الصح */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -327,7 +345,7 @@
               <tr>
                 <th>الصنف</th>
                 <th>القسم</th>
-                <th>المتبقي</th>
+                <th>الانتهاء / المدة</th>
                 <th>الحالة</th>
               </tr>
             </thead>
@@ -342,22 +360,22 @@
     <!-- تبويب الصلاحيات -->
     <section id="tab-expiry" class="hidden">
       <div class="card">
-        <h2>إضافة صنف للصلاحية</h2>
+        <div class="card-head">
+          <h2>تسجيل صلاحية من البنود الثابتة</h2>
+          <button id="toggleCatalogBtn" type="button">+ إدارة البنود والأقسام</button>
+        </div>
+
+        <div id="deptFilterChips" class="chips"></div>
+
         <form id="expiryForm">
           <div class="grid">
             <label>
-              اسم الصنف
-              <input id="expName" type="text" placeholder="مثال: صوص شيدر" required />
+              البند الثابت
+              <select id="expPresetSelect" required></select>
             </label>
             <label>
-              القسم
-              <select id="expDept">
-                <option value="صوصات">صوصات</option>
-                <option value="أجبان">أجبان</option>
-                <option value="لحوم">لحوم</option>
-                <option value="عجائن">عجائن</option>
-                <option value="خضار">خضار</option>
-              </select>
+              القسم (تلقائي حسب البند)
+              <input id="expDeptDisplay" type="text" readonly />
             </label>
             <label>
               تاريخ الانتهاء
@@ -365,11 +383,59 @@
             </label>
             <label>
               مدة الصلاحية (بالأيام — تُحسب تلقائياً)
-              <input id="expDays" type="number" min="0" step="1" placeholder="مثال: 7" />
+              <input id="expDays" type="number" min="0" step="1" required />
             </label>
           </div>
-          <button class="primary" type="submit">إضافة</button>
+          <button class="primary" type="submit">تسجيل التاريخ</button>
         </form>
+      </div>
+
+      <!-- لوحة إدارة البنود الثابتة والأقسام -->
+      <div id="catalogCard" class="card hidden">
+        <h2>إضافة بند ثابت أو قسم جديد</h2>
+        <form id="addDeptForm" style="margin-bottom:14px;">
+          <div class="grid" style="grid-template-columns: 2fr 1fr;">
+            <label>
+              اسم قسم جديد (مثال: مشروبات، مقبلات)
+              <input id="newDeptName" type="text" placeholder="اكتب اسم القسم" required />
+            </label>
+            <label style="justify-content:flex-end;">
+              <button type="submit">إضافة قسم</button>
+            </label>
+          </div>
+        </form>
+
+        <form id="addPresetForm">
+          <div class="grid">
+            <label>
+              اسم البند الثابت
+              <input id="presetName" type="text" placeholder="مثال: صوص بافلو" required />
+            </label>
+            <label>
+              القسم
+              <select id="presetDept"></select>
+            </label>
+            <label>
+              المدة الافتراضية (أيام)
+              <input id="presetDays" type="number" min="1" step="1" value="5" required />
+            </label>
+          </div>
+          <button class="primary" type="submit">حفظ البند في القائمة الثابتة</button>
+        </form>
+
+        <div style="overflow-x:auto; margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>البند</th>
+                <th>القسم</th>
+                <th>المدة الافتراضية</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="card">
@@ -520,7 +586,6 @@
     </div>
   </div>
 
-  <!-- شريط التبويبات السفلي -->
   <nav class="bottom-nav" aria-label="التنقل السفلي">
     <div class="bottom-nav-inner">
       <button class="tab active" data-tab="summary" type="button">
@@ -557,22 +622,33 @@
       setDoc
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-    // ضع إعدادات مشروع Firebase الخاص بك (eslam-eef20) هنا إذا لم تكن مضبوطة
     const FIREBASE_CONFIG = {
       projectId: "eslam-eef20"
     };
 
-    const LOCAL_KEY = "mat3ami_state_v1";
+    const LOCAL_KEY = "mat3ami_state_v2";
     const DOC_PATH = ["mat3ami_app", "workspace_state"];
+
+    const DEFAULT_DEPARTMENTS = ["صوصات", "سلطات", "جبن", "لحوم", "عجائن", "خضار"];
+    const DEFAULT_CATALOG = [
+      { id: "p-cheddar", name: "صوص شيدر", dept: "صوصات", defaultDays: 5 },
+      { id: "p-ranch", name: "صوص رانش", dept: "صوصات", defaultDays: 7 },
+      { id: "p-coleslaw", name: "سلطة كولسلو", dept: "سلطات", defaultDays: 3 },
+      { id: "p-mozzarella", name: "جبن موتزاريلا", dept: "جبن", defaultDays: 6 },
+      { id: "p-roudy", name: "جبن رومي مبشور", dept: "جبن", defaultDays: 10 }
+    ];
 
     let db = null;
     let cloudReady = false;
     let cloudTimer = null;
     let renewIndex = null;
+    let activeDeptFilter = "الكل";
 
     let state = {
       updatedAt: new Date(0).toISOString(),
       theme: "dark",
+      departments: [...DEFAULT_DEPARTMENTS],
+      catalog: [...DEFAULT_CATALOG],
       expiry: [],
       targets: [],
       recipes: []
@@ -613,6 +689,25 @@
       return d.toISOString().slice(0, 10);
     }
 
+    function normalizeState(raw = {}) {
+      const departments = Array.isArray(raw.departments) && raw.departments.length
+        ? Array.from(new Set([...DEFAULT_DEPARTMENTS, ...raw.departments]))
+        : [...DEFAULT_DEPARTMENTS];
+      const catalog = Array.isArray(raw.catalog) && raw.catalog.length
+        ? raw.catalog
+        : [...DEFAULT_CATALOG];
+
+      return {
+        updatedAt: raw.updatedAt || new Date(0).toISOString(),
+        theme: raw.theme || "dark",
+        departments,
+        catalog,
+        expiry: Array.isArray(raw.expiry) ? raw.expiry : [],
+        targets: Array.isArray(raw.targets) ? raw.targets : [],
+        recipes: Array.isArray(raw.recipes) ? raw.recipes : []
+      };
+    }
+
     function saveLocal() {
       state.updatedAt = new Date().toISOString();
       localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
@@ -621,16 +716,9 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(LOCAL_KEY);
+        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v1");
         if (!raw) return;
-        const parsed = JSON.parse(raw);
-        state = {
-          updatedAt: parsed.updatedAt || new Date(0).toISOString(),
-          theme: parsed.theme || "dark",
-          expiry: Array.isArray(parsed.expiry) ? parsed.expiry : [],
-          targets: Array.isArray(parsed.targets) ? parsed.targets : [],
-          recipes: Array.isArray(parsed.recipes) ? parsed.recipes : []
-        };
+        state = normalizeState(JSON.parse(raw));
       } catch (e) {
         console.warn("Local load error:", e);
       }
@@ -661,6 +749,8 @@
         const ref = doc(db, DOC_PATH[0], DOC_PATH[1]);
         await setDoc(ref, {
           updatedAt: state.updatedAt,
+          departments: state.departments,
+          catalog: state.catalog,
           expiry: state.expiry,
           targets: state.targets,
           recipes: state.recipes,
@@ -680,14 +770,8 @@
         const remote = snap.data();
         const remoteTime = Date.parse(remote.updatedAt || 0);
         const localTime = Date.parse(state.updatedAt || 0);
-        if (remoteTime > localTime || (state.expiry.length === 0 && state.targets.length === 0 && state.recipes.length === 0)) {
-          state = {
-            updatedAt: remote.updatedAt || new Date().toISOString(),
-            theme: remote.theme || state.theme,
-            expiry: Array.isArray(remote.expiry) ? remote.expiry : [],
-            targets: Array.isArray(remote.targets) ? remote.targets : [],
-            recipes: Array.isArray(remote.recipes) ? remote.recipes : []
-          };
+        if (remoteTime > localTime || (!state.expiry.length && !state.targets.length && !state.recipes.length)) {
+          state = normalizeState(remote);
           localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
           applyTheme();
           renderAll();
@@ -728,6 +812,59 @@
         return { days, label: `${dateStr} (${days} يوم)`, status: "قريب الانتهاء", cls: "status-warn", isAlert: true };
       }
       return { days, label: `${dateStr} (${days} يوم)`, status: "سليم", cls: "status-ok", isAlert: false };
+    }
+
+    function renderCatalogControls() {
+      const filterBox = el("deptFilterChips");
+      const allDepts = ["الكل", ...state.departments];
+      if (!allDepts.includes(activeDeptFilter)) activeDeptFilter = "الكل";
+
+      filterBox.innerHTML = allDepts.map((d) => `
+        <button type="button" class="chip ${d === activeDeptFilter ? "selected" : ""}" data-dept-filter="${escapeHtml(d)}">
+          ${escapeHtml(d)}
+        </button>
+      `).join("");
+
+      el("presetDept").innerHTML = state.departments.map((d) =>
+        `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`
+      ).join("");
+
+      const filteredCatalog = activeDeptFilter === "الكل"
+        ? state.catalog
+        : state.catalog.filter((p) => p.dept === activeDeptFilter);
+
+      const select = el("expPresetSelect");
+      const prevVal = select.value;
+      select.innerHTML = filteredCatalog.length
+        ? filteredCatalog.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.dept)})</option>`).join("")
+        : `<option value="">لا توجد بنود في هذا القسم</option>`;
+
+      if (filteredCatalog.some((p) => p.id === prevVal)) {
+        select.value = prevVal;
+      }
+      syncPresetFields();
+
+      el("catalogTableBody").innerHTML = state.catalog.map((p, idx) => `
+        <tr>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${escapeHtml(p.dept)}</td>
+          <td>${Number(p.defaultDays || 0)} يوم</td>
+          <td><button type="button" class="danger" data-del-preset="${idx}">حذف</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function syncPresetFields() {
+      const id = el("expPresetSelect").value;
+      const preset = state.catalog.find((p) => p.id === id);
+      if (!preset) {
+        el("expDeptDisplay").value = "";
+        return;
+      }
+      el("expDeptDisplay").value = preset.dept;
+      const days = Number(preset.defaultDays || 1);
+      el("expDays").value = days;
+      el("expDate").value = addDaysToToday(days);
     }
 
     function renderSummary() {
@@ -839,6 +976,7 @@
     }
 
     function renderAll() {
+      renderCatalogControls();
       renderSummary();
       renderExpiry();
       renderTargets();
@@ -852,33 +990,73 @@
       }[m]));
     }
 
-    // الحساب التلقائي المتبادل بين تاريخ الانتهاء ومدة الصلاحية
+    // الحساب التلقائي المتبادل للتاريخ والمدة
     el("expDate").addEventListener("input", () => {
       const days = diffDaysFromToday(el("expDate").value);
-      if (days !== null && !Number.isNaN(days)) {
-        el("expDays").value = days;
-      }
+      if (days !== null && !Number.isNaN(days)) el("expDays").value = days;
     });
-
     el("expDays").addEventListener("input", () => {
-      const dateVal = addDaysToToday(el("expDays").value);
-      if (dateVal) {
-        el("expDate").value = dateVal;
-      }
+      const d = addDaysToToday(el("expDays").value);
+      if (d) el("expDate").value = d;
     });
-
     el("renewDate").addEventListener("input", () => {
       const days = diffDaysFromToday(el("renewDate").value);
-      if (days !== null && !Number.isNaN(days)) {
-        el("renewDays").value = days;
-      }
+      if (days !== null && !Number.isNaN(days)) el("renewDays").value = days;
+    });
+    el("renewDays").addEventListener("input", () => {
+      const d = addDaysToToday(el("renewDays").value);
+      if (d) el("renewDate").value = d;
     });
 
-    el("renewDays").addEventListener("input", () => {
-      const dateVal = addDaysToToday(el("renewDays").value);
-      if (dateVal) {
-        el("renewDate").value = dateVal;
+    el("expPresetSelect").addEventListener("change", syncPresetFields);
+
+    el("deptFilterChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-dept-filter]");
+      if (!btn) return;
+      activeDeptFilter = btn.dataset.deptFilter;
+      renderCatalogControls();
+    });
+
+    el("toggleCatalogBtn").addEventListener("click", () => {
+      el("catalogCard").classList.toggle("hidden");
+    });
+
+    el("addDeptForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dept = el("newDeptName").value.trim();
+      if (!dept) return;
+      if (!state.departments.includes(dept)) {
+        state.departments.push(dept);
       }
+      activeDeptFilter = dept;
+      e.target.reset();
+      persist();
+      showToast(`تمت إضافة قسم ${dept}`);
+    });
+
+    el("addPresetForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = el("presetName").value.trim();
+      const dept = el("presetDept").value;
+      const defaultDays = Math.max(1, Number(el("presetDays").value || 1));
+      if (!name) return;
+
+      const id = "p-" + Date.now();
+      state.catalog.unshift({ id, name, dept, defaultDays });
+      e.target.reset();
+      el("presetDays").value = 5;
+      persist();
+      el("expPresetSelect").value = id;
+      syncPresetFields();
+      showToast(`تم حفظ البند الثابت: ${name}`);
+    });
+
+    el("catalogTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-preset]");
+      if (!btn) return;
+      state.catalog.splice(Number(btn.dataset.delPreset), 1);
+      persist();
+      showToast("تم حذف البند من القائمة الثابتة");
     });
 
     // التبويبات السفلية
@@ -895,27 +1073,32 @@
       });
     });
 
-    // المظهر
     el("themeBtn").addEventListener("click", () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
       applyTheme();
       persist();
     });
 
-    // الصلاحيات
+    // تسجيل الصلاحية من البند الثابت
     el("expiryForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const preset = state.catalog.find((p) => p.id === el("expPresetSelect").value);
+      if (!preset) {
+        showToast("اختر بنداً ثابتاً أولاً");
+        return;
+      }
       const expiresAt = el("expDate").value;
-      const days = diffDaysFromToday(expiresAt);
+      const days = diffDaysFromToday(expiresAt) ?? 0;
+
       state.expiry.unshift({
-        name: el("expName").value.trim(),
-        dept: el("expDept").value,
+        presetId: preset.id,
+        name: preset.name,
+        dept: preset.dept,
         expiresAt,
-        days: days ?? 0
+        days
       });
-      e.target.reset();
       persist();
-      showToast("تمت إضافة الصنف");
+      showToast(`تم تسجيل ${preset.name}`);
     });
 
     el("expiryTableBody").addEventListener("click", (e) => {
@@ -924,18 +1107,19 @@
         renewIndex = Number(doneBtn.dataset.doneExp);
         const item = state.expiry[renewIndex];
         if (!item) return;
-        const defaultNextDate = addDaysToToday(7);
+        const preset = state.catalog.find((p) => p.name === item.name && p.dept === item.dept);
+        const defaultDays = preset ? preset.defaultDays : 5;
+        const nextDate = addDaysToToday(defaultDays);
         el("renewItemLabel").textContent = `${item.name} (${item.dept}) — حدد تاريخ جديد لإضافته كصنف جديد أو احذفه.`;
-        el("renewDate").value = defaultNextDate;
-        el("renewDays").value = diffDaysFromToday(defaultNextDate);
+        el("renewDate").value = nextDate;
+        el("renewDays").value = diffDaysFromToday(nextDate);
         el("renewModal").classList.remove("hidden");
         return;
       }
 
       const delBtn = e.target.closest("[data-del-exp]");
       if (delBtn) {
-        const idx = Number(delBtn.dataset.delExp);
-        state.expiry.splice(idx, 1);
+        state.expiry.splice(Number(delBtn.dataset.delExp), 1);
         persist();
       }
     });
@@ -947,6 +1131,7 @@
       const newDays = diffDaysFromToday(newDate) ?? 0;
       if (oldItem) {
         state.expiry.unshift({
+          presetId: oldItem.presetId || "",
           name: oldItem.name,
           dept: oldItem.dept,
           expiresAt: newDate,
@@ -1014,7 +1199,7 @@
       persist();
     });
 
-    // تصدير واستيراد JSON من ملف على الهاتف باسم يتضمن التاريخ والوقت
+    // تصدير واستيراد JSON
     el("exportJsonBtn").addEventListener("click", () => {
       const now = new Date();
       const datePart = now.toISOString().slice(0, 10);
@@ -1046,13 +1231,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           const incoming = parsed.state || parsed;
-          state = {
-            updatedAt: new Date().toISOString(),
-            theme: incoming.theme || "dark",
-            expiry: Array.isArray(incoming.expiry) ? incoming.expiry : [],
-            targets: Array.isArray(incoming.targets) ? incoming.targets : [],
-            recipes: Array.isArray(incoming.recipes) ? incoming.recipes : []
-          };
+          state = normalizeState({ ...incoming, updatedAt: new Date().toISOString() });
           applyTheme();
           persist(true);
           showToast("تمت استعادة النسخة الاحتياطية بنجاح");
@@ -1073,7 +1252,6 @@
       showToast("تمت المزامنة مع Firebase");
     });
 
-    // تاريخ اليوم فقط في الهيدر
     function updateTodayHeader() {
       el("todayDateText").textContent = new Date().toLocaleDateString("ar-EG", {
         weekday: "long",
@@ -1083,7 +1261,6 @@
       });
     }
 
-    // Service Worker
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
