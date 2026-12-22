@@ -41,7 +41,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 48px;
+      padding: 16px 14px 96px;
     }
 
     .app { max-width: 960px; margin: 0 auto; }
@@ -106,19 +106,46 @@
       border-color: rgba(239, 68, 68, 0.4);
     }
 
-    .tabs {
+    /* شريط التبويبات السفلي الثابت */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      backdrop-filter: blur(12px);
+    }
+    .bottom-nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
     }
-    @media (max-width: 640px) {
-      .tabs { grid-template-columns: repeat(2, 1fr); }
+    .tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
     }
+    .tab .icon { font-size: 1.05rem; line-height: 1; }
     .tab.active {
-      background: var(--accent);
-      color: #04130d;
-      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    body.light .tab.active {
+      color: var(--accent-2);
     }
 
     .card {
@@ -136,6 +163,20 @@
       gap: 10px;
       margin-bottom: 12px;
     }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi small { color: var(--muted); font-size: 0.78rem; display: block; }
+    .kpi strong { font-size: 1.25rem; font-weight: 800; display: block; margin-top: 4px; }
 
     label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; color: var(--muted); }
     input, select, textarea {
@@ -166,7 +207,7 @@
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .toast {
       position: fixed;
-      bottom: 16px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
       background: #06281c;
@@ -177,6 +218,7 @@
       font-weight: 700;
       font-size: 0.88rem;
       z-index: 999;
+      white-space: nowrap;
     }
     .recipe-item {
       border: 1px solid var(--border);
@@ -200,15 +242,56 @@
       </div>
     </header>
 
-    <nav class="tabs">
-      <button class="tab active" data-tab="expiry" type="button">الصلاحيات</button>
-      <button class="tab" data-tab="targets" type="button">التارجت</button>
-      <button class="tab" data-tab="recipes" type="button">الريسبي</button>
-      <button class="tab" data-tab="backup" type="button">النسخ والملف</button>
-    </nav>
+    <!-- تبويبة ملخص -->
+    <section id="tab-summary">
+      <div class="card">
+        <h2>ملخص سريع</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <small>أصناف صلاحية سليمة</small>
+            <strong id="sumExpOk" class="status-ok">0</strong>
+          </div>
+          <div class="kpi">
+            <small>قريبة الانتهاء / منتهية</small>
+            <strong id="sumExpAlert" class="status-warn">0</strong>
+          </div>
+          <div class="kpi">
+            <small>إجمالي المبيعات المسجلة</small>
+            <strong id="sumSales">0</strong>
+          </div>
+          <div class="kpi">
+            <small>نسبة تحقيق التارجت</small>
+            <strong id="sumPct" class="status-ok">0%</strong>
+          </div>
+          <div class="kpi">
+            <small>عدد الريسبي</small>
+            <strong id="sumRecipes">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>أقرب الأصناف للانتهاء</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الصنف</th>
+                <th>القسم</th>
+                <th>المتبقي</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="summaryExpiryBody">
+              <tr><td colspan="4">لا توجد أصناف مسجلة</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
     <!-- تبويب الصلاحيات -->
-    <section id="tab-expiry">
+    <section id="tab-expiry" class="hidden">
       <div class="card">
         <h2>إضافة صنف للصلاحية</h2>
         <form id="expiryForm">
@@ -358,6 +441,32 @@
     </section>
   </div>
 
+  <!-- شريط التبويبات السفلي -->
+  <nav class="bottom-nav" aria-label="التنقل السفلي">
+    <div class="bottom-nav-inner">
+      <button class="tab active" data-tab="summary" type="button">
+        <span class="icon">📊</span>
+        <span>ملخص</span>
+      </button>
+      <button class="tab" data-tab="expiry" type="button">
+        <span class="icon">⏱️</span>
+        <span>الصلاحيات</span>
+      </button>
+      <button class="tab" data-tab="targets" type="button">
+        <span class="icon">🎯</span>
+        <span>التارجت</span>
+      </button>
+      <button class="tab" data-tab="recipes" type="button">
+        <span class="icon">📋</span>
+        <span>الريسبي</span>
+      </button>
+      <button class="tab" data-tab="backup" type="button">
+        <span class="icon">💾</span>
+        <span>النسخ</span>
+      </button>
+    </div>
+  </nav>
+
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
@@ -500,13 +609,54 @@
 
     function formatRemaining(isoStr) {
       const diff = Date.parse(isoStr) - Date.now();
-      if (Number.isNaN(diff)) return { text: "-", cls: "" };
-      if (diff <= 0) return { text: "منتهي", cls: "status-exp" };
+      if (Number.isNaN(diff)) return { text: "-", cls: "", diff: Infinity };
+      if (diff <= 0) return { text: "منتهي", cls: "status-exp", diff };
       const mins = Math.floor(diff / 60000);
       const hours = Math.floor(mins / 60);
       const days = Math.floor(hours / 24);
-      if (days > 0) return { text: `${days} يوم و ${hours % 24} س`, cls: days <= 2 ? "status-warn" : "status-ok" };
-      return { text: `${hours} س و ${mins % 60} د`, cls: "status-warn" };
+      if (days > 0) return { text: `${days} يوم و ${hours % 24} س`, cls: days <= 2 ? "status-warn" : "status-ok", diff };
+      return { text: `${hours} س و ${mins % 60} د`, cls: "status-warn", diff };
+    }
+
+    function renderSummary() {
+      let okCount = 0;
+      let alertCount = 0;
+      const sortedExpiry = [...state.expiry]
+        .map((item) => ({ ...item, rem: formatRemaining(item.expiresAt) }))
+        .sort((a, b) => a.rem.diff - b.rem.diff);
+
+      sortedExpiry.forEach((item) => {
+        if (item.rem.cls === "status-ok") okCount++;
+        else alertCount++;
+      });
+
+      const totalSales = state.targets.reduce((acc, t) => acc + Number(t.sales || 0), 0);
+      const totalGoal = state.targets.reduce((acc, t) => acc + Number(t.goal || 0), 0);
+      const pct = totalGoal > 0 ? ((totalSales / totalGoal) * 100).toFixed(1) : "0.0";
+
+      el("sumExpOk").textContent = okCount;
+      el("sumExpAlert").textContent = alertCount;
+      el("sumSales").textContent = totalSales.toLocaleString("ar-EG");
+      el("sumPct").textContent = pct + "%";
+      el("sumPct").className = Number(pct) >= 100 ? "status-ok" : "status-warn";
+      el("sumRecipes").textContent = state.recipes.length;
+
+      const body = el("summaryExpiryBody");
+      if (!sortedExpiry.length) {
+        body.innerHTML = '<tr><td colspan="4">لا توجد أصناف مسجلة</td></tr>';
+        return;
+      }
+      body.innerHTML = sortedExpiry.slice(0, 5).map((item) => {
+        const statusText = item.rem.text === "منتهي" ? "منتهي" : item.rem.cls === "status-warn" ? "قريب الانتهاء" : "سليم";
+        return `
+          <tr>
+            <td>${escapeHtml(item.name)}</td>
+            <td>${escapeHtml(item.dept)}</td>
+            <td class="${item.rem.cls}">${item.rem.text}</td>
+            <td class="${item.rem.cls}">${statusText}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderExpiry() {
@@ -569,6 +719,7 @@
     }
 
     function renderAll() {
+      renderSummary();
       renderExpiry();
       renderTargets();
       renderRecipes();
@@ -581,15 +732,17 @@
       }[m]));
     }
 
-    // التبويبات
+    // التبويبات السفلية
+    const TABS = ["summary", "expiry", "targets", "recipes", "backup"];
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.dataset.tab;
-        ["expiry", "targets", "recipes", "backup"].forEach((name) => {
+        TABS.forEach((name) => {
           el("tab-" + name).classList.toggle("hidden", name !== target);
         });
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
@@ -723,6 +876,7 @@
     // الساعة وتحديث العدّاد كل دقيقة
     function tick() {
       el("clockText").textContent = new Date().toLocaleString("ar-EG");
+      renderSummary();
       renderExpiry();
     }
 
