@@ -342,12 +342,15 @@
       border-radius: var(--radius);
       padding: 18px;
     }
-    .missing-days {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    .branch-missing-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
       margin-top: 8px;
     }
+    .branch-missing-box strong { display: block; font-size: 0.88rem; margin-bottom: 6px; }
+    .missing-days { display: flex; flex-wrap: wrap; gap: 6px; }
     .day-pill {
       padding: 3px 9px;
       border-radius: 999px;
@@ -378,7 +381,6 @@
       <button id="openBatchModalBtn" class="primary" type="button">تسجيل طلبية اليوم</button>
     </div>
 
-    <!-- تبويبة ملخص التارجت -->
     <section id="tab-target-summary">
       <div class="card">
         <div class="card-head">
@@ -406,9 +408,9 @@
       </div>
 
       <div class="card">
-        <h2>تنبيه الأيام الناقصة في الشهر الحالي</h2>
+        <h2>تنبيه الأيام الناقصة حسب الفرع (الشهر الحالي)</h2>
         <div id="missingDaysSummary" style="color:var(--muted); font-size:0.88rem;">...</div>
-        <div id="missingDaysList" class="missing-days"></div>
+        <div id="missingDaysBranches"></div>
       </div>
 
       <div class="card">
@@ -430,7 +432,6 @@
       </div>
     </section>
 
-    <!-- تبويبة ملخص عامة -->
     <section id="tab-summary" class="hidden">
       <div class="card">
         <h2>ملخص الصلاحيات والأصناف</h2>
@@ -448,7 +449,6 @@
       </div>
     </section>
 
-    <!-- تبويبة ريسبي + أصناف -->
     <section id="tab-items-recipes" class="hidden">
       <div class="card">
         <h2>إضافة قسم جديد</h2>
@@ -510,7 +510,6 @@
       </div>
     </section>
 
-    <!-- تبويب الصلاحيات -->
     <section id="tab-expiry" class="hidden">
       <div class="card">
         <div class="card-head">
@@ -540,7 +539,6 @@
       </div>
     </section>
 
-    <!-- تبويب التارجت -->
     <section id="tab-targets" class="hidden">
       <div class="card">
         <h2>التارجت الشهري المطلوب (موحد)</h2>
@@ -636,7 +634,6 @@
       </div>
     </section>
 
-    <!-- تبويب النسخ والملف -->
     <section id="tab-backup" class="hidden">
       <div class="card">
         <h2>ملف النسخ الاحتياطي والاستعادة على الهاتف</h2>
@@ -701,8 +698,9 @@
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     const FIREBASE_CONFIG = { projectId: "eslam-eef20" };
-    const LOCAL_KEY = "mat3ami_state_v5";
+    const LOCAL_KEY = "mat3ami_state_v6";
     const DOC_PATH = ["mat3ami_app", "workspace_state"];
+    const BRANDS = ["مطعم موران", "مطعم بيتزا كينج"];
 
     const DEFAULT_DEPARTMENTS = ["جبن", "صوصات", "سلطات", "لحوم", "عجائن", "خضار"];
     const DEFAULT_CATALOG = [
@@ -791,7 +789,7 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v4") || localStorage.getItem("mat3ami_state_v3");
+        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v5") || localStorage.getItem("mat3ami_state_v4") || localStorage.getItem("mat3ami_state_v3");
         if (raw) state = normalizeState(JSON.parse(raw));
       } catch (e) { console.warn(e); }
     }
@@ -938,16 +936,30 @@
       const yr = now.getFullYear();
       const mo = String(now.getMonth() + 1).padStart(2, "0");
       const dayOfMonth = now.getDate();
-      const recordedDates = new Set(state.targets.map((t) => t.date));
-      const missing = [];
+
+      const allMonthDates = [];
       for (let d = 1; d <= dayOfMonth; d++) {
-        const iso = `${yr}-${mo}-${String(d).padStart(2, "0")}`;
-        if (!recordedDates.has(iso)) missing.push(iso);
+        allMonthDates.push(`${yr}-${mo}-${String(d).padStart(2, "0")}`);
       }
-      el("missingDaysSummary").textContent = missing.length
-        ? `يوجد ${missing.length} يوم بدون تسجيل حتى اليوم في ${yr}-${mo}:`
-        : `تم تسجيل جميع الأيام حتى اليوم في ${yr}-${mo}.`;
-      el("missingDaysList").innerHTML = missing.slice(0, 15).map((d) => `<span class="day-pill">${d}</span>`).join("");
+
+      const byBrand = {};
+      BRANDS.forEach((brand) => {
+        const recorded = new Set(state.targets.filter((t) => t.brand === brand).map((t) => t.date));
+        byBrand[brand] = allMonthDates.filter((iso) => !recorded.has(iso));
+      });
+
+      const totalMissing = Object.values(byBrand).reduce((sum, arr) => sum + arr.length, 0);
+      el("missingDaysSummary").textContent = totalMissing
+        ? `إجمالي السجلات الناقصة حتى اليوم في ${yr}-${mo}: ${totalMissing} سجل فرعي.`
+        : `تم تسجيل جميع الأيام لكل الفروع حتى اليوم في ${yr}-${mo}.`;
+
+      el("missingDaysBranches").innerHTML = BRANDS.map((brand) => {
+        const miss = byBrand[brand];
+        const pills = miss.length
+          ? miss.slice(0, 15).map((d) => `<span class="day-pill">${d}</span>`).join("")
+          : `<span class="status-ok">مكتمل</span>`;
+        return `<div class="branch-missing-box"><strong>${escapeHtml(brand)} (${miss.length} يوم ناقص)</strong><div class="missing-days">${pills}</div></div>`;
+      }).join("");
     }
 
     function renderTargetSummary() {
@@ -1071,11 +1083,22 @@
       return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    function exportSummaryPng() {
+    async function exportSummaryPng() {
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+          await Promise.all([
+            document.fonts.load('800 36px "Cairo"'),
+            document.fonts.load('700 25px "Cairo"')
+          ]).catch(() => {});
+        }
+      } catch {}
+
+      const fontFamily = '"Cairo", "Noto Naskh Arabic", "Tahoma", sans-serif';
       const s = getTargetStats();
       const canvas = document.createElement("canvas");
-      canvas.width = 900;
-      canvas.height = 520;
+      canvas.width = 960;
+      canvas.height = 540;
       const ctx = canvas.getContext("2d");
 
       ctx.fillStyle = "#0e1512";
@@ -1083,16 +1106,17 @@
 
       ctx.strokeStyle = "#10b981";
       ctx.lineWidth = 4;
-      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+      ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
 
       ctx.direction = "rtl";
+      ctx.textAlign = "right";
       ctx.fillStyle = "#34d399";
-      ctx.font = "bold 36px Cairo, sans-serif";
-      ctx.fillText("تقرير مطعمي — ملخص التارجت", 850, 85);
+      ctx.font = `800 36px ${fontFamily}`;
+      ctx.fillText("تقرير مطعمي — ملخص التارجت", 900, 88);
 
       ctx.fillStyle = "#8ea89e";
-      ctx.font = "22px Cairo, sans-serif";
-      ctx.fillText(`التاريخ: ${todayISO()}`, 850, 125);
+      ctx.font = `600 22px ${fontFamily}`;
+      ctx.fillText(`التاريخ: ${todayISO()}`, 900, 128);
 
       const lines = [
         `التارجت الشهري: ${s.goal.toLocaleString("ar-EG")}`,
@@ -1105,8 +1129,8 @@
       ];
 
       ctx.fillStyle = "#eef7f3";
-      ctx.font = "bold 25px Cairo, sans-serif";
-      lines.forEach((line, i) => ctx.fillText(line, 850, 190 + i * 44));
+      ctx.font = `700 24px ${fontFamily}`;
+      lines.forEach((line, i) => ctx.fillText(line, 900, 192 + i * 44));
 
       const link = document.createElement("a");
       link.download = `mat3ami-report-${todayISO()}.png`;
