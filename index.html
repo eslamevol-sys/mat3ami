@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مطعمي — إدارة الصلاحيات والتارجت والريسبي</title>
+  <title>مطعمي — إدارة الصلاحيات والتارجت والأصناف</title>
   <meta name="theme-color" content="#10b981" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -352,13 +352,6 @@
       z-index: 999;
       white-space: nowrap;
     }
-    .recipe-item {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -413,7 +406,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي <small style="color:var(--accent);">v8.6</small></h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.7</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -452,12 +445,8 @@
         <div class="card-head">
           <h2>مقارنة الفرعين (موران vs بيتزا كينج)</h2>
           <div class="row-actions">
-            <select id="cmpMonthSelect">
-              <option value="all">كل الشهور</option>
-            </select>
-            <select id="cmpDaySelect">
-              <option value="all">كل أيام الفترة</option>
-            </select>
+            <select id="cmpMonthSelect"><option value="all">كل الشهور</option></select>
+            <select id="cmpDaySelect"><option value="all">كل أيام الفترة</option></select>
             <span id="dailyDeltaBadge" class="alert-pill">الفرق اليومي: -</span>
           </div>
         </div>
@@ -477,26 +466,10 @@
           <span id="prevDayRefBadge" class="alert-pill">المرجع: -</span>
         </div>
         <div class="kpi-grid">
-          <div class="kpi">
-            <small>مطعم موران — اليوم vs السابق</small>
-            <strong id="prevMoranSales">0</strong>
-            <span id="prevMoranDelta" class="sub-note">-</span>
-          </div>
-          <div class="kpi">
-            <small>شيك مطعم موران — اليوم vs السابق</small>
-            <strong id="prevMoranAvg">0.0</strong>
-            <span id="prevMoranAvgDelta" class="sub-note">-</span>
-          </div>
-          <div class="kpi">
-            <small>مطعم بيتزا كينج — اليوم vs السابق</small>
-            <strong id="prevPizzaSales">0</strong>
-            <span id="prevPizzaDelta" class="sub-note">-</span>
-          </div>
-          <div class="kpi">
-            <small>شيك مطعم بيتزا كينج — اليوم vs السابق</small>
-            <strong id="prevPizzaAvg">0.0</strong>
-            <span id="prevPizzaAvgDelta" class="sub-note">-</span>
-          </div>
+          <div class="kpi"><small>مطعم موران — اليوم vs السابق</small><strong id="prevMoranSales">0</strong><span id="prevMoranDelta" class="sub-note">-</span></div>
+          <div class="kpi"><small>شيك مطعم موران — اليوم vs السابق</small><strong id="prevMoranAvg">0.0</strong><span id="prevMoranAvgDelta" class="sub-note">-</span></div>
+          <div class="kpi"><small>مطعم بيتزا كينج — اليوم vs السابق</small><strong id="prevPizzaSales">0</strong><span id="prevPizzaDelta" class="sub-note">-</span></div>
+          <div class="kpi"><small>شيك مطعم بيتزا كينج — اليوم vs السابق</small><strong id="prevPizzaAvg">0.0</strong><span id="prevPizzaAvgDelta" class="sub-note">-</span></div>
         </div>
       </div>
 
@@ -506,39 +479,17 @@
           <span id="wowRefBadge" class="alert-pill">المرجع: - vs -</span>
         </div>
         <div class="kpi-grid" style="margin-bottom:12px;">
-          <div class="kpi">
-            <small>الإجمالي العام — اليوم vs الأسبوع الماضي</small>
-            <strong id="wowTotalSales">0</strong>
-            <span id="wowTotalDelta" class="sub-note">-</span>
-          </div>
-          <div class="kpi">
-            <small>الفواتير والمتوسط العام</small>
-            <strong id="wowTotalOrders">0</strong>
-            <span id="wowTotalAvgDelta" class="sub-note">-</span>
-          </div>
-          <div class="kpi">
-            <small>مطعم موران — اليوم vs الأسبوع الماضي</small>
-            <strong id="wowMoranSales">0</strong>
-            <span id="wowMoranMeta" class="sub-note">-</span>
-          </div>
-          <div class="kpi">
-            <small>مطعم بيتزا كينج — اليوم vs الأسبوع الماضي</small>
-            <strong id="wowPizzaSales">0</strong>
-            <span id="wowPizzaMeta" class="sub-note">-</span>
-          </div>
+          <div class="kpi"><small>الإجمالي العام — اليوم vs الأسبوع الماضي</small><strong id="wowTotalSales">0</strong><span id="wowTotalDelta" class="sub-note">-</span></div>
+          <div class="kpi"><small>الفواتير والمتوسط العام</small><strong id="wowTotalOrders">0</strong><span id="wowTotalAvgDelta" class="sub-note">-</span></div>
+          <div class="kpi"><small>مطعم موران — اليوم vs الأسبوع الماضي</small><strong id="wowMoranSales">0</strong><span id="wowMoranMeta" class="sub-note">-</span></div>
+          <div class="kpi"><small>مطعم بيتزا كينج — اليوم vs الأسبوع الماضي</small><strong id="wowPizzaSales">0</strong><span id="wowPizzaMeta" class="sub-note">-</span></div>
         </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>المنفذ</th>
-                <th>مبيعات اليوم</th>
-                <th>مبيعات الأسبوع الماضي</th>
-                <th>فرق المبيعات</th>
-                <th>فواتير اليوم</th>
-                <th>فواتير الأسبوع الماضي</th>
-                <th>شيك اليوم</th>
-                <th>شيك الأسبوع الماضي</th>
+                <th>المنفذ</th><th>مبيعات اليوم</th><th>مبيعات الأسبوع الماضي</th><th>فرق المبيعات</th>
+                <th>فواتير اليوم</th><th>فواتير الأسبوع الماضي</th><th>شيك اليوم</th><th>شيك الأسبوع الماضي</th>
               </tr>
             </thead>
             <tbody id="wowChannelsBody"></tbody>
@@ -549,16 +500,8 @@
       <div class="card">
         <h2>أسرع منفذ ومتوسط شيك</h2>
         <div class="kpi-grid">
-          <div class="kpi">
-            <small>أعلى منفذ مبيعاً</small>
-            <strong id="topChannelSalesName">-</strong>
-            <span id="topChannelSalesVal" class="sub-note">0</span>
-          </div>
-          <div class="kpi">
-            <small>أعلى منفذ في متوسط الشيك</small>
-            <strong id="topChannelAvgName">-</strong>
-            <span id="topChannelAvgVal" class="sub-note">0.0</span>
-          </div>
+          <div class="kpi"><small>أعلى منفذ مبيعاً</small><strong id="topChannelSalesName">-</strong><span id="topChannelSalesVal" class="sub-note">0</span></div>
+          <div class="kpi"><small>أعلى منفذ في متوسط الشيك</small><strong id="topChannelAvgName">-</strong><span id="topChannelAvgVal" class="sub-note">0.0</span></div>
         </div>
       </div>
 
@@ -592,15 +535,7 @@
         <h2>تفصيل منافذ البيع الأربعة</h2>
         <div style="overflow-x:auto;">
           <table>
-            <thead>
-              <tr>
-                <th>المنفذ</th>
-                <th>إجمالي المبيعات</th>
-                <th>الفواتير</th>
-                <th>متوسط الشيك</th>
-                <th>نسبة من المبيعات</th>
-              </tr>
-            </thead>
+            <thead><tr><th>المنفذ</th><th>إجمالي المبيعات</th><th>الفواتير</th><th>متوسط الشيك</th><th>نسبة من المبيعات</th></tr></thead>
             <tbody id="tsChannelsBody"></tbody>
           </table>
         </div>
@@ -614,10 +549,9 @@
           <div class="kpi"><small>أصناف صلاحية سليمة</small><strong id="sumExpOk" class="status-ok">0</strong></div>
           <div class="kpi"><small>أصناف هتنتهي / منتهية</small><strong id="sumExpAlert" class="status-warn">0</strong></div>
           <div class="kpi"><small>الأصناف الثابتة</small><strong id="sumCatalog">0</strong></div>
-          <div class="kpi"><small>عدد الريسبي</small><strong id="sumRecipes">0</strong></div>
+          <div class="kpi"><small>أقسام التشغيل</small><strong id="sumDepts">0</strong></div>
         </div>
       </div>
-
       <div class="card">
         <h2>أقرب الأصناف للانتهاء</h2>
         <div id="summaryExpiryBody" class="expiry-list"></div>
@@ -665,26 +599,6 @@
             <tbody id="itemsTableBody"><tr><td colspan="6">لا توجد أصناف ثابتة</td></tr></tbody>
           </table>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2>إضافة ريسبي</h2>
-          <input id="recipeSearchInput" type="search" placeholder="بحث في الريسبي..." style="max-width:240px;" />
-        </div>
-        <form id="recipeForm">
-          <div class="grid">
-            <label>اسم الصنف / الريسبي <input id="recName" type="text" placeholder="مثال: عجينة بيتزا" required /></label>
-            <label>الكمية / المعيار <input id="recYield" type="text" placeholder="مثال: 5 كجم" required /></label>
-          </div>
-          <label style="margin-bottom:10px;">المكونات وطريقة التحضير <textarea id="recNotes" rows="3" placeholder="اكتب المكونات والنسب..."></textarea></label>
-          <button class="primary" type="submit">حفظ الريسبي</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>الريسبي المحفوظة</h2>
-        <div id="recipesList"></div>
       </div>
     </section>
 
@@ -735,10 +649,13 @@
       <div class="card">
         <div class="card-head">
           <h2 id="targetFormTitle">تسجيل مبيعات يومية (منافذ البيع الأربعة)</h2>
-          <button id="cancelEditTargetBtn" type="button" class="hidden">إلغاء التعديل</button>
+          <div class="row-actions">
+            <button id="togglePosDrawerBtn" type="button" class="small">لصق POS / OCR</button>
+            <button id="cancelEditTargetBtn" type="button" class="hidden">إلغاء التعديل</button>
+          </div>
         </div>
 
-        <div class="channel-box">
+        <div id="posDrawer" class="channel-box hidden">
           <h3>لصق سريع / OCR لتقرير POS (يدعم جدول MoreIn / Pizza King)</h3>
           <label>الصق سطور التقرير هنا أو اقرأ صورة <textarea id="posQuickText" rows="3" placeholder="مثال: التوصيل 4655.25 196.74 4458.51 368.41 4826.92 ... 13 423.28"></textarea></label>
           <div class="row-actions" style="margin-top:8px;">
@@ -772,37 +689,10 @@
             </label>
           </div>
 
-          <div class="channel-box">
-            <h3>دليفري</h3>
-            <div class="channel-grid">
-              <label>المبيعات <input id="delSales" type="number" min="0" step="0.01" placeholder="0" /></label>
-              <label>عدد الفواتير <input id="delCount" type="number" min="0" step="1" placeholder="0" /></label>
-            </div>
-          </div>
-
-          <div class="channel-box">
-            <h3>تيك أواي</h3>
-            <div class="channel-grid">
-              <label>المبيعات <input id="takeSales" type="number" min="0" step="0.01" placeholder="0" /></label>
-              <label>عدد الفواتير <input id="takeCount" type="number" min="0" step="1" placeholder="0" /></label>
-            </div>
-          </div>
-
-          <div class="channel-box">
-            <h3>صالة</h3>
-            <div class="channel-grid">
-              <label>المبيعات <input id="dineSales" type="number" min="0" step="0.01" placeholder="0" /></label>
-              <label>عدد الفواتير <input id="dineCount" type="number" min="0" step="1" placeholder="0" /></label>
-            </div>
-          </div>
-
-          <div class="channel-box">
-            <h3>طلبات</h3>
-            <div class="channel-grid">
-              <label>المبيعات <input id="talabatSales" type="number" min="0" step="0.01" placeholder="0" /></label>
-              <label>عدد الفواتير <input id="talabatCount" type="number" min="0" step="1" placeholder="0" /></label>
-            </div>
-          </div>
+          <div class="channel-box"><h3>دليفري</h3><div class="channel-grid"><label>المبيعات <input id="delSales" type="number" min="0" step="0.01" placeholder="0" /></label><label>عدد الفواتير <input id="delCount" type="number" min="0" step="1" placeholder="0" /></label></div></div>
+          <div class="channel-box"><h3>تيك أواي</h3><div class="channel-grid"><label>المبيعات <input id="takeSales" type="number" min="0" step="0.01" placeholder="0" /></label><label>عدد الفواتير <input id="takeCount" type="number" min="0" step="1" placeholder="0" /></label></div></div>
+          <div class="channel-box"><h3>صالة</h3><div class="channel-grid"><label>المبيعات <input id="dineSales" type="number" min="0" step="0.01" placeholder="0" /></label><label>عدد الفواتير <input id="dineCount" type="number" min="0" step="1" placeholder="0" /></label></div></div>
+          <div class="channel-box"><h3>طلبات</h3><div class="channel-grid"><label>المبيعات <input id="talabatSales" type="number" min="0" step="0.01" placeholder="0" /></label><label>عدد الفواتير <input id="talabatCount" type="number" min="0" step="1" placeholder="0" /></label></div></div>
 
           <div class="row-actions">
             <button id="saveTargetSubmitBtn" class="primary" type="submit">حفظ المبيعات اليومية</button>
@@ -820,24 +710,12 @@
               <option value="مطعم موران">مطعم موران</option>
               <option value="مطعم بيتزا كينج">مطعم بيتزا كينج</option>
             </select>
-            <select id="filterMonthSelect">
-              <option value="all">كل الشهور</option>
-            </select>
+            <select id="filterMonthSelect"><option value="all">كل الشهور</option></select>
           </div>
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead>
-              <tr>
-                <th>التاريخ</th>
-                <th>المطعم</th>
-                <th>إجمالي المبيعات</th>
-                <th>الفواتير</th>
-                <th>متوسط الشيك</th>
-                <th>مساهمة في التارجت</th>
-                <th>إجراء</th>
-              </tr>
-            </thead>
+            <thead><tr><th>التاريخ</th><th>المطعم</th><th>إجمالي المبيعات</th><th>الفواتير</th><th>متوسط الشيك</th><th>مساهمة في التارجت</th><th>إجراء</th></tr></thead>
             <tbody id="targetsTableBody"><tr><td colspan="7">لا توجد تقارير محفوظة</td></tr></tbody>
           </table>
         </div>
@@ -850,9 +728,7 @@
           <h2>ملف النسخ الاحتياطي والاستعادة على الهاتف</h2>
           <span id="backupReminderBadge" class="alert-pill">لم يتم التصدير بعد</span>
         </div>
-        <p style="color:var(--muted); margin-top:0;">
-          يتم تنزيل نسخة باسم <code>mat3ami-backup-YYYY-MM-DD_HH-MM.json</code> إلى مجلد التنزيلات لتسهيل التمييز بين النسخ.
-        </p>
+        <p style="color:var(--muted); margin-top:0;">يتم تنزيل نسخة باسم <code>mat3ami-backup-YYYY-MM-DD_HH-MM.json</code> إلى مجلد التنزيلات.</p>
         <div class="row-actions">
           <button id="exportJsonBtn" class="primary" type="button">تصدير JSON</button>
           <button id="exportCsvBtn" type="button">تصدير CSV / Excel</button>
@@ -873,16 +749,7 @@
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead>
-              <tr>
-                <th>الشهر</th>
-                <th>المبيعات</th>
-                <th>الفواتير</th>
-                <th>متوسط الشيك</th>
-                <th>نسبة التارجت</th>
-                <th>حذف</th>
-              </tr>
-            </thead>
+            <thead><tr><th>الشهر</th><th>المبيعات</th><th>الفواتير</th><th>متوسط الشيك</th><th>نسبة التارجت</th><th>حذف</th></tr></thead>
             <tbody id="closuresTableBody"><tr><td colspan="6">لا توجد قفلات شهرية محفوظة</td></tr></tbody>
           </table>
         </div>
@@ -924,7 +791,7 @@
       <button class="tab active" data-tab="target-summary" type="button"><span class="icon">📈</span><span class="tab-label-row"><span>ملخص التارجت</span></span></button>
       <button class="tab" data-tab="targets" type="button"><span class="icon">🎯</span><span class="tab-label-row"><span>التارجت</span></span></button>
       <button class="tab" data-tab="summary" type="button"><span class="icon">📊</span><span class="tab-label-row"><span>ملخص</span></span></button>
-      <button class="tab" data-tab="items-recipes" type="button"><span class="icon">📦</span><span class="tab-label-row"><span>ريسبي + أصناف</span></span></button>
+      <button class="tab" data-tab="items-recipes" type="button"><span class="icon">📦</span><span class="tab-label-row"><span>الأصناف</span></span></button>
       <button class="tab" data-tab="expiry" type="button"><span class="icon">⏱️</span><span class="tab-label-row"><span>الصلاحيات</span><span id="expiryNavBadge" class="nav-badge hidden">0</span></span></button>
       <button class="tab" data-tab="backup" type="button"><span class="icon">💾</span><span class="tab-label-row"><span>النسخ</span></span></button>
     </div>
@@ -1017,9 +884,7 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    function currentMonthYM() {
-      return todayISO().slice(0, 7);
-    }
+    function currentMonthYM() { return todayISO().slice(0, 7); }
 
     function addDaysToDate(dateStr, days) {
       if (!dateStr) return "";
@@ -1175,7 +1040,6 @@
         const count = Number(t.totalCount || 0);
         if (t.brand === "مطعم موران") { moranSales += sales; moranCount += count; }
         else { pizzaSales += sales; pizzaCount += count; }
-
         if (t.channels) {
           ["delivery", "takeaway", "dineIn", "talabat"].forEach((k) => {
             ch[k].sales += Number(t.channels[k]?.sales || 0);
@@ -1187,15 +1051,10 @@
       const totalSales = moranSales + pizzaSales;
       const totalCount = moranCount + pizzaCount;
       return {
-        totalSales,
-        totalCount,
+        totalSales, totalCount,
         totalAvg: totalCount > 0 ? totalSales / totalCount : 0,
-        moranSales,
-        moranCount,
-        moranAvg: moranCount > 0 ? moranSales / moranCount : 0,
-        pizzaSales,
-        pizzaCount,
-        pizzaAvg: pizzaCount > 0 ? pizzaSales / pizzaCount : 0,
+        moranSales, moranCount, moranAvg: moranCount > 0 ? moranSales / moranCount : 0,
+        pizzaSales, pizzaCount, pizzaAvg: pizzaCount > 0 ? pizzaSales / pizzaCount : 0,
         ch
       };
     }
@@ -1222,11 +1081,8 @@
         pizzaContrib: goal > 0 ? ((agg.pizzaSales / goal) * 100).toFixed(1) : "0.0",
         moranShare: totalSales > 0 ? ((agg.moranSales / totalSales) * 100).toFixed(1) : "0.0",
         pizzaShare: totalSales > 0 ? ((agg.pizzaSales / totalSales) * 100).toFixed(1) : "0.0",
-        moranAvg: agg.moranAvg,
-        pizzaAvg: agg.pizzaAvg,
-        avgCheck: agg.totalAvg,
-        remaining, daysLeft, dailyNeeded, actualAvg,
-        ch: agg.ch
+        moranAvg: agg.moranAvg, pizzaAvg: agg.pizzaAvg, avgCheck: agg.totalAvg,
+        remaining, daysLeft, dailyNeeded, actualAvg, ch: agg.ch
       };
     }
 
@@ -1234,15 +1090,11 @@
       const monthSel = el("cmpMonthSelect");
       const daySel = el("cmpDaySelect");
       if (!monthSel || !daySel) return;
-
       const months = Array.from(new Set(state.targets.map((t) => (t.date || "").slice(0, 7)).filter(Boolean))).sort().reverse();
       const prevMonth = monthSel.value;
       monthSel.innerHTML = '<option value="all">كل الشهور</option>' + months.map((m) => `<option value="${m}">${m}</option>`).join("");
       monthSel.value = months.includes(prevMonth) ? prevMonth : "all";
-
-      const monthRows = monthSel.value === "all"
-        ? state.targets
-        : state.targets.filter((t) => (t.date || "").startsWith(monthSel.value));
+      const monthRows = monthSel.value === "all" ? state.targets : state.targets.filter((t) => (t.date || "").startsWith(monthSel.value));
       const days = Array.from(new Set(monthRows.map((t) => t.date).filter(Boolean))).sort().reverse();
       const prevDay = daySel.value;
       daySel.innerHTML = '<option value="all">كل أيام الفترة</option>' + days.map((d) => `<option value="${d}">${d}</option>`).join("");
@@ -1267,13 +1119,12 @@
               prev.count += Number(t.totalCount || 0);
               map.set(t.date, prev);
               return map;
-            }, new Map())
-            .values()
+            }, new Map()).values()
         ).sort((a, b) => b.date.localeCompare(a.date));
 
       const pickPair = (brandName) => {
         const series = getBrandDaySeries(brandName);
-        if (!series.length) return { curr: { sales: 0, count: 0, avg: 0, date: "-" }, prev: null };
+        if (!series.length) return { curr: { sales: 0, count: 0, avg: 0 }, prev: null };
         const idx = activeDate ? series.findIndex((r) => r.date <= activeDate) : 0;
         const currRow = idx >= 0 ? series[idx] : series[0];
         const prevRow = idx >= 0 && series[idx + 1] ? series[idx + 1] : null;
@@ -1285,79 +1136,56 @@
 
       const moran = pickPair("مطعم موران");
       const pizza = pickPair("مطعم بيتزا كينج");
-
       el("prevDayRefBadge").textContent = `المرجع: ${activeDate || "-"}`;
 
       el("prevMoranSales").textContent = moran.curr.sales.toLocaleString("ar-EG");
       const mDelta = formatPctDelta(moran.curr.sales, moran.prev?.sales ?? 0);
-      el("prevMoranDelta").textContent = mDelta.text;
-      el("prevMoranDelta").className = mDelta.cls;
+      el("prevMoranDelta").textContent = mDelta.text; el("prevMoranDelta").className = mDelta.cls;
 
       el("prevMoranAvg").textContent = moran.curr.avg.toFixed(1);
       const mAvgDelta = formatPctDelta(moran.curr.avg, moran.prev?.avg ?? 0);
-      el("prevMoranAvgDelta").textContent = mAvgDelta.text;
-      el("prevMoranAvgDelta").className = mAvgDelta.cls;
+      el("prevMoranAvgDelta").textContent = mAvgDelta.text; el("prevMoranAvgDelta").className = mAvgDelta.cls;
 
       el("prevPizzaSales").textContent = pizza.curr.sales.toLocaleString("ar-EG");
       const pDelta = formatPctDelta(pizza.curr.sales, pizza.prev?.sales ?? 0);
-      el("prevPizzaDelta").textContent = pDelta.text;
-      el("prevPizzaDelta").className = pDelta.cls;
+      el("prevPizzaDelta").textContent = pDelta.text; el("prevPizzaDelta").className = pDelta.cls;
 
       el("prevPizzaAvg").textContent = pizza.curr.avg.toFixed(1);
       const pAvgDelta = formatPctDelta(pizza.curr.avg, pizza.prev?.avg ?? 0);
-      el("prevPizzaAvgDelta").textContent = pAvgDelta.text;
-      el("prevPizzaAvgDelta").className = pAvgDelta.cls;
+      el("prevPizzaAvgDelta").textContent = pAvgDelta.text; el("prevPizzaAvgDelta").className = pAvgDelta.cls;
     }
 
     function renderSameDayLastWeekFull(activeDate) {
       const prevWeekDate = shiftIsoDays(activeDate, -7);
       const curr = aggregateRows(state.targets.filter((t) => t.date === activeDate));
       const prev = aggregateRows(state.targets.filter((t) => t.date === prevWeekDate));
-
       el("wowRefBadge").textContent = `المرجع: ${activeDate} vs ${prevWeekDate}`;
 
       el("wowTotalSales").textContent = curr.totalSales.toLocaleString("ar-EG");
       const totalDelta = formatPctDelta(curr.totalSales, prev.totalSales);
-      el("wowTotalDelta").textContent = totalDelta.text;
-      el("wowTotalDelta").className = totalDelta.cls;
+      el("wowTotalDelta").textContent = totalDelta.text; el("wowTotalDelta").className = totalDelta.cls;
 
       el("wowTotalOrders").textContent = `${curr.totalCount} فاتورة`;
       const avgDelta = formatPctDelta(curr.totalAvg, prev.totalAvg);
-      el("wowTotalAvgDelta").textContent = `شيك ${curr.totalAvg.toFixed(1)} (${avgDelta.text})`;
-      el("wowTotalAvgDelta").className = avgDelta.cls;
+      el("wowTotalAvgDelta").textContent = `شيك ${curr.totalAvg.toFixed(1)} (${avgDelta.text})`; el("wowTotalAvgDelta").className = avgDelta.cls;
 
       el("wowMoranSales").textContent = curr.moranSales.toLocaleString("ar-EG");
       const mDelta = formatPctDelta(curr.moranSales, prev.moranSales);
-      el("wowMoranMeta").textContent = `${curr.moranCount} فاتورة • شيك ${curr.moranAvg.toFixed(1)} | ${mDelta.text}`;
-      el("wowMoranMeta").className = mDelta.cls;
+      el("wowMoranMeta").textContent = `${curr.moranCount} فاتورة • شيك ${curr.moranAvg.toFixed(1)} | ${mDelta.text}`; el("wowMoranMeta").className = mDelta.cls;
 
       el("wowPizzaSales").textContent = curr.pizzaSales.toLocaleString("ar-EG");
       const pDelta = formatPctDelta(curr.pizzaSales, prev.pizzaSales);
-      el("wowPizzaMeta").textContent = `${curr.pizzaCount} فاتورة • شيك ${curr.pizzaAvg.toFixed(1)} | ${pDelta.text}`;
-      el("wowPizzaMeta").className = pDelta.cls;
+      el("wowPizzaMeta").textContent = `${curr.pizzaCount} فاتورة • شيك ${curr.pizzaAvg.toFixed(1)} | ${pDelta.text}`; el("wowPizzaMeta").className = pDelta.cls;
 
       const keys = ["delivery", "takeaway", "dineIn", "talabat"];
       el("wowChannelsBody").innerHTML = keys.map((k) => {
-        const cNow = curr.ch[k];
-        const cPrev = prev.ch[k];
+        const cNow = curr.ch[k], cPrev = prev.ch[k];
         const diff = cNow.sales - cPrev.sales;
         const pct = cPrev.sales > 0 ? `${diff >= 0 ? "+" : ""}${((diff / cPrev.sales) * 100).toFixed(1)}%` : "-";
         const diffCls = diff > 0 ? "status-ok" : diff < 0 ? "status-exp" : "";
         const avgNow = cNow.count > 0 ? (cNow.sales / cNow.count).toFixed(1) : "0.0";
         const avgPrev = cPrev.count > 0 ? (cPrev.sales / cPrev.count).toFixed(1) : "0.0";
-
-        return `
-          <tr>
-            <td><strong>${cNow.label}</strong></td>
-            <td>${cNow.sales.toLocaleString("ar-EG")}</td>
-            <td>${cPrev.sales.toLocaleString("ar-EG")}</td>
-            <td class="${diffCls}">${diff >= 0 ? "+" : ""}${diff.toLocaleString("ar-EG")} (${pct})</td>
-            <td>${cNow.count}</td>
-            <td>${cPrev.count}</td>
-            <td>${avgNow}</td>
-            <td>${avgPrev}</td>
-          </tr>
-        `;
+        return `<tr><td><strong>${cNow.label}</strong></td><td>${cNow.sales.toLocaleString("ar-EG")}</td><td>${cPrev.sales.toLocaleString("ar-EG")}</td><td class="${diffCls}">${diff >= 0 ? "+" : ""}${diff.toLocaleString("ar-EG")} (${pct})</td><td>${cNow.count}</td><td>${cPrev.count}</td><td>${avgNow}</td><td>${avgPrev}</td></tr>`;
       }).join("");
     }
 
@@ -1369,7 +1197,6 @@
         const avg = c.count > 0 ? c.sales / c.count : 0;
         return avg > best.avg ? { label: c.label, avg, count: c.count } : best;
       }, { label: "-", avg: 0, count: 0 });
-
       el("topChannelSalesName").textContent = topSales.sales > 0 ? topSales.label : "-";
       el("topChannelSalesVal").textContent = topSales.sales > 0 ? `${topSales.sales.toLocaleString("ar-EG")} مبيعات` : "0";
       el("topChannelAvgName").textContent = topAvg.avg > 0 ? topAvg.label : "-";
@@ -1380,10 +1207,8 @@
       populateCompareFilters();
       const month = el("cmpMonthSelect")?.value || "all";
       const day = el("cmpDaySelect")?.value || "all";
-
       let rows = month === "all" ? state.targets : state.targets.filter((t) => (t.date || "").startsWith(month));
       if (day !== "all") rows = rows.filter((t) => t.date === day);
-
       const agg = aggregateRows(rows);
       const total = agg.totalSales;
       el("cmpMoranShare").textContent = (total > 0 ? ((agg.moranSales / total) * 100).toFixed(1) : "0.0") + "%";
@@ -1394,14 +1219,11 @@
       const stats = getTargetStats();
       const allDates = Array.from(new Set(state.targets.map((t) => t.date).filter(Boolean))).sort().reverse();
       const selectedDate = day !== "all" ? day : (allDates[0] || todayISO());
-      const daySales = state.targets
-        .filter((t) => t.date === selectedDate)
-        .reduce((sum, t) => sum + Number(t.totalSales || 0), 0);
+      const daySales = state.targets.filter((t) => t.date === selectedDate).reduce((sum, t) => sum + Number(t.totalSales || 0), 0);
       const diff = daySales - stats.dailyNeeded;
 
       el("daySalesVal").textContent = `${daySales.toLocaleString("ar-EG")} (${selectedDate})`;
-      const diffEl = el("dayDiffVal");
-      const badgeEl = el("dailyDeltaBadge");
+      const diffEl = el("dayDiffVal"), badgeEl = el("dailyDeltaBadge");
       if (stats.goal > 0) {
         const sign = diff >= 0 ? "+" : "";
         diffEl.textContent = `${sign}${Math.round(diff).toLocaleString("ar-EG")}`;
@@ -1409,10 +1231,8 @@
         badgeEl.textContent = diff >= 0 ? `أعلى من المطلوب بـ ${Math.round(diff).toLocaleString("ar-EG")}` : `أقل من المطلوب بـ ${Math.abs(Math.round(diff)).toLocaleString("ar-EG")}`;
         badgeEl.className = diff >= 0 ? "alert-pill ok" : "alert-pill danger";
       } else {
-        diffEl.textContent = "-";
-        diffEl.className = "";
-        badgeEl.textContent = "الفرق اليومي: -";
-        badgeEl.className = "alert-pill";
+        diffEl.textContent = "-"; diffEl.className = "";
+        badgeEl.textContent = "الفرق اليومي: -"; badgeEl.className = "alert-pill";
       }
 
       renderPrevDayComparison(selectedDate);
@@ -1436,12 +1256,8 @@
         if (!t.date) return;
         const [y, m, d] = t.date.split("-").map(Number);
         const diff = Math.round((todayUtc - Date.UTC(y, m - 1, d)) / 86400000);
-        if (diff >= 0 && diff < 7) {
-          last7Sales += Number(t.totalSales || 0);
-          last7Count += Number(t.totalCount || 0);
-        } else if (diff >= 7 && diff < 14) {
-          prev7Sales += Number(t.totalSales || 0);
-        }
+        if (diff >= 0 && diff < 7) { last7Sales += Number(t.totalSales || 0); last7Count += Number(t.totalCount || 0); }
+        else if (diff >= 7 && diff < 14) { prev7Sales += Number(t.totalSales || 0); }
       });
       el("cmpLast7Sales").textContent = last7Sales.toLocaleString("ar-EG");
       el("cmpPrev7Sales").textContent = prev7Sales.toLocaleString("ar-EG");
@@ -1450,40 +1266,24 @@
         const pct = (((last7Sales - prev7Sales) / prev7Sales) * 100).toFixed(1);
         pctEl.textContent = (Number(pct) >= 0 ? "+" : "") + pct + "%";
         pctEl.className = Number(pct) >= 0 ? "status-ok" : "status-exp";
-      } else {
-        pctEl.textContent = "-";
-        pctEl.className = "";
-      }
+      } else { pctEl.textContent = "-"; pctEl.className = ""; }
       el("cmpLast7Avg").textContent = last7Count > 0 ? (last7Sales / last7Count).toFixed(1) : "0.0";
     }
 
     function renderMissingDays() {
-      const now = new Date();
-      const yr = now.getFullYear();
-      const mo = String(now.getMonth() + 1).padStart(2, "0");
-      const dayOfMonth = now.getDate();
-
+      const now = new Date(), yr = now.getFullYear(), mo = String(now.getMonth() + 1).padStart(2, "0"), dayOfMonth = now.getDate();
       const allMonthDates = [];
-      for (let d = 1; d <= dayOfMonth; d++) {
-        allMonthDates.push(`${yr}-${mo}-${String(d).padStart(2, "0")}`);
-      }
-
+      for (let d = 1; d <= dayOfMonth; d++) allMonthDates.push(`${yr}-${mo}-${String(d).padStart(2, "0")}`);
       const byBrand = {};
       BRANDS.forEach((brand) => {
         const recorded = new Set(state.targets.filter((t) => t.brand === brand).map((t) => t.date));
         byBrand[brand] = allMonthDates.filter((iso) => !recorded.has(iso));
       });
-
       const totalMissing = Object.values(byBrand).reduce((sum, arr) => sum + arr.length, 0);
-      el("missingDaysSummary").textContent = totalMissing
-        ? `إجمالي السجلات الناقصة حتى اليوم في ${yr}-${mo}: ${totalMissing} سجل فرعي.`
-        : `تم تسجيل جميع الأيام لكل الفروع حتى اليوم في ${yr}-${mo}.`;
-
+      el("missingDaysSummary").textContent = totalMissing ? `إجمالي السجلات الناقصة حتى اليوم في ${yr}-${mo}: ${totalMissing} سجل فرعي.` : `تم تسجيل جميع الأيام لكل الفروع حتى اليوم في ${yr}-${mo}.`;
       el("missingDaysBranches").innerHTML = BRANDS.map((brand) => {
         const miss = byBrand[brand];
-        const pills = miss.length
-          ? miss.slice(0, 15).map((d) => `<span class="day-pill">${d}</span>`).join("")
-          : `<span class="status-ok">مكتمل</span>`;
+        const pills = miss.length ? miss.slice(0, 15).map((d) => `<span class="day-pill">${d}</span>`).join("") : `<span class="status-ok">مكتمل</span>`;
         return `<div class="branch-missing-box"><strong>${escapeHtml(brand)} (${miss.length} يوم ناقص)</strong><div class="missing-days">${pills}</div></div>`;
       }).join("");
     }
@@ -1502,10 +1302,7 @@
         const share = s.totalSales > 0 ? ((c.sales / s.totalSales) * 100).toFixed(1) : "0.0";
         return `<tr><td><strong>${c.label}</strong></td><td>${c.sales.toLocaleString("ar-EG")}</td><td>${c.count}</td><td>${avg}</td><td class="status-ok">${share}%</td></tr>`;
       }).join("");
-      renderBranchComparison();
-      renderRunRate();
-      renderComparison();
-      renderMissingDays();
+      renderBranchComparison(); renderRunRate(); renderComparison(); renderMissingDays();
     }
 
     function renderItemsTab() {
@@ -1520,8 +1317,7 @@
       if (!allDepts.includes(activeDeptFilter)) activeDeptFilter = "الكل";
       el("deptFilterChips").innerHTML = allDepts.map((d) => `<button type="button" class="chip ${d === activeDeptFilter ? "selected" : ""}" data-dept-filter="${escapeHtml(d)}">${escapeHtml(d)}</button>`).join("");
       const filtered = activeDeptFilter === "الكل" ? state.catalog : state.catalog.filter((p) => p.dept === activeDeptFilter);
-      const select = el("expItemSelect");
-      const prevVal = select.value;
+      const select = el("expItemSelect"), prevVal = select.value;
       select.innerHTML = filtered.length ? filtered.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.dept)} — ${p.defaultDays}ي)</option>`).join("") : `<option value="">أضف أصنافاً أولاً</option>`;
       if (filtered.some((p) => p.id === prevVal)) select.value = prevVal;
       syncExpiryDates();
@@ -1540,10 +1336,8 @@
       let okCount = 0, alertCount = 0;
       const evaluated = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) })).sort((a, b) => a.info.days - b.info.days);
       evaluated.forEach(({ info }) => info.isAlert ? alertCount++ : okCount++);
-      el("sumExpOk").textContent = okCount;
-      el("sumExpAlert").textContent = alertCount;
-      el("sumCatalog").textContent = state.catalog.length;
-      el("sumRecipes").textContent = state.recipes.length;
+      el("sumExpOk").textContent = okCount; el("sumExpAlert").textContent = alertCount;
+      el("sumCatalog").textContent = state.catalog.length; el("sumDepts").textContent = state.departments.length;
       const box = el("summaryExpiryBody");
       if (!evaluated.length) { box.innerHTML = '<div class="expiry-row"><div class="expiry-title">لا توجد أصناف مسجلة</div></div>'; return; }
       box.innerHTML = evaluated.slice(0, 5).map(({ item, info }) => {
@@ -1558,28 +1352,14 @@
       const evaluatedAll = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) })).sort((a, b) => a.info.days - b.info.days);
       const alertCount = evaluatedAll.filter((x) => x.info.isAlert).length;
       const expiredCount = evaluatedAll.filter((x) => x.info.days <= 0).length;
-
       el("expiryAlertBadge").textContent = `${alertCount} صنف هينتهي${expiredCount ? ` (${expiredCount} انتهى)` : ""}`;
       el("expiryAlertBadge").classList.toggle("danger", expiredCount > 0);
-
       const navBadge = el("expiryNavBadge");
-      if (alertCount > 0) {
-        navBadge.textContent = alertCount > 99 ? "99+" : String(alertCount);
-        navBadge.classList.remove("hidden");
-      } else {
-        navBadge.classList.add("hidden");
-      }
-
+      if (alertCount > 0) { navBadge.textContent = alertCount > 99 ? "99+" : String(alertCount); navBadge.classList.remove("hidden"); }
+      else { navBadge.classList.add("hidden"); }
       const sig = `${todayISO()}:${alertCount}:${expiredCount}`;
-      if (shouldBeep && alertCount > 0 && sig !== lastAlertSignature) {
-        lastAlertSignature = sig;
-        playExpiryBeep(expiredCount > 0);
-      }
-
-      const evaluated = query
-        ? evaluatedAll.filter(({ item }) => `${item.name} ${item.dept}`.toLowerCase().includes(query))
-        : evaluatedAll;
-
+      if (shouldBeep && alertCount > 0 && sig !== lastAlertSignature) { lastAlertSignature = sig; playExpiryBeep(expiredCount > 0); }
+      const evaluated = query ? evaluatedAll.filter(({ item }) => `${item.name} ${item.dept}`.toLowerCase().includes(query)) : evaluatedAll;
       if (!evaluated.length) { box.innerHTML = '<div class="expiry-row"><div class="expiry-title">لا توجد أصناف مطابقة</div></div>'; return; }
       box.innerHTML = evaluated.map(({ item, idx, info }) => {
         const dateStr = (item.expiresAt || "").slice(0, 10);
@@ -1591,11 +1371,9 @@
 
     function renderTargetFilters() {
       const months = Array.from(new Set(state.targets.map((t) => (t.date || "").slice(0, 7)).filter(Boolean))).sort().reverse();
-      const sel = el("filterMonthSelect");
-      const prev = sel.value;
+      const sel = el("filterMonthSelect"), prev = sel.value;
       sel.innerHTML = '<option value="all">كل الشهور</option>' + months.map((m) => `<option value="${m}">${m}</option>`).join("");
       if (months.includes(prev)) sel.value = prev;
-
       const closeSel = el("closeMonthSelect");
       const allMonths = Array.from(new Set([currentMonthYM(), ...months])).sort().reverse();
       const prevClose = closeSel.value;
@@ -1616,15 +1394,10 @@
 
     function renderTargets() {
       el("monthlyGoalInput").value = state.monthlyGoal || "";
-      renderTargetFilters();
-      checkDuplicateWarning();
-      const brandFilter = el("filterBrandSelect").value;
-      const monthFilter = el("filterMonthSelect").value;
-      const s = getTargetStats();
-      const tbody = el("targetsTableBody");
-      const rows = state.targets
-        .map((t, idx) => ({ t, idx }))
-        .filter(({ t }) => (brandFilter === "all" || t.brand === brandFilter) && (monthFilter === "all" || (t.date || "").startsWith(monthFilter)));
+      renderTargetFilters(); checkDuplicateWarning();
+      const brandFilter = el("filterBrandSelect").value, monthFilter = el("filterMonthSelect").value;
+      const s = getTargetStats(), tbody = el("targetsTableBody");
+      const rows = state.targets.map((t, idx) => ({ t, idx })).filter(({ t }) => (brandFilter === "all" || t.brand === brandFilter) && (monthFilter === "all" || (t.date || "").startsWith(monthFilter)));
       if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7">لا توجد تقارير محفوظة</td></tr>'; return; }
       tbody.innerHTML = rows.map(({ t, idx }) => {
         const sales = Number(t.totalSales || 0), count = Number(t.totalCount || 0);
@@ -1634,16 +1407,6 @@
       }).join("");
     }
 
-    function renderRecipes() {
-      const box = el("recipesList");
-      const query = (el("recipeSearchInput")?.value || "").trim().toLowerCase();
-      const list = state.recipes
-        .map((r, idx) => ({ r, idx }))
-        .filter(({ r }) => !query || `${r.name} ${r.yield} ${r.notes || ""}`.toLowerCase().includes(query));
-      if (!list.length) { box.innerHTML = '<p style="color:var(--muted); margin:0;">لا توجد ريسبي مطابقة</p>'; return; }
-      box.innerHTML = list.map(({ r, idx }) => `<div class="recipe-item"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center;"><strong>${escapeHtml(r.name)} — <span style="color:var(--muted);">${escapeHtml(r.yield)}</span></strong><button class="danger" data-del-rec="${idx}" type="button">حذف</button></div><p style="margin:8px 0 0; white-space:pre-line; color:var(--muted);">${escapeHtml(r.notes || "")}</p></div>`).join("");
-    }
-
     function renderClosures() {
       const tbody = el("closuresTableBody");
       if (!state.monthlyClosures.length) { tbody.innerHTML = '<tr><td colspan="6">لا توجد قفلات شهرية محفوظة</td></tr>'; return; }
@@ -1651,8 +1414,7 @@
     }
 
     function renderBackupReminder() {
-      const last = Number(localStorage.getItem(BACKUP_META_KEY) || 0);
-      const badge = el("backupReminderBadge");
+      const last = Number(localStorage.getItem(BACKUP_META_KEY) || 0), badge = el("backupReminderBadge");
       if (!last) { badge.textContent = "لم يتم التصدير بعد"; badge.className = "alert-pill"; return; }
       const hours = (Date.now() - last) / 3600000;
       if (hours >= 24) { badge.textContent = `مرّ ${Math.floor(hours)} ساعة بدون نسخة`; badge.className = "alert-pill danger"; }
@@ -1660,20 +1422,15 @@
     }
 
     function renderAll() {
-      updateSoundBtn();
-      renderDeliveryBanner(); renderTargetSummary(); renderItemsTab(); renderExpiryControls();
-      renderSummary(); renderExpiry(false); renderTargets(); renderRecipes(); renderClosures(); renderBackupReminder();
+      updateSoundBtn(); renderDeliveryBanner(); renderTargetSummary(); renderItemsTab(); renderExpiryControls();
+      renderSummary(); renderExpiry(false); renderTargets(); renderClosures(); renderBackupReminder();
       el("backupStatus").textContent = "آخر حفظ محلي: " + new Date(state.updatedAt).toLocaleString("ar-EG");
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
 
     function normalizeDigits(str) {
-      return String(str || "")
-        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
-        .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+      return String(str || "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
     }
 
     function sliceBrandBlock(lines, brandMode) {
@@ -1692,45 +1449,27 @@
 
     function parsePosReportText(text, brandMode = "auto") {
       const clean = normalizeDigits(text);
-      const allLines = clean.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const lines = sliceBrandBlock(allLines, brandMode);
-
+      const lines = sliceBrandBlock(clean.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), brandMode);
       const channelMap = [
         { keys: ["التوصيل", "توصيل", "دليفري", "delivery"], salesId: "delSales", countId: "delCount" },
         { keys: ["الطاولات", "طاولات", "صالة", "dine"], salesId: "dineSales", countId: "dineCount" },
         { keys: ["تيك", "takeaway", "take"], salesId: "takeSales", countId: "takeCount" },
         { keys: ["طلبات", "talabat"], salesId: "talabatSales", countId: "talabatCount" }
       ];
-
       if (brandMode === "moran" || /morein|موران/i.test(clean)) el("tgtBrand").value = "مطعم موران";
       else if (brandMode === "pizza" || /pizza\s*king|بيتزا\s*كينج/i.test(clean)) el("tgtBrand").value = "مطعم بيتزا كينج";
-
       const dateMatch = clean.match(/\b(\d{2})\/(\d{2})\/(\d{2})\b/);
-      if (dateMatch) {
-        const [, dd, mm, yy] = dateMatch;
-        el("tgtDate").value = `20${yy}-${mm}-${dd}`;
-      }
-
+      if (dateMatch) { const [, dd, mm, yy] = dateMatch; el("tgtDate").value = `20${yy}-${mm}-${dd}`; }
       let matched = 0;
       for (const line of lines) {
         if (/الاجمالي|الإجمالي|اجمالي/i.test(line)) continue;
         const entry = channelMap.find((m) => m.keys.some((k) => line.toLowerCase().includes(k.toLowerCase())));
         if (!entry) continue;
-
         const nums = (line.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) || []).map((n) => Number(n.replace(/,/g, "")));
-        if (nums.length >= 11) {
-          setChannelInput(entry.salesId, nums[4]);
-          setChannelInput(entry.countId, nums[10]);
-          matched++;
-        } else if (nums.length >= 2) {
-          setChannelInput(entry.salesId, nums[0]);
-          setChannelInput(entry.countId, nums[1]);
-          matched++;
-        }
+        if (nums.length >= 11) { setChannelInput(entry.salesId, nums[4]); setChannelInput(entry.countId, nums[10]); matched++; }
+        else if (nums.length >= 2) { setChannelInput(entry.salesId, nums[0]); setChannelInput(entry.countId, nums[1]); matched++; }
       }
-      forceAddDupOnce = false;
-      checkDuplicateWarning();
-      return matched;
+      forceAddDupOnce = false; checkDuplicateWarning(); return matched;
     }
 
     function runPosParse(brandMode) {
@@ -1746,41 +1485,33 @@
       await new Promise((resolve, reject) => {
         const s = document.createElement("script");
         s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
+        s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
       });
       return window.Tesseract;
     }
 
+    el("togglePosDrawerBtn").addEventListener("click", () => el("posDrawer").classList.toggle("hidden"));
     el("parseMoranBtn").addEventListener("click", () => runPosParse("moran"));
     el("parsePizzaBtn").addEventListener("click", () => runPosParse("pizza"));
     el("parseAutoBtn").addEventListener("click", () => runPosParse("auto"));
     el("clearPosBtn").addEventListener("click", () => { el("posQuickText").value = ""; el("ocrStatusText").textContent = ""; });
-    el("cmpMonthSelect").addEventListener("change", () => {
-      el("cmpDaySelect").value = "all";
-      renderBranchComparison();
-    });
+    el("cmpMonthSelect").addEventListener("change", () => { el("cmpDaySelect").value = "all"; renderBranchComparison(); });
     el("cmpDaySelect").addEventListener("change", renderBranchComparison);
 
     el("ocrImageBtn").addEventListener("click", () => el("ocrFileInput").click());
     el("ocrFileInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       try {
         el("ocrStatusText").textContent = "جاري قراءة الصورة...";
         const Tesseract = await loadTesseract();
         const { data } = await Tesseract.recognize(file, "ara+eng");
-        const text = (data?.text || "").trim();
-        el("posQuickText").value = text;
+        el("posQuickText").value = (data?.text || "").trim();
         el("ocrStatusText").textContent = "اكتملت القراءة — راجع النص ثم اضغط توزيع";
         showToast("تم استخراج نص التقرير من الصورة");
       } catch {
         el("ocrStatusText").textContent = "تعذر قراءة الصورة (تحقق من الإنترنت)";
         showToast("فشل OCR على الصورة");
-      } finally {
-        e.target.value = "";
-      }
+      } finally { e.target.value = ""; }
     });
 
     function buildTargetRecordFromForm() {
@@ -1800,193 +1531,78 @@
       const allDates = Array.from(new Set(state.targets.map((t) => t.date).filter(Boolean))).sort().reverse();
       const selectedDay = el("cmpDaySelect")?.value !== "all" ? el("cmpDaySelect").value : (allDates[0] || todayISO());
       const dayRows = state.targets.filter((t) => t.date === selectedDay);
-
       const sumBrand = (brandName) => {
         const r = dayRows.filter((t) => t.brand === brandName);
         const sales = r.reduce((a, b) => a + Number(b.totalSales || 0), 0);
         const count = r.reduce((a, b) => a + Number(b.totalCount || 0), 0);
         return { sales, count, avg: count > 0 ? sales / count : 0 };
       };
-
-      const moran = sumBrand("مطعم موران");
-      const pizza = sumBrand("مطعم بيتزا كينج");
-      const totalSales = moran.sales + pizza.sales;
-      const totalCount = moran.count + pizza.count;
-      const totalAvg = totalCount > 0 ? totalSales / totalCount : 0;
-      const diff = totalSales - stats.dailyNeeded;
-      const diffLine = stats.goal > 0
-        ? `${diff >= 0 ? "🟢 أعلى من المطلوب اليومي بـ" : "🔴 أقل من المطلوب اليومي بـ"} ${Math.abs(Math.round(diff)).toLocaleString("ar-EG")}`
-        : "⏳ لم يُحدد تارجت شهري";
-
-      const text = [
-        `📌 *ملخص اليوم — ${selectedDay}*`,
-        `💰 إجمالي اليوم: ${totalSales.toLocaleString("ar-EG")} (${totalCount} فاتورة | شيك ${totalAvg.toFixed(1)})`,
-        `🏪 موران: ${moran.sales.toLocaleString("ar-EG")} (${moran.count} فاتورة | شيك ${moran.avg.toFixed(1)})`,
-        `🍕 بيتزا كينج: ${pizza.sales.toLocaleString("ar-EG")} (${pizza.count} فاتورة | شيك ${pizza.avg.toFixed(1)})`,
-        diffLine
-      ].join("\n");
-
-      try { await navigator.clipboard.writeText(text); showToast("تم نسخ ملخص اليوم لواتساب"); }
-      catch { showToast("تعذر النسخ التلقائي"); }
+      const moran = sumBrand("مطعم موران"), pizza = sumBrand("مطعم بيتزا كينج");
+      const totalSales = moran.sales + pizza.sales, totalCount = moran.count + pizza.count;
+      const totalAvg = totalCount > 0 ? totalSales / totalCount : 0, diff = totalSales - stats.dailyNeeded;
+      const diffLine = stats.goal > 0 ? `${diff >= 0 ? "🟢 أعلى من المطلوب اليومي بـ" : "🔴 أقل من المطلوب اليومي بـ"} ${Math.abs(Math.round(diff)).toLocaleString("ar-EG")}` : "⏳ لم يُحدد تارجت شهري";
+      const text = [`📌 *ملخص اليوم — ${selectedDay}*`, `💰 إجمالي اليوم: ${totalSales.toLocaleString("ar-EG")} (${totalCount} فاتورة | شيك ${totalAvg.toFixed(1)})`, `🏪 موران: ${moran.sales.toLocaleString("ar-EG")} (${moran.count} فاتورة | شيك ${moran.avg.toFixed(1)})`, `🍕 بيتزا كينج: ${pizza.sales.toLocaleString("ar-EG")} (${pizza.count} فاتورة | شيك ${pizza.avg.toFixed(1)})`, diffLine].join("\n");
+      try { await navigator.clipboard.writeText(text); showToast("تم نسخ ملخص اليوم لواتساب"); } catch { showToast("تعذر النسخ التلقائي"); }
     }
 
     async function copyWhatsappSummary() {
-      const s = getTargetStats();
-      const chAvg = (c) => (c.count > 0 ? (c.sales / c.count).toFixed(1) : "0.0");
-      const text = [
-        `📊 *ملخص مطعمي — ${todayISO()}*`,
-        `🎯 التارجت الشهري: ${s.goal.toLocaleString("ar-EG")}`,
-        `💰 إجمالي المبيعات: ${s.totalSales.toLocaleString("ar-EG")} (${s.pct}%)`,
-        `🏪 موران: ${s.moranSales.toLocaleString("ar-EG")} (حصة ${s.moranShare}% | شيك ${s.moranAvg.toFixed(1)})`,
-        `🍕 بيتزا كينج: ${s.pizzaSales.toLocaleString("ar-EG")} (حصة ${s.pizzaShare}% | شيك ${s.pizzaAvg.toFixed(1)})`,
-        `🧾 متوسط الشيك العام: ${s.avgCheck.toFixed(1)}`,
-        `⏳ المتبقي يومياً (${s.daysLeft}ي): ${Math.round(s.dailyNeeded).toLocaleString("ar-EG")}`,
-        `• دليفري: ${s.ch.delivery.sales.toLocaleString("ar-EG")} | ${s.ch.delivery.count} طلب | شيك ${chAvg(s.ch.delivery)}`,
-        `• تيك أواي: ${s.ch.takeaway.sales.toLocaleString("ar-EG")} | ${s.ch.takeaway.count} طلب | شيك ${chAvg(s.ch.takeaway)}`,
-        `• صالة: ${s.ch.dineIn.sales.toLocaleString("ar-EG")} | ${s.ch.dineIn.count} طلب | شيك ${chAvg(s.ch.dineIn)}`,
-        `• طلبات: ${s.ch.talabat.sales.toLocaleString("ar-EG")} | ${s.ch.talabat.count} طلب | شيك ${chAvg(s.ch.talabat)}`
-      ].join("\n");
-      try { await navigator.clipboard.writeText(text); showToast("تم نسخ ملخص واتساب"); }
-      catch { showToast("تعذر النسخ التلقائي"); }
+      const s = getTargetStats(), chAvg = (c) => (c.count > 0 ? (c.sales / c.count).toFixed(1) : "0.0");
+      const text = [`📊 *ملخص مطعمي — ${todayISO()}*`, `🎯 التارجت الشهري: ${s.goal.toLocaleString("ar-EG")}`, `💰 إجمالي المبيعات: ${s.totalSales.toLocaleString("ar-EG")} (${s.pct}%)`, `🏪 موران: ${s.moranSales.toLocaleString("ar-EG")} (حصة ${s.moranShare}% | شيك ${s.moranAvg.toFixed(1)})`, `🍕 بيتزا كينج: ${s.pizzaSales.toLocaleString("ar-EG")} (حصة ${s.pizzaShare}% | شيك ${s.pizzaAvg.toFixed(1)})`, `🧾 متوسط الشيك العام: ${s.avgCheck.toFixed(1)}`, `⏳ المتبقي يومياً (${s.daysLeft}ي): ${Math.round(s.dailyNeeded).toLocaleString("ar-EG")}`, `• دليفري: ${s.ch.delivery.sales.toLocaleString("ar-EG")} | ${s.ch.delivery.count} طلب | شيك ${chAvg(s.ch.delivery)}`, `• تيك أواي: ${s.ch.takeaway.sales.toLocaleString("ar-EG")} | ${s.ch.takeaway.count} طلب | شيك ${chAvg(s.ch.takeaway)}`, `• صالة: ${s.ch.dineIn.sales.toLocaleString("ar-EG")} | ${s.ch.dineIn.count} طلب | شيك ${chAvg(s.ch.dineIn)}`, `• طلبات: ${s.ch.talabat.sales.toLocaleString("ar-EG")} | ${s.ch.talabat.count} طلب | شيك ${chAvg(s.ch.talabat)}`].join("\n");
+      try { await navigator.clipboard.writeText(text); showToast("تم نسخ ملخص واتساب"); } catch { showToast("تعذر النسخ التلقائي"); }
     }
 
     async function exportDailyBothPng() {
-      try {
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-          await Promise.all([document.fonts.load('800 36px "Cairo"'), document.fonts.load('700 22px "Cairo"')]).catch(() => {});
-        }
-      } catch {}
-
+      try { if (document.fonts && document.fonts.ready) { await document.fonts.ready; await Promise.all([document.fonts.load('800 36px "Cairo"'), document.fonts.load('700 22px "Cairo"')]).catch(() => {}); } } catch {}
       const dates = Array.from(new Set(state.targets.map((t) => t.date).filter(Boolean))).sort().reverse();
-      const selectedDay = el("cmpDaySelect")?.value !== "all" ? el("cmpDaySelect").value : null;
-      const targetDate = selectedDay || (dates[0] || todayISO());
+      const targetDate = (el("cmpDaySelect")?.value !== "all" ? el("cmpDaySelect").value : null) || (dates[0] || todayISO());
       const dayRows = state.targets.filter((t) => t.date === targetDate);
-
       const sumBrand = (brandName) => {
         const r = dayRows.filter((t) => t.brand === brandName);
         const sales = r.reduce((a, b) => a + Number(b.totalSales || 0), 0);
         const count = r.reduce((a, b) => a + Number(b.totalCount || 0), 0);
         return { sales, count, avg: count > 0 ? sales / count : 0 };
       };
-
-      const moran = sumBrand("مطعم موران");
-      const pizza = sumBrand("مطعم بيتزا كينج");
-      const totalSales = moran.sales + pizza.sales;
-      const totalCount = moran.count + pizza.count;
-      const totalAvg = totalCount > 0 ? totalSales / totalCount : 0;
-
-      const font = '"Cairo", "Tahoma", sans-serif';
-      const canvas = document.createElement("canvas");
-      canvas.width = 1080;
-      canvas.height = 640;
-      const ctx = canvas.getContext("2d");
-
-      const bgGrad = ctx.createLinearGradient(0, 0, 1080, 640);
-      bgGrad.addColorStop(0, "#08120e");
-      bgGrad.addColorStop(1, "#10241c");
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, 1080, 640);
-
-      ctx.strokeStyle = "rgba(16,185,129,0.55)";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(24, 24, 1032, 592);
-
-      ctx.direction = "rtl";
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#34d399";
-      ctx.font = `800 36px ${font}`;
-      ctx.fillText("تقرير المبيعات اليومي — مطعمي", 1016, 86);
-
-      ctx.fillStyle = "#9db8ad";
-      ctx.font = `700 22px ${font}`;
-      ctx.fillText(`التاريخ: ${targetDate}  |  إجمالي اليوم: ${totalSales.toLocaleString("ar-EG")} (${totalCount} فاتورة — شيك ${totalAvg.toFixed(1)})`, 1016, 128);
-
+      const moran = sumBrand("مطعم موران"), pizza = sumBrand("مطعم بيتزا كينج");
+      const totalSales = moran.sales + pizza.sales, totalCount = moran.count + pizza.count, totalAvg = totalCount > 0 ? totalSales / totalCount : 0;
+      const font = '"Cairo", "Tahoma", sans-serif', canvas = document.createElement("canvas");
+      canvas.width = 1080; canvas.height = 640; const ctx = canvas.getContext("2d");
+      const bgGrad = ctx.createLinearGradient(0, 0, 1080, 640); bgGrad.addColorStop(0, "#08120e"); bgGrad.addColorStop(1, "#10241c");
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 1080, 640); ctx.strokeStyle = "rgba(16,185,129,0.55)"; ctx.lineWidth = 3; ctx.strokeRect(24, 24, 1032, 592);
+      ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.fillStyle = "#34d399"; ctx.font = `800 36px ${font}`; ctx.fillText("تقرير المبيعات اليومي — مطعمي", 1016, 86);
+      ctx.fillStyle = "#9db8ad"; ctx.font = `700 22px ${font}`; ctx.fillText(`التاريخ: ${targetDate}  |  إجمالي اليوم: ${totalSales.toLocaleString("ar-EG")} (${totalCount} فاتورة — شيك ${totalAvg.toFixed(1)})`, 1016, 128);
       const drawCard = (x, y, w, h, title, data, accent) => {
-        ctx.fillStyle = "#0e1b16";
-        ctx.fillRect(x, y, w, h);
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, w, h);
-
-        ctx.fillStyle = accent;
-        ctx.font = `800 28px ${font}`;
-        ctx.fillText(title, x + w - 28, y + 48);
-
-        ctx.fillStyle = "#eef7f3";
-        ctx.font = `800 40px ${font}`;
-        ctx.fillText(`${data.sales.toLocaleString("ar-EG")}`, x + w - 28, y + 114);
-
-        ctx.fillStyle = "#9db8ad";
-        ctx.font = `700 22px ${font}`;
-        ctx.fillText(`الفواتير: ${data.count}`, x + w - 28, y + 164);
-        ctx.fillText(`متوسط الشيك: ${data.avg.toFixed(1)}`, x + w - 28, y + 202);
-
+        ctx.fillStyle = "#0e1b16"; ctx.fillRect(x, y, w, h); ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = accent; ctx.font = `800 28px ${font}`; ctx.fillText(title, x + w - 28, y + 48);
+        ctx.fillStyle = "#eef7f3"; ctx.font = `800 40px ${font}`; ctx.fillText(`${data.sales.toLocaleString("ar-EG")}`, x + w - 28, y + 114);
+        ctx.fillStyle = "#9db8ad"; ctx.font = `700 22px ${font}`; ctx.fillText(`الفواتير: ${data.count}`, x + w - 28, y + 164); ctx.fillText(`متوسط الشيك: ${data.avg.toFixed(1)}`, x + w - 28, y + 202);
         const share = totalSales > 0 ? (data.sales / totalSales) : 0;
-        ctx.fillStyle = "rgba(255,255,255,0.08)";
-        ctx.fillRect(x + 28, y + 234, w - 56, 16);
-        ctx.fillStyle = accent;
-        ctx.fillRect(x + 28, y + 234, (w - 56) * share, 16);
-
-        ctx.fillStyle = accent;
-        ctx.font = `700 20px ${font}`;
-        ctx.fillText(`الحصة من يوم الفرعين: ${(share * 100).toFixed(1)}%`, x + w - 28, y + 284);
+        ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(x + 28, y + 234, w - 56, 16); ctx.fillStyle = accent; ctx.fillRect(x + 28, y + 234, (w - 56) * share, 16);
+        ctx.fillStyle = accent; ctx.font = `700 20px ${font}`; ctx.fillText(`الحصة من يوم الفرعين: ${(share * 100).toFixed(1)}%`, x + w - 28, y + 284);
       };
-
-      drawCard(556, 172, 460, 326, "مطعم موران", moran, "#10b981");
-      drawCard(64, 172, 460, 326, "مطعم بيتزا كينج", pizza, "#f59e0b");
-
-      ctx.fillStyle = "#8ea89e";
-      ctx.font = `600 19px ${font}`;
-      ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.6", 1016, 566);
-
-      const link = document.createElement("a");
-      link.download = `mat3ami-daily-both-${targetDate}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      drawCard(556, 172, 460, 326, "مطعم موران", moran, "#10b981"); drawCard(64, 172, 460, 326, "مطعم بيتزا كينج", pizza, "#f59e0b");
+      ctx.fillStyle = "#8ea89e"; ctx.font = `600 19px ${font}`; ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.7", 1016, 566);
+      const link = document.createElement("a"); link.download = `mat3ami-daily-both-${targetDate}.png`; link.href = canvas.toDataURL("image/png"); link.click();
       showToast("تم تصدير تقرير اليوم للمطعمين");
     }
 
     async function exportSummaryPng() {
-      try {
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-          await Promise.all([document.fonts.load('800 36px "Cairo"'), document.fonts.load('700 24px "Cairo"')]).catch(() => {});
-        }
-      } catch {}
-      const fontFamily = '"Cairo", "Noto Naskh Arabic", "Tahoma", sans-serif';
-      const s = getTargetStats();
-      const canvas = document.createElement("canvas");
-      canvas.width = 960; canvas.height = 560;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#0e1512"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#10b981"; ctx.lineWidth = 4; ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
-      ctx.direction = "rtl"; ctx.textAlign = "right";
-      ctx.fillStyle = "#34d399"; ctx.font = `800 36px ${fontFamily}`; ctx.fillText("تقرير مطعمي — ملخص التارجت", 900, 88);
+      try { if (document.fonts && document.fonts.ready) { await document.fonts.ready; await Promise.all([document.fonts.load('800 36px "Cairo"'), document.fonts.load('700 24px "Cairo"')]).catch(() => {}); } } catch {}
+      const fontFamily = '"Cairo", "Noto Naskh Arabic", "Tahoma", sans-serif', s = getTargetStats(), canvas = document.createElement("canvas");
+      canvas.width = 960; canvas.height = 560; const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0e1512"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = "#10b981"; ctx.lineWidth = 4; ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+      ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.fillStyle = "#34d399"; ctx.font = `800 36px ${fontFamily}`; ctx.fillText("تقرير مطعمي — ملخص التارجت", 900, 88);
       ctx.fillStyle = "#8ea89e"; ctx.font = `600 22px ${fontFamily}`; ctx.fillText(`التاريخ: ${todayISO()}`, 900, 128);
-      const lines = [
-        `التارجت الشهري: ${s.goal.toLocaleString("ar-EG")} | المتبقي يومياً: ${Math.round(s.dailyNeeded).toLocaleString("ar-EG")}`,
-        `إجمالي المبيعات: ${s.totalSales.toLocaleString("ar-EG")} (${s.pct}%)`,
-        `موران: ${s.moranSales.toLocaleString("ar-EG")} (حصة ${s.moranShare}% | شيك ${s.moranAvg.toFixed(1)})`,
-        `بيتزا كينج: ${s.pizzaSales.toLocaleString("ar-EG")} (حصة ${s.pizzaShare}% | شيك ${s.pizzaAvg.toFixed(1)})`,
-        `متوسط الشيك العام: ${s.avgCheck.toFixed(1)}`,
-        `دليفري: ${s.ch.delivery.sales.toLocaleString("ar-EG")} (${s.ch.delivery.count}) | تيك أواي: ${s.ch.takeaway.sales.toLocaleString("ar-EG")} (${s.ch.takeaway.count})`,
-        `صالة: ${s.ch.dineIn.sales.toLocaleString("ar-EG")} (${s.ch.dineIn.count}) | طلبات: ${s.ch.talabat.sales.toLocaleString("ar-EG")} (${s.ch.talabat.count})`
-      ];
-      ctx.fillStyle = "#eef7f3"; ctx.font = `700 24px ${fontFamily}`;
-      lines.forEach((line, i) => ctx.fillText(line, 900, 192 + i * 46));
-      const link = document.createElement("a"); link.download = `mat3ami-report-${todayISO()}.png`; link.href = canvas.toDataURL("image/png"); link.click();
-      showToast("تم تصدير تقرير PNG");
+      const lines = [`التارجت الشهري: ${s.goal.toLocaleString("ar-EG")} | المتبقي يومياً: ${Math.round(s.dailyNeeded).toLocaleString("ar-EG")}`, `إجمالي المبيعات: ${s.totalSales.toLocaleString("ar-EG")} (${s.pct}%)`, `موران: ${s.moranSales.toLocaleString("ar-EG")} (حصة ${s.moranShare}% | شيك ${s.moranAvg.toFixed(1)})`, `بيتزا كينج: ${s.pizzaSales.toLocaleString("ar-EG")} (حصة ${s.pizzaShare}% | شيك ${s.pizzaAvg.toFixed(1)})`, `متوسط الشيك العام: ${s.avgCheck.toFixed(1)}`, `دليفري: ${s.ch.delivery.sales.toLocaleString("ar-EG")} (${s.ch.delivery.count}) | تيك أواي: ${s.ch.takeaway.sales.toLocaleString("ar-EG")} (${s.ch.takeaway.count})`, `صالة: ${s.ch.dineIn.sales.toLocaleString("ar-EG")} (${s.ch.dineIn.count}) | طلبات: ${s.ch.talabat.sales.toLocaleString("ar-EG")} (${s.ch.talabat.count})`];
+      ctx.fillStyle = "#eef7f3"; ctx.font = `700 24px ${fontFamily}`; lines.forEach((line, i) => ctx.fillText(line, 900, 192 + i * 46));
+      const link = document.createElement("a"); link.download = `mat3ami-report-${todayISO()}.png`; link.href = canvas.toDataURL("image/png"); link.click(); showToast("تم تصدير تقرير PNG");
     }
 
     function exportTargetsCsv() {
       const headers = ["التاريخ", "المطعم", "دليفري مبيعات", "دليفري طلبات", "تيك أواي مبيعات", "تيك أواي طلبات", "صالة مبيعات", "صالة طلبات", "طلبات مبيعات", "طلبات طلبات", "إجمالي المبيعات", "إجمالي الطلبات"];
       const rows = state.targets.map((t) => [t.date || "", t.brand || "", t.channels?.delivery?.sales ?? 0, t.channels?.delivery?.count ?? 0, t.channels?.takeaway?.sales ?? 0, t.channels?.takeaway?.count ?? 0, t.channels?.dineIn?.sales ?? 0, t.channels?.dineIn?.count ?? 0, t.channels?.talabat?.sales ?? 0, t.channels?.talabat?.count ?? 0, t.totalSales ?? 0, t.totalCount ?? 0]);
       const csv = "\uFEFF" + [headers, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = `mat3ami-sales-${todayISO()}.csv`; a.click(); URL.revokeObjectURL(url);
-      showToast("تم تصدير ملف CSV");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `mat3ami-sales-${todayISO()}.csv`; a.click(); URL.revokeObjectURL(url); showToast("تم تصدير ملف CSV");
     }
 
     const TABS = ["target-summary", "targets", "summary", "items-recipes", "expiry", "backup"];
@@ -2001,21 +1617,13 @@
       });
     });
 
-    el("soundToggleBtn").addEventListener("click", () => {
-      const next = !isSoundEnabled();
-      localStorage.setItem(SOUND_KEY, next ? "1" : "0");
-      updateSoundBtn();
-      if (next) playExpiryBeep(false);
-      showToast(next ? "تم تفعيل تنبيه الصلاحيات الصوتي" : "تم إيقاف تنبيه الصلاحيات الصوتي");
-    });
-
+    el("soundToggleBtn").addEventListener("click", () => { const next = !isSoundEnabled(); localStorage.setItem(SOUND_KEY, next ? "1" : "0"); updateSoundBtn(); if (next) playExpiryBeep(false); showToast(next ? "تم تفعيل تنبيه الصلاحيات الصوتي" : "تم إيقاف تنبيه الصلاحيات الصوتي"); });
     el("copyTodayWhatsappBtn").addEventListener("click", copyTodayWhatsappSummary);
     el("copyWhatsappBtn").addEventListener("click", copyWhatsappSummary);
     el("exportDailyBothPngBtn").addEventListener("click", exportDailyBothPng);
     el("exportPngBtn").addEventListener("click", exportSummaryPng);
     el("exportCsvBtn").addEventListener("click", exportTargetsCsv);
     el("expirySearchInput").addEventListener("input", () => renderExpiry(false));
-    el("recipeSearchInput").addEventListener("input", renderRecipes);
     el("filterBrandSelect").addEventListener("change", renderTargets);
     el("filterMonthSelect").addEventListener("change", renderTargets);
     el("tgtDate").addEventListener("input", () => { forceAddDupOnce = false; checkDuplicateWarning(); });
@@ -2027,7 +1635,7 @@
     el("deptFilterChips").addEventListener("click", (e) => { const b = e.target.closest("[data-dept-filter]"); if (b) { activeDeptFilter = b.dataset.deptFilter; renderExpiryControls(); } });
     el("expItemSelect").addEventListener("change", syncExpiryDates);
     el("expArrivalDate").addEventListener("input", syncExpiryDates);
-    el("expiryForm").addEventListener("submit", (e) => { e.preventDefault(); const p = state.catalog.find((x) => x.id === el("expItemSelect").value); if (!p) return; const arr = el("expArrivalDate").value || todayISO(); const qtyRaw = el("expQty").value.trim(); state.expiry.unshift({ itemId: p.id, name: p.name, dept: p.dept, arrivalDate: arr, expiresAt: el("expDate").value || addDaysToDate(arr, p.defaultDays), warnDays: Math.max(0, Number(el("expWarnDays").value ?? p.warnDays ?? 2)), qty: qtyRaw === "" ? null : Number(qtyRaw) }); el("expQty").value = ""; persist(); showToast(`تم تسجيل ${p.name}`); });
+    el("expiryForm").addEventListener("submit", (e) => { e.preventDefault(); const p = state.catalog.find((x) => x.id === el("expItemSelect").value); if (!p) return; const arr = el("expArrivalDate").value || todayISO(), qtyRaw = el("expQty").value.trim(); state.expiry.unshift({ itemId: p.id, name: p.name, dept: p.dept, arrivalDate: arr, expiresAt: el("expDate").value || addDaysToDate(arr, p.defaultDays), warnDays: Math.max(0, Number(el("expWarnDays").value ?? p.warnDays ?? 2)), qty: qtyRaw === "" ? null : Number(qtyRaw) }); el("expQty").value = ""; persist(); showToast(`تم تسجيل ${p.name}`); });
 
     function openBatchModal() {
       const code = getDeliveryDayCode();
@@ -2041,195 +1649,94 @@
 
     el("openBatchModalBtn").addEventListener("click", openBatchModal);
     el("quickBatchBtn").addEventListener("click", openBatchModal);
-    el("openBatchFromTargetsBtn").addEventListener("click", () => {
-      if (!getDeliveryDayCode()) {
-        showToast("اليوم ليس السبت أو الثلاثاء — تم فتح القائمة اليدوية");
-      }
-      openBatchModal();
-    });
+    el("openBatchFromTargetsBtn").addEventListener("click", () => { if (!getDeliveryDayCode()) showToast("اليوم ليس السبت أو الثلاثاء — تم فتح القائمة اليدوية"); openBatchModal(); });
     el("batchCloseBtn").addEventListener("click", () => el("batchModal").classList.add("hidden"));
     el("batchSaveBtn").addEventListener("click", () => {
-      const arr = el("batchArrivalDate").value || todayISO();
-      let added = 0;
+      const arr = el("batchArrivalDate").value || todayISO(); let added = 0;
       Array.from(document.querySelectorAll("[data-batch-id]:checked")).forEach((box) => {
-        const p = state.catalog.find((x) => x.id === box.dataset.batchId);
-        if (!p) return;
+        const p = state.catalog.find((x) => x.id === box.dataset.batchId); if (!p) return;
         const qRaw = document.querySelector(`[data-batch-qty="${p.id}"]`)?.value?.trim() || "";
-        state.expiry.unshift({ itemId: p.id, name: p.name, dept: p.dept, arrivalDate: arr, expiresAt: addDaysToDate(arr, p.defaultDays), warnDays: Number(p.warnDays ?? 2), qty: qRaw === "" ? null : Number(qRaw) });
-        added++;
+        state.expiry.unshift({ itemId: p.id, name: p.name, dept: p.dept, arrivalDate: arr, expiresAt: addDaysToDate(arr, p.defaultDays), warnDays: Number(p.warnDays ?? 2), qty: qRaw === "" ? null : Number(qRaw) }); added++;
       });
-      el("batchModal").classList.add("hidden");
-      if (added) { persist(); showToast(`تم تسجيل ${added} صنف`); }
+      el("batchModal").classList.add("hidden"); if (added) { persist(); showToast(`تم تسجيل ${added} صنف`); }
     });
 
     el("expiryTableBody").addEventListener("click", (e) => {
       const doneBtn = e.target.closest("[data-done-exp]");
       if (doneBtn) {
-        renewIndex = Number(doneBtn.dataset.doneExp);
-        const item = state.expiry[renewIndex]; if (!item) return;
-        const p = state.catalog.find((x) => x.name === item.name && x.dept === item.dept);
-        const arr = todayISO();
-        el("renewItemLabel").textContent = `${item.name} (${item.dept})`;
-        el("renewArrivalDate").value = arr;
-        el("renewDate").value = addDaysToDate(arr, p ? p.defaultDays : 5);
-        el("renewQty").value = item.qty ?? "";
-        el("renewModal").classList.remove("hidden");
-        return;
+        renewIndex = Number(doneBtn.dataset.doneExp); const item = state.expiry[renewIndex]; if (!item) return;
+        const p = state.catalog.find((x) => x.name === item.name && x.dept === item.dept), arr = todayISO();
+        el("renewItemLabel").textContent = `${item.name} (${item.dept})`; el("renewArrivalDate").value = arr; el("renewDate").value = addDaysToDate(arr, p ? p.defaultDays : 5); el("renewQty").value = item.qty ?? ""; el("renewModal").classList.remove("hidden"); return;
       }
-      const delBtn = e.target.closest("[data-del-exp]");
-      if (delBtn) { state.expiry.splice(Number(delBtn.dataset.delExp), 1); persist(); }
+      const delBtn = e.target.closest("[data-del-exp]"); if (delBtn) { state.expiry.splice(Number(delBtn.dataset.delExp), 1); persist(); }
     });
 
-    el("renewArrivalDate").addEventListener("input", () => {
-      const old = renewIndex !== null ? state.expiry[renewIndex] : null;
-      const p = old ? state.catalog.find((x) => x.name === old.name && x.dept === old.dept) : null;
-      el("renewDate").value = addDaysToDate(el("renewArrivalDate").value, p ? p.defaultDays : 5);
-    });
-    el("renewSaveBtn").addEventListener("click", () => {
-      if (renewIndex === null) return;
-      const old = state.expiry[renewIndex];
-      const arr = el("renewArrivalDate").value || todayISO();
-      const qRaw = el("renewQty").value.trim();
-      if (old) state.expiry.unshift({ itemId: old.itemId || "", name: old.name, dept: old.dept, arrivalDate: arr, expiresAt: el("renewDate").value || arr, warnDays: Number(old.warnDays ?? 2), qty: qRaw === "" ? null : Number(qRaw) });
-      renewIndex = null; el("renewModal").classList.add("hidden"); persist(); showToast("تم التجديد");
-    });
+    el("renewArrivalDate").addEventListener("input", () => { const old = renewIndex !== null ? state.expiry[renewIndex] : null; const p = old ? state.catalog.find((x) => x.name === old.name && x.dept === old.dept) : null; el("renewDate").value = addDaysToDate(el("renewArrivalDate").value, p ? p.defaultDays : 5); });
+    el("renewSaveBtn").addEventListener("click", () => { if (renewIndex === null) return; const old = state.expiry[renewIndex], arr = el("renewArrivalDate").value || todayISO(), qRaw = el("renewQty").value.trim(); if (old) state.expiry.unshift({ itemId: old.itemId || "", name: old.name, dept: old.dept, arrivalDate: arr, expiresAt: el("renewDate").value || arr, warnDays: Number(old.warnDays ?? 2), qty: qRaw === "" ? null : Number(qRaw) }); renewIndex = null; el("renewModal").classList.add("hidden"); persist(); showToast("تم التجديد"); });
     el("renewDeleteBtn").addEventListener("click", () => { if (renewIndex !== null) { state.expiry.splice(renewIndex, 1); renewIndex = null; el("renewModal").classList.add("hidden"); persist(); } });
     el("renewCancelBtn").addEventListener("click", () => { renewIndex = null; el("renewModal").classList.add("hidden"); });
-
     el("saveMonthlyGoalBtn").addEventListener("click", () => { state.monthlyGoal = Math.max(0, Number(el("monthlyGoalInput").value || 0)); persist(); showToast("تم حفظ التارجت الشهري"); });
 
-    function setChannelInput(id, val) {
-      const num = Number(val || 0);
-      el(id).value = num > 0 ? String(num) : "";
-    }
+    function setChannelInput(id, val) { const num = Number(val || 0); el(id).value = num > 0 ? String(num) : ""; }
 
     function resetTargetForm() {
-      editTargetIndex = null;
-      forceAddDupOnce = false;
-      el("targetForm").reset();
-      el("tgtDate").value = todayISO();
-      ["delSales", "delCount", "takeSales", "takeCount", "dineSales", "dineCount", "talabatSales", "talabatCount"].forEach((id) => {
-        el(id).value = "";
-      });
-      el("targetFormTitle").textContent = "تسجيل مبيعات يومية (منافذ البيع الأربعة)";
-      el("saveTargetSubmitBtn").textContent = "حفظ المبيعات اليومية";
-      el("cancelEditTargetBtn").classList.add("hidden");
-      checkDuplicateWarning();
+      editTargetIndex = null; forceAddDupOnce = false; el("targetForm").reset(); el("tgtDate").value = todayISO();
+      ["delSales", "delCount", "takeSales", "takeCount", "dineSales", "dineCount", "talabatSales", "talabatCount"].forEach((id) => { el(id).value = ""; });
+      el("targetFormTitle").textContent = "تسجيل مبيعات يومية (منافذ البيع الأربعة)"; el("saveTargetSubmitBtn").textContent = "حفظ المبيعات اليومية"; el("cancelEditTargetBtn").classList.add("hidden"); checkDuplicateWarning();
     }
 
     el("cancelEditTargetBtn").addEventListener("click", resetTargetForm);
-
-    el("updateExistingDupBtn").addEventListener("click", () => {
-      const dupIdx = findDuplicateIndex();
-      if (dupIdx === -1) return;
-      state.targets[dupIdx] = buildTargetRecordFromForm();
-      resetTargetForm();
-      persist();
-      showToast("تم تحديث السجل القائم");
-    });
-
-    el("confirmAddDupBtn").addEventListener("click", () => {
-      forceAddDupOnce = true;
-      el("targetForm").requestSubmit();
-    });
+    el("updateExistingDupBtn").addEventListener("click", () => { const dupIdx = findDuplicateIndex(); if (dupIdx === -1) return; state.targets[dupIdx] = buildTargetRecordFromForm(); resetTargetForm(); persist(); showToast("تم تحديث السجل القائم"); });
+    el("confirmAddDupBtn").addEventListener("click", () => { forceAddDupOnce = true; el("targetForm").requestSubmit(); });
 
     el("targetForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const dupIdx = findDuplicateIndex();
-      if (dupIdx !== -1 && !forceAddDupOnce) {
-        el("duplicateWarning").classList.remove("hidden");
-        showToast("اختر تحديث السجل القائم أو إضافة كسجل منفصل");
-        return;
-      }
+      e.preventDefault(); const dupIdx = findDuplicateIndex();
+      if (dupIdx !== -1 && !forceAddDupOnce) { el("duplicateWarning").classList.remove("hidden"); showToast("اختر تحديث السجل القائم أو إضافة كسجل منفصل"); return; }
       const record = buildTargetRecordFromForm();
-      if (editTargetIndex !== null && state.targets[editTargetIndex]) {
-        state.targets[editTargetIndex] = record;
-        showToast("تم تحديث السجل اليومي");
-      } else {
-        state.targets.unshift(record);
-        showToast("تم حفظ مبيعات اليوم");
-      }
-      resetTargetForm();
-      persist();
+      if (editTargetIndex !== null && state.targets[editTargetIndex]) { state.targets[editTargetIndex] = record; showToast("تم تحديث السجل اليومي"); }
+      else { state.targets.unshift(record); showToast("تم حفظ مبيعات اليوم"); }
+      resetTargetForm(); persist();
     });
 
     el("targetsTableBody").addEventListener("click", (e) => {
       const editBtn = e.target.closest("[data-edit-tgt]");
       if (editBtn) {
-        const idx = Number(editBtn.dataset.editTgt);
-        const t = state.targets[idx];
-        if (!t) return;
-        editTargetIndex = idx; forceAddDupOnce = false;
-        el("tgtDate").value = t.date || todayISO();
-        el("tgtBrand").value = t.brand || "مطعم موران";
-        setChannelInput("delSales", t.channels?.delivery?.sales);
-        setChannelInput("delCount", t.channels?.delivery?.count);
-        setChannelInput("takeSales", t.channels?.takeaway?.sales);
-        setChannelInput("takeCount", t.channels?.takeaway?.count);
-        setChannelInput("dineSales", t.channels?.dineIn?.sales);
-        setChannelInput("dineCount", t.channels?.dineIn?.count);
-        setChannelInput("talabatSales", t.channels?.talabat?.sales);
-        setChannelInput("talabatCount", t.channels?.talabat?.count);
-        el("targetFormTitle").textContent = "تعديل سجل مبيعات يومية";
-        el("saveTargetSubmitBtn").textContent = "حفظ التعديل";
-        el("cancelEditTargetBtn").classList.remove("hidden");
-        checkDuplicateWarning();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
+        const idx = Number(editBtn.dataset.editTgt), t = state.targets[idx]; if (!t) return;
+        editTargetIndex = idx; forceAddDupOnce = false; el("tgtDate").value = t.date || todayISO(); el("tgtBrand").value = t.brand || "مطعم موران";
+        setChannelInput("delSales", t.channels?.delivery?.sales); setChannelInput("delCount", t.channels?.delivery?.count);
+        setChannelInput("takeSales", t.channels?.takeaway?.sales); setChannelInput("takeCount", t.channels?.takeaway?.count);
+        setChannelInput("dineSales", t.channels?.dineIn?.sales); setChannelInput("dineCount", t.channels?.dineIn?.count);
+        setChannelInput("talabatSales", t.channels?.talabat?.sales); setChannelInput("talabatCount", t.channels?.talabat?.count);
+        el("targetFormTitle").textContent = "تعديل سجل مبيعات يومية"; el("saveTargetSubmitBtn").textContent = "حفظ التعديل"; el("cancelEditTargetBtn").classList.remove("hidden");
+        checkDuplicateWarning(); window.scrollTo({ top: 0, behavior: "smooth" }); return;
       }
       const delBtn = e.target.closest("[data-del-tgt]");
-      if (delBtn) {
-        const idx = Number(delBtn.dataset.delTgt);
-        state.targets.splice(idx, 1);
-        if (editTargetIndex === idx) resetTargetForm();
-        persist();
-      }
+      if (delBtn) { const idx = Number(delBtn.dataset.delTgt); state.targets.splice(idx, 1); if (editTargetIndex === idx) resetTargetForm(); persist(); }
     });
 
     el("closeMonthBtn").addEventListener("click", () => {
-      const month = el("closeMonthSelect").value || currentMonthYM();
-      const rows = state.targets.filter((t) => (t.date || "").startsWith(month));
-      const totalSales = rows.reduce((sum, t) => sum + Number(t.totalSales || 0), 0);
-      const totalCount = rows.reduce((sum, t) => sum + Number(t.totalCount || 0), 0);
-      const avgCheck = totalCount > 0 ? totalSales / totalCount : 0;
-      const goal = Number(state.monthlyGoal || 0);
-      const pct = goal > 0 ? ((totalSales / goal) * 100).toFixed(1) : "0.0";
+      const month = el("closeMonthSelect").value || currentMonthYM(), rows = state.targets.filter((t) => (t.date || "").startsWith(month));
+      const totalSales = rows.reduce((sum, t) => sum + Number(t.totalSales || 0), 0), totalCount = rows.reduce((sum, t) => sum + Number(t.totalCount || 0), 0);
+      const avgCheck = totalCount > 0 ? totalSales / totalCount : 0, goal = Number(state.monthlyGoal || 0), pct = goal > 0 ? ((totalSales / goal) * 100).toFixed(1) : "0.0";
       const closure = { month, totalSales, totalCount, avgCheck, goal, pct, closedAt: new Date().toISOString() };
       const existingIdx = state.monthlyClosures.findIndex((c) => c.month === month);
-      if (existingIdx !== -1) state.monthlyClosures[existingIdx] = closure;
-      else state.monthlyClosures.unshift(closure);
-      persist();
-      showToast(`تم حفظ قفلة شهر ${month}`);
+      if (existingIdx !== -1) state.monthlyClosures[existingIdx] = closure; else state.monthlyClosures.unshift(closure);
+      persist(); showToast(`تم حفظ قفلة شهر ${month}`);
     });
 
-    el("closuresTableBody").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-del-closure]");
-      if (b) { state.monthlyClosures.splice(Number(b.dataset.delClosure), 1); persist(); }
-    });
-
-    el("recipeForm").addEventListener("submit", (e) => { e.preventDefault(); state.recipes.unshift({ name: el("recName").value.trim(), yield: el("recYield").value.trim(), notes: el("recNotes").value.trim() }); e.target.reset(); persist(); showToast("تم حفظ الريسبي"); });
-    el("recipesList").addEventListener("click", (e) => { const b = e.target.closest("[data-del-rec]"); if (b) { state.recipes.splice(Number(b.dataset.delRec), 1); persist(); } });
+    el("closuresTableBody").addEventListener("click", (e) => { const b = e.target.closest("[data-del-closure]"); if (b) { state.monthlyClosures.splice(Number(b.dataset.delClosure), 1); persist(); } });
 
     el("exportJsonBtn").addEventListener("click", () => {
-      const now = new Date();
-      const fileName = `mat3ami-backup-${now.toISOString().slice(0, 10)}_${now.toTimeString().slice(0, 5).replace(":", "-")}.json`;
+      const now = new Date(), fileName = `mat3ami-backup-${now.toISOString().slice(0, 10)}_${now.toTimeString().slice(0, 5).replace(":", "-")}.json`;
       const blob = new Blob([JSON.stringify({ app: "mat3ami", exportedAt: now.toISOString(), state }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
-      localStorage.setItem(BACKUP_META_KEY, String(Date.now()));
-      renderBackupReminder();
-      showToast(`تم تنزيل ${fileName}`);
+      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+      localStorage.setItem(BACKUP_META_KEY, String(Date.now())); renderBackupReminder(); showToast(`تم تنزيل ${fileName}`);
     });
 
     el("importJsonBtn").addEventListener("click", () => el("importFileInput").click());
     el("importFileInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try { state = normalizeState({ ...(JSON.parse(reader.result).state || JSON.parse(reader.result)), updatedAt: new Date().toISOString() }); applyTheme(); persist(true); showToast("تمت الاستعادة"); }
-        catch { showToast("ملف JSON غير صالح"); }
-        e.target.value = "";
-      };
+      const file = e.target.files?.[0]; if (!file) return; const reader = new FileReader();
+      reader.onload = () => { try { state = normalizeState({ ...(JSON.parse(reader.result).state || JSON.parse(reader.result)), updatedAt: new Date().toISOString() }); applyTheme(); persist(true); showToast("تمت الاستعادة"); } catch { showToast("ملف JSON غير صالح"); } e.target.value = ""; };
       reader.readAsText(file);
     });
 
@@ -2242,39 +1749,23 @@
 
     if ("serviceWorker" in navigator) {
       let refreshing = false;
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (refreshing) return;
-        refreshing = true;
-        window.location.reload();
-      });
-
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (refreshing) return; refreshing = true; window.location.reload(); });
       navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
         const promptUpdate = (worker) => {
           if (!worker || el("updateBanner")) return;
-          const bar = document.createElement("div");
-          bar.id = "updateBanner";
-          bar.className = "delivery-banner";
+          const bar = document.createElement("div"); bar.id = "updateBanner"; bar.className = "delivery-banner";
           bar.style.cssText = "position:fixed;bottom:76px;left:14px;right:14px;z-index:950;max-width:952px;margin:0 auto;";
           bar.innerHTML = '<span>تتوفر نسخة أحدث من مطعمي</span><button id="applyUpdateBtn" class="primary small" type="button">تحديث الآن</button>';
           document.body.appendChild(bar);
           el("applyUpdateBtn").addEventListener("click", () => worker.postMessage({ type: "SKIP_WAITING" }));
         };
-
         if (reg.waiting) promptUpdate(reg.waiting);
         reg.addEventListener("updatefound", () => {
-          const installing = reg.installing;
-          if (!installing) return;
-          installing.addEventListener("statechange", () => {
-            if (installing.state === "installed" && navigator.serviceWorker.controller) {
-              promptUpdate(installing);
-            }
-          });
+          const installing = reg.installing; if (!installing) return;
+          installing.addEventListener("statechange", () => { if (installing.state === "installed" && navigator.serviceWorker.controller) promptUpdate(installing); });
         });
-
         const checkNow = () => reg.update().catch(() => {});
-        document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "visible") checkNow();
-        });
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkNow(); });
         checkNow();
       }).catch(() => {});
     }
