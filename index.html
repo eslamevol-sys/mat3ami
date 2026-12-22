@@ -412,7 +412,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي</h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.1</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -630,6 +630,18 @@
           <h2 id="targetFormTitle">تسجيل مبيعات يومية (منافذ البيع الأربعة)</h2>
           <button id="cancelEditTargetBtn" type="button" class="hidden">إلغاء التعديل</button>
         </div>
+
+        <div class="channel-box">
+          <h3>لصق سريع لتقرير POS (يدعم جدول MoreIn / Pizza King)</h3>
+          <label>الصق سطور التقرير هنا <textarea id="posQuickText" rows="3" placeholder="مثال: التوصيل 4655.25 196.74 4458.51 368.41 4826.92 ... 13 423.28"></textarea></label>
+          <div class="row-actions" style="margin-top:8px;">
+            <button id="parseMoranBtn" type="button" class="small primary">توزيع موران</button>
+            <button id="parsePizzaBtn" type="button" class="small">توزيع بيتزا كينج</button>
+            <button id="parseAutoBtn" type="button" class="small">توزيع تلقائي</button>
+            <button id="clearPosBtn" type="button" class="small">مسح النص</button>
+          </div>
+        </div>
+
         <div id="duplicateWarning" class="dup-warn hidden">
           <div style="margin-bottom:8px;">تنبيه: يوجد سجل محفوظ بنفس التاريخ والمطعم بالفعل.</div>
           <div class="row-actions">
@@ -637,6 +649,7 @@
             <button id="confirmAddDupBtn" type="button" class="small">إضافة كسجل منفصل</button>
           </div>
         </div>
+
         <form id="targetForm">
           <div class="grid">
             <label>التاريخ <input id="tgtDate" type="date" required /></label>
@@ -1334,6 +1347,82 @@
       return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
+    function normalizeDigits(str) {
+      return String(str || "")
+        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+        .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+    }
+
+    function sliceBrandBlock(lines, brandMode) {
+      if (!brandMode || brandMode === "auto") return lines;
+      const startRegex = brandMode === "moran" ? /morein|موران/i : /pizza\s*king|بيتزا\s*كينج/i;
+      const otherRegex = brandMode === "moran" ? /pizza\s*king|بيتزا\s*كينج/i : /morein|موران/i;
+      const startIdx = lines.findIndex((l) => startRegex.test(l));
+      if (startIdx === -1) return lines;
+      const block = [];
+      for (let i = startIdx; i < lines.length; i++) {
+        if (i > startIdx && otherRegex.test(lines[i])) break;
+        block.push(lines[i]);
+      }
+      return block;
+    }
+
+    function parsePosReportText(text, brandMode = "auto") {
+      const clean = normalizeDigits(text);
+      const allLines = clean.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const lines = sliceBrandBlock(allLines, brandMode);
+
+      const channelMap = [
+        { keys: ["التوصيل", "توصيل", "دليفري", "delivery"], salesId: "delSales", countId: "delCount" },
+        { keys: ["الطاولات", "طاولات", "صالة", "dine"], salesId: "dineSales", countId: "dineCount" },
+        { keys: ["تيك", "takeaway", "take"], salesId: "takeSales", countId: "takeCount" },
+        { keys: ["طلبات", "talabat"], salesId: "talabatSales", countId: "talabatCount" }
+      ];
+
+      if (brandMode === "moran" || /morein|موران/i.test(clean)) el("tgtBrand").value = "مطعم موران";
+      else if (brandMode === "pizza" || /pizza\s*king|بيتزا\s*كينج/i.test(clean)) el("tgtBrand").value = "مطعم بيتزا كينج";
+
+      const dateMatch = clean.match(/\b(\d{2})\/(\d{2})\/(\d{2})\b/);
+      if (dateMatch) {
+        const [, dd, mm, yy] = dateMatch;
+        el("tgtDate").value = `20${yy}-${mm}-${dd}`;
+      }
+
+      let matched = 0;
+      for (const line of lines) {
+        if (/الاجمالي|الإجمالي|اجمالي/i.test(line)) continue;
+        const entry = channelMap.find((m) => m.keys.some((k) => line.toLowerCase().includes(k.toLowerCase())));
+        if (!entry) continue;
+
+        const nums = (line.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) || []).map((n) => Number(n.replace(/,/g, "")));
+        if (nums.length >= 11) {
+          setChannelInput(entry.salesId, nums[4]);
+          setChannelInput(entry.countId, nums[10]);
+          matched++;
+        } else if (nums.length >= 2) {
+          setChannelInput(entry.salesId, nums[0]);
+          setChannelInput(entry.countId, nums[1]);
+          matched++;
+        }
+      }
+      forceAddDupOnce = false;
+      checkDuplicateWarning();
+      return matched;
+    }
+
+    function runPosParse(brandMode) {
+      const txt = (el("posQuickText").value || "").trim();
+      if (!txt) { showToast("الصق نص التقرير أولاً"); return; }
+      const count = parsePosReportText(txt, brandMode);
+      const label = brandMode === "moran" ? "موران" : brandMode === "pizza" ? "بيتزا كينج" : "تلقائي";
+      showToast(count ? `تم توزيع ${count} منافذ (${label})` : "لم يتم التعرف على أرقام واضحة");
+    }
+
+    el("parseMoranBtn").addEventListener("click", () => runPosParse("moran"));
+    el("parsePizzaBtn").addEventListener("click", () => runPosParse("pizza"));
+    el("parseAutoBtn").addEventListener("click", () => runPosParse("auto"));
+    el("clearPosBtn").addEventListener("click", () => { el("posQuickText").value = ""; });
+
     function buildTargetRecordFromForm() {
       const channels = {
         delivery: { sales: Number(el("delSales").value || 0), count: Number(el("delCount").value || 0) },
@@ -1415,9 +1504,7 @@
         btn.classList.add("active");
         const target = btn.dataset.tab;
         TABS.forEach((name) => el("tab-" + name).classList.toggle("hidden", name !== target));
-        if (target === "expiry") {
-          renderExpiry(true);
-        }
+        if (target === "expiry") renderExpiry(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
