@@ -250,7 +250,7 @@
     // ==========================================
     // 1. إعدادات Firebase (اختياري - ضع بياناتك هنا)
     // ==========================================
-    const FIREBASE_CONFIG = null; // مثال: { apiKey: "", authDomain: "", projectId: "", ... }
+    const FIREBASE_CONFIG = null; // مثال: { apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" }
     let firestoreDb = null;
 
     async function initFirebaseIfConfigured() {
@@ -265,8 +265,26 @@
         const badge = document.getElementById("cloudBadge");
         badge.textContent = "متصل بـ Firebase";
         badge.classList.add("ok");
+        await syncReportsFromFirestore();
       } catch (e) {
         console.warn("Firebase init skipped:", e);
+      }
+    }
+
+    async function syncReportsFromFirestore() {
+      if (!firestoreDb) return;
+      try {
+        const snap = await firestoreDb.getDocs(firestoreDb.collection(firestoreDb.db, "matami_sales"));
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data && data.reportDate) {
+            state.reports[data.reportDate] = data;
+          }
+        });
+        persistLocal();
+        renderTargets();
+      } catch (e) {
+        console.warn("Firestore sync skipped:", e);
       }
     }
 
