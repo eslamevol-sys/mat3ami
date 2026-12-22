@@ -1581,7 +1581,9 @@
       if (!el("tgtDate").value) el("tgtDate").value = todayISO();
     }
 
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js?v=8", { updateViaCache: "reload" }).catch(() => {});
+    }
 
     loadLocal(); applyTheme(); updateTodayHeader(); renderAll(); initFirebase();
   </script>
