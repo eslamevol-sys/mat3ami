@@ -44,7 +44,7 @@
       padding: 16px 14px 96px;
     }
 
-    .app { max-width: 960px; margin: 0 auto; }
+    .app { max-width: 980px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -125,7 +125,7 @@
       backdrop-filter: blur(12px);
     }
     .bottom-nav-inner {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -206,9 +206,23 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
+    }
+
+    .channel-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .channel-box h3 { margin: 0 0 8px; font-size: 0.92rem; color: var(--accent); }
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
     }
 
     .kpi-grid {
@@ -223,7 +237,7 @@
       padding: 12px;
     }
     .kpi small { color: var(--muted); font-size: 0.78rem; display: block; }
-    .kpi strong { font-size: 1.25rem; font-weight: 800; display: block; margin-top: 4px; }
+    .kpi strong { font-size: 1.2rem; font-weight: 800; display: block; margin-top: 4px; }
 
     .chips {
       display: flex;
@@ -245,33 +259,29 @@
       border-color: var(--accent);
     }
 
-    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; color: var(--muted); }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.83rem; color: var(--muted); }
     input, select, textarea {
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td {
       padding: 10px 8px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.14);
       text-align: right;
+      white-space: nowrap;
     }
     th { color: var(--muted); font-weight: 700; }
 
-    /* بطاقات الصلاحيات المرنة للموبايل */
-    .expiry-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .expiry-list { display: flex; flex-direction: column; gap: 10px; }
     .expiry-row {
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) auto auto;
@@ -282,73 +292,18 @@
       border-radius: 14px;
       padding: 12px;
     }
-    .expiry-main {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .expiry-title {
-      font-weight: 800;
-      font-size: 0.95rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .expiry-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .dept-tag {
-      background: rgba(16, 185, 129, 0.14);
-      color: #6ee7b7;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    body.light .dept-tag {
-      color: var(--accent-2);
-    }
-    .date-pill {
-      direction: ltr;
-      unicode-bidi: isolate;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      font-size: 0.82rem;
-    }
-    .expiry-status {
-      text-align: center;
-      white-space: nowrap;
-      font-size: 0.82rem;
-      padding: 4px 8px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-    }
-    .expiry-actions {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .expiry-actions button {
-      white-space: nowrap;
-      margin: 0;
-    }
+    .expiry-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .expiry-title { font-weight: 800; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .expiry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+    .dept-tag { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; padding: 2px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+    body.light .dept-tag { color: var(--accent-2); }
+    .date-pill { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.82rem; }
+    .expiry-status { text-align: center; white-space: nowrap; font-size: 0.82rem; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+    .expiry-actions { display: flex; flex-direction: row; align-items: center; gap: 6px; flex-shrink: 0; }
+    .expiry-actions button { white-space: nowrap; margin: 0; }
     @media (max-width: 480px) {
-      .expiry-row {
-        grid-template-columns: 1fr auto;
-      }
-      .expiry-status {
-        grid-column: 1 / -1;
-        text-align: right;
-      }
+      .expiry-row { grid-template-columns: 1fr auto; }
+      .expiry-status { grid-column: 1 / -1; text-align: right; }
     }
 
     .status-ok { color: #34d399; font-weight: 700; }
@@ -379,7 +334,6 @@
       padding: 12px;
       margin-bottom: 10px;
     }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -392,7 +346,7 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -421,7 +375,33 @@
     <!-- تبويبة ملخص -->
     <section id="tab-summary">
       <div class="card">
-        <h2>ملخص سريع</h2>
+        <h2>ملخص التارجت والمساهمة</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <small>التارجت الشهري المطلوب</small>
+            <strong id="sumMonthlyGoal">0</strong>
+          </div>
+          <div class="kpi">
+            <small>إجمالي المبيعات (موران + بيتزا كينج)</small>
+            <strong id="sumSales">0</strong>
+          </div>
+          <div class="kpi">
+            <small>نسبة تحقيق التارجت</small>
+            <strong id="sumPct" class="status-ok">0%</strong>
+          </div>
+          <div class="kpi">
+            <small>مساهمة مطعم موران</small>
+            <strong id="sumMoranContrib">0%</strong>
+          </div>
+          <div class="kpi">
+            <small>مساهمة مطعم بيتزا كينج</small>
+            <strong id="sumPizzaContrib">0%</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ملخص الصلاحيات والأصناف</h2>
         <div class="kpi-grid">
           <div class="kpi">
             <small>أصناف صلاحية سليمة</small>
@@ -432,14 +412,6 @@
             <strong id="sumExpAlert" class="status-warn">0</strong>
           </div>
           <div class="kpi">
-            <small>إجمالي المبيعات المسجلة</small>
-            <strong id="sumSales">0</strong>
-          </div>
-          <div class="kpi">
-            <small>نسبة تحقيق التارجت</small>
-            <strong id="sumPct" class="status-ok">0%</strong>
-          </div>
-          <div class="kpi">
             <small>الأصناف الثابتة</small>
             <strong id="sumCatalog">0</strong>
           </div>
@@ -448,21 +420,7 @@
 
       <div class="card">
         <h2>أقرب الأصناف للانتهاء</h2>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>الصنف</th>
-                <th>القسم</th>
-                <th>الانتهاء / المدة</th>
-                <th>الحالة</th>
-              </tr>
-            </thead>
-            <tbody id="summaryExpiryBody">
-              <tr><td colspan="4">لا توجد أصناف مسجلة</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <div id="summaryExpiryBody" class="expiry-list"></div>
       </div>
     </section>
 
@@ -562,6 +520,10 @@
               تاريخ الانتهاء (تلقائي — ناقص يوم)
               <input id="expDate" type="date" required />
             </label>
+            <label>
+              عدد ما جاء في الطلبية (اختياري)
+              <input id="expQty" type="number" min="0" step="1" placeholder="اختياري" />
+            </label>
           </div>
           <button class="primary" type="submit">تسجيل الصلاحية</button>
         </form>
@@ -579,7 +541,34 @@
     <!-- تبويب التارجت -->
     <section id="tab-targets" class="hidden">
       <div class="card">
-        <h2>تسجيل تقرير تارجت يومي</h2>
+        <h2>التارجت الشهري المطلوب (موحد)</h2>
+        <div class="grid" style="grid-template-columns: 2fr 1fr;">
+          <label>
+            قيمة التارجت الشهري المطلوب (بدون تقسيم)
+            <input id="monthlyGoalInput" type="number" min="0" step="0.01" placeholder="مثال: 1500000" />
+          </label>
+          <label style="justify-content:flex-end;">
+            <button id="saveMonthlyGoalBtn" class="primary" type="button">حفظ التارجت الشهري</button>
+          </label>
+        </div>
+        <div class="kpi-grid" style="margin-top:8px;">
+          <div class="kpi">
+            <small>مساهمة مطعم موران</small>
+            <strong id="tgtMoranSummary">0 (0%)</strong>
+          </div>
+          <div class="kpi">
+            <small>مساهمة مطعم بيتزا كينج</small>
+            <strong id="tgtPizzaSummary">0 (0%)</strong>
+          </div>
+          <div class="kpi">
+            <small>متوسط الشيك العام</small>
+            <strong id="tgtAvgCheckSummary">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>تسجيل مبيعات يومية (منافذ البيع الأربعة)</h2>
         <form id="targetForm">
           <div class="grid">
             <label>
@@ -587,41 +576,67 @@
               <input id="tgtDate" type="date" required />
             </label>
             <label>
-              البراند / القسم
-              <select id="tgtBrand">
-                <option value="مطعم مؤمن">مطعم مؤمن</option>
-                <option value="مطعم بيتزا">مطعم بيتزا</option>
+              المطعم
+              <select id="tgtBrand" required>
+                <option value="مطعم موران">مطعم موران</option>
+                <option value="مطعم بيتزا كينج">مطعم بيتزا كينج</option>
               </select>
             </label>
-            <label>
-              المبيعات الفعلية
-              <input id="tgtSales" type="number" step="0.01" min="0" required />
-            </label>
-            <label>
-              التارجت المطلوب
-              <input id="tgtGoal" type="number" step="0.01" min="0" required />
-            </label>
           </div>
-          <button class="primary" type="submit">حفظ التقرير</button>
+
+          <div class="channel-box">
+            <h3>دليفري</h3>
+            <div class="channel-grid">
+              <label>المبيعات <input id="delSales" type="number" min="0" step="0.01" value="0" /></label>
+              <label>عدد الفواتير <input id="delCount" type="number" min="0" step="1" value="0" /></label>
+            </div>
+          </div>
+
+          <div class="channel-box">
+            <h3>تيك أواي</h3>
+            <div class="channel-grid">
+              <label>المبيعات <input id="takeSales" type="number" min="0" step="0.01" value="0" /></label>
+              <label>عدد الفواتير <input id="takeCount" type="number" min="0" step="1" value="0" /></label>
+            </div>
+          </div>
+
+          <div class="channel-box">
+            <h3>صالة</h3>
+            <div class="channel-grid">
+              <label>المبيعات <input id="dineSales" type="number" min="0" step="0.01" value="0" /></label>
+              <label>عدد الفواتير <input id="dineCount" type="number" min="0" step="1" value="0" /></label>
+            </div>
+          </div>
+
+          <div class="channel-box">
+            <h3>طلبات</h3>
+            <div class="channel-grid">
+              <label>المبيعات <input id="talabatSales" type="number" min="0" step="0.01" value="0" /></label>
+              <label>عدد الفواتير <input id="talabatCount" type="number" min="0" step="1" value="0" /></label>
+            </div>
+          </div>
+
+          <button class="primary" type="submit">حفظ المبيعات اليومية</button>
         </form>
       </div>
 
       <div class="card">
-        <h2>سجل التقارير</h2>
+        <h2>سجل المبيعات ومتوسط الشيك</h2>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th>التاريخ</th>
-                <th>البراند</th>
-                <th>الفعلي</th>
-                <th>التارجت</th>
-                <th>النسبة</th>
+                <th>المطعم</th>
+                <th>إجمالي المبيعات</th>
+                <th>الفواتير</th>
+                <th>متوسط الشيك</th>
+                <th>مساهمة في التارجت</th>
                 <th>إجراء</th>
               </tr>
             </thead>
             <tbody id="targetsTableBody">
-              <tr><td colspan="6">لا توجد تقارير محفوظة</td></tr>
+              <tr><td colspan="7">لا توجد تقارير محفوظة</td></tr>
             </tbody>
           </table>
         </div>
@@ -677,7 +692,7 @@
     </section>
   </div>
 
-  <!-- نافذة تسجيل طلبية جماعية (السبت / الثلاثاء) -->
+  <!-- نافذة تسجيل طلبية جماعية -->
   <div id="batchModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h2 style="margin:0 0 8px;">تسجيل طلبية جماعية</h2>
@@ -707,6 +722,10 @@
           تاريخ الانتهاء الجديد
           <input id="renewDate" type="date" />
         </label>
+        <label style="grid-column: 1 / -1;">
+          عدد ما جاء في الطلبية (اختياري)
+          <input id="renewQty" type="number" min="0" step="1" placeholder="اختياري" />
+        </label>
       </div>
       <div class="row-actions">
         <button id="renewSaveBtn" class="primary" type="button">إضافة بتاريخ جديد</button>
@@ -718,30 +737,12 @@
 
   <nav class="bottom-nav" aria-label="التنقل السفلي">
     <div class="bottom-nav-inner">
-      <button class="tab active" data-tab="summary" type="button">
-        <span class="icon">📊</span>
-        <span>ملخص</span>
-      </button>
-      <button class="tab" data-tab="items" type="button">
-        <span class="icon">📦</span>
-        <span>الأصناف</span>
-      </button>
-      <button class="tab" data-tab="expiry" type="button">
-        <span class="icon">⏱️</span>
-        <span>الصلاحيات</span>
-      </button>
-      <button class="tab" data-tab="targets" type="button">
-        <span class="icon">🎯</span>
-        <span>التارجت</span>
-      </button>
-      <button class="tab" data-tab="recipes" type="button">
-        <span class="icon">📋</span>
-        <span>الريسبي</span>
-      </button>
-      <button class="tab" data-tab="backup" type="button">
-        <span class="icon">💾</span>
-        <span>النسخ</span>
-      </button>
+      <button class="tab active" data-tab="summary" type="button"><span class="icon">📊</span><span>ملخص</span></button>
+      <button class="tab" data-tab="items" type="button"><span class="icon">📦</span><span>الأصناف</span></button>
+      <button class="tab" data-tab="expiry" type="button"><span class="icon">⏱️</span><span>الصلاحيات</span></button>
+      <button class="tab" data-tab="targets" type="button"><span class="icon">🎯</span><span>التارجت</span></button>
+      <button class="tab" data-tab="recipes" type="button"><span class="icon">📋</span><span>الريسبي</span></button>
+      <button class="tab" data-tab="backup" type="button"><span class="icon">💾</span><span>النسخ</span></button>
     </div>
   </nav>
 
@@ -749,18 +750,10 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-    const FIREBASE_CONFIG = {
-      projectId: "eslam-eef20"
-    };
-
-    const LOCAL_KEY = "mat3ami_state_v3";
+    const FIREBASE_CONFIG = { projectId: "eslam-eef20" };
+    const LOCAL_KEY = "mat3ami_state_v4";
     const DOC_PATH = ["mat3ami_app", "workspace_state"];
 
     const DEFAULT_DEPARTMENTS = ["جبن", "صوصات", "سلطات", "لحوم", "عجائن", "خضار"];
@@ -781,6 +774,7 @@
     let state = {
       updatedAt: new Date(0).toISOString(),
       theme: "dark",
+      monthlyGoal: 0,
       departments: [...DEFAULT_DEPARTMENTS],
       catalog: [...DEFAULT_CATALOG],
       expiry: [],
@@ -800,10 +794,7 @@
 
     function todayISO() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     function addDaysToDate(dateStr, days) {
@@ -848,6 +839,7 @@
       return {
         updatedAt: raw.updatedAt || new Date(0).toISOString(),
         theme: raw.theme || "dark",
+        monthlyGoal: Number(raw.monthlyGoal || 0),
         departments,
         catalog,
         expiry: Array.isArray(raw.expiry) ? raw.expiry : [],
@@ -864,7 +856,7 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v2") || localStorage.getItem("mat3ami_state_v1");
+        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem("mat3ami_state_v3") || localStorage.getItem("mat3ami_state_v2") || localStorage.getItem("mat3ami_state_v1");
         if (!raw) return;
         state = normalizeState(JSON.parse(raw));
       } catch (e) {
@@ -885,7 +877,7 @@
         el("cloudBadge").textContent = "متصل بـ Firebase";
         el("cloudBadge").classList.remove("offline");
         await pullFromCloudIfNewer();
-      } catch (e) {
+      } catch {
         el("cloudBadge").textContent = "وضع أوفلاين / محلي";
         el("cloudBadge").classList.add("offline");
       }
@@ -897,6 +889,7 @@
         const ref = doc(db, DOC_PATH[0], DOC_PATH[1]);
         await setDoc(ref, {
           updatedAt: state.updatedAt,
+          monthlyGoal: state.monthlyGoal,
           departments: state.departments,
           catalog: state.catalog,
           expiry: state.expiry,
@@ -947,10 +940,7 @@
     function renderDeliveryBanner() {
       const code = getDeliveryDayCode();
       const banner = el("deliveryBanner");
-      if (!code) {
-        banner.classList.add("hidden");
-        return;
-      }
+      if (!code) { banner.classList.add("hidden"); return; }
       const dayName = code === "sat" ? "السبت" : "الثلاثاء";
       const count = state.catalog.filter((p) => p.deliveryDay === "both" || p.deliveryDay === code).length;
       el("deliveryBannerText").textContent = `تذكير: اليوم ${dayName} — موعد وصول الطلبية (${count} صنف ثابت)`;
@@ -960,31 +950,35 @@
     function evaluateExpiry(item) {
       const dateStr = (item.expiresAt || "").slice(0, 10);
       const days = diffDaysFromToday(dateStr);
-      if (days === null || Number.isNaN(days)) {
-        return { days: Infinity, label: "-", status: "غير محدد", cls: "", isAlert: false };
-      }
-      if (days < 0) {
-        return { days, label: `${dateStr} (منتهي منذ ${Math.abs(days)} يوم)`, status: "منتهي", cls: "status-exp", isAlert: true };
-      }
-      if (days === 0) {
-        return { days, label: `${dateStr} (ينتهي اليوم)`, status: "ينتهي اليوم", cls: "status-exp", isAlert: true };
-      }
-      if (days <= 2) {
-        return { days, label: `${dateStr} (${days} يوم)`, status: "قريب الانتهاء", cls: "status-warn", isAlert: true };
-      }
+      if (days === null || Number.isNaN(days)) return { days: Infinity, label: "-", status: "غير محدد", cls: "", isAlert: false };
+      if (days < 0) return { days, label: `${dateStr} (منتهي منذ ${Math.abs(days)} يوم)`, status: "منتهي", cls: "status-exp", isAlert: true };
+      if (days === 0) return { days, label: `${dateStr} (ينتهي اليوم)`, status: "ينتهي اليوم", cls: "status-exp", isAlert: true };
+      if (days <= 2) return { days, label: `${dateStr} (${days} يوم)`, status: "قريب الانتهاء", cls: "status-warn", isAlert: true };
       return { days, label: `${dateStr} (${days} يوم)`, status: "سليم", cls: "status-ok", isAlert: false };
     }
 
-    function renderItemsTab() {
-      el("itemDept").innerHTML = state.departments.map((d) =>
-        `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`
-      ).join("");
+    function getTargetStats() {
+      let moranSales = 0, pizzaSales = 0, totalCount = 0;
+      state.targets.forEach((t) => {
+        const sales = Number(t.totalSales || 0);
+        const count = Number(t.totalCount || 0);
+        totalCount += count;
+        if (t.brand === "مطعم موران") moranSales += sales;
+        else pizzaSales += sales;
+      });
+      const totalSales = moranSales + pizzaSales;
+      const goal = Number(state.monthlyGoal || 0);
+      const pct = goal > 0 ? ((totalSales / goal) * 100).toFixed(1) : "0.0";
+      const moranContrib = goal > 0 ? ((moranSales / goal) * 100).toFixed(1) : "0.0";
+      const pizzaContrib = goal > 0 ? ((pizzaSales / goal) * 100).toFixed(1) : "0.0";
+      const avgCheck = totalCount > 0 ? (totalSales / totalCount) : 0;
+      return { goal, totalSales, moranSales, pizzaSales, totalCount, pct, moranContrib, pizzaContrib, avgCheck };
+    }
 
+    function renderItemsTab() {
+      el("itemDept").innerHTML = state.departments.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
       const tbody = el("itemsTableBody");
-      if (!state.catalog.length) {
-        tbody.innerHTML = '<tr><td colspan="5">لا توجد أصناف ثابتة</td></tr>';
-        return;
-      }
+      if (!state.catalog.length) { tbody.innerHTML = '<tr><td colspan="5">لا توجد أصناف ثابتة</td></tr>'; return; }
       tbody.innerHTML = state.catalog.map((p, idx) => `
         <tr>
           <td>${escapeHtml(p.name)}</td>
@@ -999,82 +993,70 @@
     function renderExpiryControls() {
       const allDepts = ["الكل", ...state.departments];
       if (!allDepts.includes(activeDeptFilter)) activeDeptFilter = "الكل";
+      el("deptFilterChips").innerHTML = allDepts.map((d) =>
+        `<button type="button" class="chip ${d === activeDeptFilter ? "selected" : ""}" data-dept-filter="${escapeHtml(d)}">${escapeHtml(d)}</button>`
+      ).join("");
 
-      el("deptFilterChips").innerHTML = allDepts.map((d) => `
-        <button type="button" class="chip ${d === activeDeptFilter ? "selected" : ""}" data-dept-filter="${escapeHtml(d)}">
-          ${escapeHtml(d)}
-        </button>
-      `).join("");
-
-      const filtered = activeDeptFilter === "الكل"
-        ? state.catalog
-        : state.catalog.filter((p) => p.dept === activeDeptFilter);
-
+      const filtered = activeDeptFilter === "الكل" ? state.catalog : state.catalog.filter((p) => p.dept === activeDeptFilter);
       const select = el("expItemSelect");
       const prevVal = select.value;
       select.innerHTML = filtered.length
         ? filtered.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.dept)} — ${p.defaultDays}ي)</option>`).join("")
         : `<option value="">أضف أصنافاً من تبويب الأصناف أولاً</option>`;
-
       if (filtered.some((p) => p.id === prevVal)) select.value = prevVal;
       syncExpiryDates();
     }
 
     function syncExpiryDates() {
       const preset = state.catalog.find((p) => p.id === el("expItemSelect").value);
-      if (!preset) {
-        el("expDeptDisplay").value = "";
-        return;
-      }
+      if (!preset) { el("expDeptDisplay").value = ""; return; }
       el("expDeptDisplay").value = preset.dept;
       if (!el("expArrivalDate").value) el("expArrivalDate").value = todayISO();
       el("expDate").value = addDaysToDate(el("expArrivalDate").value, preset.defaultDays);
     }
 
     function renderSummary() {
-      let okCount = 0;
-      let alertCount = 0;
-      const evaluated = state.expiry
-        .map((item, idx) => ({ item, idx, info: evaluateExpiry(item) }))
-        .sort((a, b) => a.info.days - b.info.days);
+      const stats = getTargetStats();
+      el("sumMonthlyGoal").textContent = stats.goal.toLocaleString("ar-EG");
+      el("sumSales").textContent = stats.totalSales.toLocaleString("ar-EG");
+      el("sumPct").textContent = stats.pct + "%";
+      el("sumPct").className = Number(stats.pct) >= 100 ? "status-ok" : "status-warn";
+      el("sumMoranContrib").textContent = `${stats.moranContrib}%`;
+      el("sumPizzaContrib").textContent = `${stats.pizzaContrib}%`;
 
-      evaluated.forEach(({ info }) => {
-        if (info.isAlert) alertCount++;
-        else okCount++;
-      });
-
-      const totalSales = state.targets.reduce((acc, t) => acc + Number(t.sales || 0), 0);
-      const totalGoal = state.targets.reduce((acc, t) => acc + Number(t.goal || 0), 0);
-      const pct = totalGoal > 0 ? ((totalSales / totalGoal) * 100).toFixed(1) : "0.0";
+      let okCount = 0, alertCount = 0;
+      const evaluated = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) })).sort((a, b) => a.info.days - b.info.days);
+      evaluated.forEach(({ info }) => info.isAlert ? alertCount++ : okCount++);
 
       el("sumExpOk").textContent = okCount;
       el("sumExpAlert").textContent = alertCount;
-      el("sumSales").textContent = totalSales.toLocaleString("ar-EG");
-      el("sumPct").textContent = pct + "%";
-      el("sumPct").className = Number(pct) >= 100 ? "status-ok" : "status-warn";
       el("sumCatalog").textContent = state.catalog.length;
 
-      const body = el("summaryExpiryBody");
+      const box = el("summaryExpiryBody");
       if (!evaluated.length) {
-        body.innerHTML = '<tr><td colspan="4">لا توجد أصناف مسجلة</td></tr>';
+        box.innerHTML = '<div class="expiry-row"><div class="expiry-title">لا توجد أصناف مسجلة</div></div>';
         return;
       }
-      body.innerHTML = evaluated.slice(0, 5).map(({ item, info }) => `
-        <tr>
-          <td>${escapeHtml(item.name)}</td>
-          <td>${escapeHtml(item.dept)}</td>
-          <td class="${info.cls}">${info.label}</td>
-          <td class="${info.cls}">${info.status}</td>
-        </tr>
-      `).join("");
+      box.innerHTML = evaluated.slice(0, 5).map(({ item, info }) => {
+        const qtyTag = item.qty ? ` • عدد: ${Number(item.qty)}` : "";
+        return `
+          <div class="expiry-row">
+            <div class="expiry-main">
+              <div class="expiry-title">${escapeHtml(item.name)}</div>
+              <div class="expiry-meta">
+                <span class="dept-tag">${escapeHtml(item.dept)}</span>
+                <span class="date-pill">${escapeHtml((item.expiresAt || "").slice(0, 10))}${qtyTag}</span>
+              </div>
+            </div>
+            <div class="expiry-status ${info.cls}">${info.status}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderExpiry() {
       const box = el("expiryTableBody");
-      const evaluated = state.expiry
-        .map((item, idx) => ({ item, idx, info: evaluateExpiry(item) }))
-        .sort((a, b) => a.info.days - b.info.days);
-
+      const evaluated = state.expiry.map((item, idx) => ({ item, idx, info: evaluateExpiry(item) })).sort((a, b) => a.info.days - b.info.days);
       const alertCount = evaluated.filter((x) => x.info.isAlert).length;
       const expiredCount = evaluated.filter((x) => x.info.days <= 0).length;
 
@@ -1088,21 +1070,15 @@
 
       box.innerHTML = evaluated.map(({ item, idx, info }) => {
         const dateStr = (item.expiresAt || "").slice(0, 10);
-        const remText = Number.isFinite(info.days)
-          ? info.days < 0
-            ? `منتهي ${Math.abs(info.days)}ي`
-            : info.days === 0
-              ? "اليوم"
-              : `${info.days}ي`
-          : "-";
-
+        const remText = Number.isFinite(info.days) ? (info.days < 0 ? `منتهي ${Math.abs(info.days)}ي` : info.days === 0 ? "اليوم" : `${info.days}ي`) : "-";
+        const qtyText = item.qty ? ` • عدد: ${Number(item.qty)}` : "";
         return `
           <div class="expiry-row">
             <div class="expiry-main">
               <div class="expiry-title">${escapeHtml(item.name)}</div>
               <div class="expiry-meta">
                 <span class="dept-tag">${escapeHtml(item.dept)}</span>
-                <span class="date-pill">${escapeHtml(dateStr)} • ${remText}</span>
+                <span class="date-pill">${escapeHtml(dateStr)} • ${remText}${escapeHtml(qtyText)}</span>
               </div>
             </div>
             <div class="expiry-status ${info.cls}">${info.status}</div>
@@ -1116,20 +1092,27 @@
     }
 
     function renderTargets() {
+      el("monthlyGoalInput").value = state.monthlyGoal || "";
+      const stats = getTargetStats();
+      el("tgtMoranSummary").textContent = `${stats.moranSales.toLocaleString("ar-EG")} (${stats.moranContrib}%)`;
+      el("tgtPizzaSummary").textContent = `${stats.pizzaSales.toLocaleString("ar-EG")} (${stats.pizzaContrib}%)`;
+      el("tgtAvgCheckSummary").textContent = stats.avgCheck.toFixed(1);
+
       const tbody = el("targetsTableBody");
-      if (!state.targets.length) {
-        tbody.innerHTML = '<tr><td colspan="6">لا توجد تقارير محفوظة</td></tr>';
-        return;
-      }
+      if (!state.targets.length) { tbody.innerHTML = '<tr><td colspan="7">لا توجد تقارير محفوظة</td></tr>'; return; }
       tbody.innerHTML = state.targets.map((t, idx) => {
-        const pct = t.goal > 0 ? ((t.sales / t.goal) * 100).toFixed(1) : "0.0";
+        const sales = Number(t.totalSales || 0);
+        const count = Number(t.totalCount || 0);
+        const avg = count > 0 ? (sales / count).toFixed(1) : "0.0";
+        const contrib = stats.goal > 0 ? ((sales / stats.goal) * 100).toFixed(1) + "%" : "-";
         return `
           <tr>
             <td>${escapeHtml(t.date)}</td>
             <td>${escapeHtml(t.brand)}</td>
-            <td>${Number(t.sales).toLocaleString("ar-EG")}</td>
-            <td>${Number(t.goal).toLocaleString("ar-EG")}</td>
-            <td class="${Number(pct) >= 100 ? "status-ok" : "status-warn"}">${pct}%</td>
+            <td>${sales.toLocaleString("ar-EG")}</td>
+            <td>${count}</td>
+            <td>${avg}</td>
+            <td class="status-ok">${contrib}</td>
             <td><button class="danger" data-del-tgt="${idx}" type="button">حذف</button></td>
           </tr>
         `;
@@ -1138,10 +1121,7 @@
 
     function renderRecipes() {
       const box = el("recipesList");
-      if (!state.recipes.length) {
-        box.innerHTML = '<p style="color:var(--muted); margin:0;">لا توجد ريسبي محفوظة</p>';
-        return;
-      }
+      if (!state.recipes.length) { box.innerHTML = '<p style="color:var(--muted); margin:0;">لا توجد ريسبي محفوظة</p>'; return; }
       box.innerHTML = state.recipes.map((r, idx) => `
         <div class="recipe-item">
           <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
@@ -1165,9 +1145,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
     const TABS = ["summary", "items", "expiry", "targets", "recipes", "backup"];
@@ -1176,9 +1154,7 @@
         document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.dataset.tab;
-        TABS.forEach((name) => {
-          el("tab-" + name).classList.toggle("hidden", name !== target);
-        });
+        TABS.forEach((name) => el("tab-" + name).classList.toggle("hidden", name !== target));
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
@@ -1207,9 +1183,7 @@
       const defaultDays = Math.max(1, Number(el("itemDays").value || 1));
       const deliveryDay = el("itemDeliveryDay").value;
       if (!name) return;
-
-      const id = "p-" + Date.now();
-      state.catalog.unshift({ id, name, dept, defaultDays, deliveryDay });
+      state.catalog.unshift({ id: "p-" + Date.now(), name, dept, defaultDays, deliveryDay });
       e.target.reset();
       el("itemDays").value = 5;
       persist();
@@ -1239,28 +1213,27 @@
       if (!preset) return;
       const arrivalDate = el("expArrivalDate").value || todayISO();
       const expiresAt = el("expDate").value || addDaysToDate(arrivalDate, preset.defaultDays);
-      state.expiry.unshift({
-        itemId: preset.id,
-        name: preset.name,
-        dept: preset.dept,
-        arrivalDate,
-        expiresAt
-      });
+      const qtyRaw = el("expQty").value.trim();
+      const qty = qtyRaw === "" ? null : Number(qtyRaw);
+      state.expiry.unshift({ itemId: preset.id, name: preset.name, dept: preset.dept, arrivalDate, expiresAt, qty });
+      el("expQty").value = "";
       persist();
       showToast(`تم تسجيل ${preset.name}`);
     });
 
     function openBatchModal() {
       const code = getDeliveryDayCode();
-      const arrival = todayISO();
-      el("batchArrivalDate").value = arrival;
+      el("batchArrivalDate").value = todayISO();
       el("batchChecklist").innerHTML = state.catalog.map((p) => {
         const checked = code ? (p.deliveryDay === "both" || p.deliveryDay === code) : false;
         return `
-          <label style="flex-direction:row; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid rgba(148,163,184,0.12); color:var(--text);">
-            <input type="checkbox" data-batch-id="${escapeHtml(p.id)}" ${checked ? "checked" : ""} />
-            <span>${escapeHtml(p.name)} <small style="color:var(--muted);">(${escapeHtml(p.dept)} — ${p.defaultDays} يوم)</small></span>
-          </label>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 4px; border-bottom:1px solid rgba(148,163,184,0.12);">
+            <label style="flex-direction:row; align-items:center; gap:8px; color:var(--text); margin:0;">
+              <input type="checkbox" data-batch-id="${escapeHtml(p.id)}" ${checked ? "checked" : ""} />
+              <span>${escapeHtml(p.name)} <small style="color:var(--muted);">(${escapeHtml(p.dept)})</small></span>
+            </label>
+            <input type="number" min="0" step="1" placeholder="عدد (اختياري)" data-batch-qty="${escapeHtml(p.id)}" style="width:110px;" />
+          </div>
         `;
       }).join("");
       el("batchModal").classList.remove("hidden");
@@ -1272,25 +1245,20 @@
 
     el("batchSaveBtn").addEventListener("click", () => {
       const arrivalDate = el("batchArrivalDate").value || todayISO();
-      const checkedIds = Array.from(document.querySelectorAll("[data-batch-id]:checked")).map((i) => i.dataset.batchId);
+      const checkedBoxes = Array.from(document.querySelectorAll("[data-batch-id]:checked"));
       let added = 0;
-      checkedIds.forEach((id) => {
+      checkedBoxes.forEach((box) => {
+        const id = box.dataset.batchId;
         const preset = state.catalog.find((p) => p.id === id);
         if (!preset) return;
-        state.expiry.unshift({
-          itemId: preset.id,
-          name: preset.name,
-          dept: preset.dept,
-          arrivalDate,
-          expiresAt: addDaysToDate(arrivalDate, preset.defaultDays)
-        });
+        const qtyInput = document.querySelector(`[data-batch-qty="${id}"]`);
+        const qtyRaw = qtyInput?.value?.trim() || "";
+        const qty = qtyRaw === "" ? null : Number(qtyRaw);
+        state.expiry.unshift({ itemId: preset.id, name: preset.name, dept: preset.dept, arrivalDate, expiresAt: addDaysToDate(arrivalDate, preset.defaultDays), qty });
         added++;
       });
       el("batchModal").classList.add("hidden");
-      if (added) {
-        persist();
-        showToast(`تم تسجيل ${added} صنف من الطلبية`);
-      }
+      if (added) { persist(); showToast(`تم تسجيل ${added} صنف من الطلبية`); }
     });
 
     el("expiryTableBody").addEventListener("click", (e) => {
@@ -1305,22 +1273,18 @@
         el("renewItemLabel").textContent = `${item.name} (${item.dept})`;
         el("renewArrivalDate").value = arrival;
         el("renewDate").value = addDaysToDate(arrival, days);
+        el("renewQty").value = item.qty ?? "";
         el("renewModal").classList.remove("hidden");
         return;
       }
-
       const delBtn = e.target.closest("[data-del-exp]");
-      if (delBtn) {
-        state.expiry.splice(Number(delBtn.dataset.delExp), 1);
-        persist();
-      }
+      if (delBtn) { state.expiry.splice(Number(delBtn.dataset.delExp), 1); persist(); }
     });
 
     el("renewArrivalDate").addEventListener("input", () => {
       const oldItem = renewIndex !== null ? state.expiry[renewIndex] : null;
       const preset = oldItem ? state.catalog.find((p) => p.name === oldItem.name && p.dept === oldItem.dept) : null;
-      const days = preset ? preset.defaultDays : 5;
-      el("renewDate").value = addDaysToDate(el("renewArrivalDate").value, days);
+      el("renewDate").value = addDaysToDate(el("renewArrivalDate").value, preset ? preset.defaultDays : 5);
     });
 
     el("renewSaveBtn").addEventListener("click", () => {
@@ -1328,14 +1292,10 @@
       const oldItem = state.expiry[renewIndex];
       const arrivalDate = el("renewArrivalDate").value || todayISO();
       const expiresAt = el("renewDate").value || arrivalDate;
+      const qtyRaw = el("renewQty").value.trim();
+      const qty = qtyRaw === "" ? null : Number(qtyRaw);
       if (oldItem) {
-        state.expiry.unshift({
-          itemId: oldItem.itemId || "",
-          name: oldItem.name,
-          dept: oldItem.dept,
-          arrivalDate,
-          expiresAt
-        });
+        state.expiry.unshift({ itemId: oldItem.itemId || "", name: oldItem.name, dept: oldItem.dept, arrivalDate, expiresAt, qty });
       }
       renewIndex = null;
       el("renewModal").classList.add("hidden");
@@ -1352,22 +1312,29 @@
       showToast("تم حذف الصنف");
     });
 
-    el("renewCancelBtn").addEventListener("click", () => {
-      renewIndex = null;
-      el("renewModal").classList.add("hidden");
+    el("renewCancelBtn").addEventListener("click", () => { renewIndex = null; el("renewModal").classList.add("hidden"); });
+
+    el("saveMonthlyGoalBtn").addEventListener("click", () => {
+      state.monthlyGoal = Math.max(0, Number(el("monthlyGoalInput").value || 0));
+      persist();
+      showToast("تم حفظ التارجت الشهري المطلوب");
     });
 
     el("targetForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      state.targets.unshift({
-        date: el("tgtDate").value,
-        brand: el("tgtBrand").value,
-        sales: Number(el("tgtSales").value || 0),
-        goal: Number(el("tgtGoal").value || 0)
-      });
+      const channels = {
+        delivery: { sales: Number(el("delSales").value || 0), count: Number(el("delCount").value || 0) },
+        takeaway: { sales: Number(el("takeSales").value || 0), count: Number(el("takeCount").value || 0) },
+        dineIn: { sales: Number(el("dineSales").value || 0), count: Number(el("dineCount").value || 0) },
+        talabat: { sales: Number(el("talabatSales").value || 0), count: Number(el("talabatCount").value || 0) }
+      };
+      const totalSales = channels.delivery.sales + channels.takeaway.sales + channels.dineIn.sales + channels.talabat.sales;
+      const totalCount = channels.delivery.count + channels.takeaway.count + channels.dineIn.count + channels.talabat.count;
+      state.targets.unshift({ date: el("tgtDate").value || todayISO(), brand: el("tgtBrand").value, channels, totalSales, totalCount });
       e.target.reset();
+      el("tgtDate").value = todayISO();
       persist();
-      showToast("تم حفظ التقرير");
+      showToast("تم حفظ مبيعات اليوم");
     });
 
     el("targetsTableBody").addEventListener("click", (e) => {
@@ -1379,11 +1346,7 @@
 
     el("recipeForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      state.recipes.unshift({
-        name: el("recName").value.trim(),
-        yield: el("recYield").value.trim(),
-        notes: el("recNotes").value.trim()
-      });
+      state.recipes.unshift({ name: el("recName").value.trim(), yield: el("recYield").value.trim(), notes: el("recNotes").value.trim() });
       e.target.reset();
       persist();
       showToast("تم حفظ الريسبي");
@@ -1398,16 +1361,8 @@
 
     el("exportJsonBtn").addEventListener("click", () => {
       const now = new Date();
-      const datePart = now.toISOString().slice(0, 10);
-      const timePart = now.toTimeString().slice(0, 5).replace(":", "-");
-      const fileName = `mat3ami-backup-${datePart}_${timePart}.json`;
-
-      const payload = JSON.stringify({
-        app: "mat3ami",
-        exportedAt: now.toISOString(),
-        state
-      }, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
+      const fileName = `mat3ami-backup-${now.toISOString().slice(0, 10)}_${now.toTimeString().slice(0, 5).replace(":", "-")}.json`;
+      const blob = new Blob([JSON.stringify({ app: "mat3ami", exportedAt: now.toISOString(), state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1426,40 +1381,28 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          const incoming = parsed.state || parsed;
-          state = normalizeState({ ...incoming, updatedAt: new Date().toISOString() });
+          state = normalizeState({ ...(parsed.state || parsed), updatedAt: new Date().toISOString() });
           applyTheme();
           persist(true);
           showToast("تمت استعادة النسخة الاحتياطية بنجاح");
-        } catch {
-          showToast("ملف JSON غير صالح");
-        }
+        } catch { showToast("ملف JSON غير صالح"); }
         e.target.value = "";
       };
       reader.readAsText(file);
     });
 
     el("forceCloudSyncBtn").addEventListener("click", async () => {
-      if (!cloudReady) {
-        showToast("أضف apiKey لـ Firebase أولاً");
-        return;
-      }
+      if (!cloudReady) { showToast("أضف apiKey لـ Firebase أولاً"); return; }
       await pushToCloud();
       showToast("تمت المزامنة مع Firebase");
     });
 
     function updateTodayHeader() {
-      el("todayDateText").textContent = new Date().toLocaleDateString("ar-EG", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-      });
+      el("todayDateText").textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      if (!el("tgtDate").value) el("tgtDate").value = todayISO();
     }
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 
     loadLocal();
     applyTheme();
