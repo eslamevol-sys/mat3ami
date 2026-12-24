@@ -437,7 +437,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>مطعمي <small style="color:var(--accent);">v8.9.3</small></h1>
+        <h1>مطعمي <small style="color:var(--accent);">v8.9.4</small></h1>
         <small id="todayDateText">...</small>
       </div>
       <div class="controls">
@@ -1286,6 +1286,7 @@
 
       const curr = aggregateRows(state.targets.filter((t) => t.date === activeDate));
       const prev = aggregateRows(state.targets.filter((t) => t.date === prevWeekDate));
+      const stats = getTargetStats();
 
       const moneyDiff = curr.totalSales - prev.totalSales;
       const pctDiff = prev.totalSales > 0 ? ((moneyDiff / prev.totalSales) * 100) : null;
@@ -1293,7 +1294,8 @@
       const pctText = pctDiff === null ? "جديد" : `${isUp ? "+" : ""}${pctDiff.toFixed(1)}%`;
       const diffText = `${isUp ? "+" : "-"}${Math.abs(Math.round(moneyDiff)).toLocaleString("ar-EG")} ج.م`;
 
-      const chList = Object.values(curr.ch);
+      const chKeys = ["delivery", "takeaway", "dineIn", "talabat"];
+      const chList = chKeys.map((k) => ({ key: k, ...curr.ch[k] }));
       const topChannel = chList.reduce((best, c) => (c.sales > best.sales ? c : best), { label: "-", sales: 0, count: 0 });
       const topAvgChannel = chList.reduce((best, c) => {
         const avg = c.count > 0 ? c.sales / c.count : 0;
@@ -1303,28 +1305,28 @@
       const font = '"Cairo", "Tahoma", sans-serif';
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
-      canvas.height = 1360;
+      canvas.height = 1440;
       const ctx = canvas.getContext("2d");
 
-      const bg = ctx.createLinearGradient(0, 0, 1080, 1360);
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1440);
       bg.addColorStop(0, "#07110d");
       bg.addColorStop(1, "#0f231b");
       ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 1080, 1360);
+      ctx.fillRect(0, 0, 1080, 1440);
 
       ctx.strokeStyle = "rgba(16,185,129,0.45)";
       ctx.lineWidth = 3;
-      ctx.strokeRect(24, 24, 1032, 1312);
+      ctx.strokeRect(24, 24, 1032, 1392);
 
       ctx.direction = "rtl";
       ctx.textAlign = "right";
       ctx.fillStyle = "#34d399";
       ctx.font = `800 38px ${font}`;
-      ctx.fillText("تقرير مقارنة الأسبوع — مطعمي", 1016, 92);
+      ctx.fillText("تقرير مقارنة الأسبوع — الرحاب", 1016, 92);
 
       ctx.fillStyle = "#9db8ad";
       ctx.font = `700 22px ${font}`;
-      ctx.fillText(`اليوم: ${activeDate}  vs  الأسبوع الماضي: ${prevWeekDate}`, 1016, 134);
+      ctx.fillText(`اليوم: ${activeDate} (${curr.totalSales.toLocaleString("ar-EG")} • ${curr.totalCount} عملية)  vs  الأسبوع الماضي: ${prevWeekDate} (${prev.totalSales.toLocaleString("ar-EG")} • ${prev.totalCount} عملية)`, 1016, 134);
 
       const cx = 540, cy = 355, rOuter = 165, rInner = 112;
       const palette = ["#10b981", "#38bdf8", "#f59e0b", "#a78bfa"];
@@ -1378,11 +1380,11 @@
         ctx.fillText(sub, x + w - 24, y + 132);
       };
 
-      drawBox(556, 565, 460, 165, "فرق الفلوس عن نفس اليوم", diffText, `اليوم: ${curr.totalSales.toLocaleString("ar-EG")} | السابق: ${prev.totalSales.toLocaleString("ar-EG")}`, isUp ? "#34d399" : "#f87171");
+      drawBox(556, 565, 460, 165, "أحسن", diffText, `اليوم: ${curr.totalSales.toLocaleString("ar-EG")} (${curr.totalCount} عملية) | السابق: ${prev.totalSales.toLocaleString("ar-EG")} (${prev.totalCount} عملية)`, isUp ? "#34d399" : "#f87171");
       drawBox(64, 565, 460, 165, "الأفضلية اليوم (مبيعات)", topChannel.sales > 0 ? topChannel.label : "-", topChannel.sales > 0 ? `${topChannel.sales.toLocaleString("ar-EG")} • أعلى شيك: ${topAvgChannel.label}` : "لا توجد مبيعات", "#f59e0b");
 
-      drawBox(556, 755, 460, 145, "مطعم موران", curr.moranSales.toLocaleString("ar-EG"), `السابق: ${prev.moranSales.toLocaleString("ar-EG")} | شيك ${curr.moranAvg.toFixed(1)}`, "#10b981");
-      drawBox(64, 755, 460, 145, "مطعم بيتزا كينج", curr.pizzaSales.toLocaleString("ar-EG"), `السابق: ${prev.pizzaSales.toLocaleString("ar-EG")} | شيك ${curr.pizzaAvg.toFixed(1)}`, "#38bdf8");
+      drawBox(556, 755, 460, 145, "مطعم موران", `${curr.moranSales.toLocaleString("ar-EG")} (${curr.moranCount} عملية)`, `السابق: ${prev.moranSales.toLocaleString("ar-EG")} (${prev.moranCount}) | شيك ${curr.moranAvg.toFixed(1)}`, "#10b981");
+      drawBox(64, 755, 460, 145, "مطعم بيتزا كينج", `${curr.pizzaSales.toLocaleString("ar-EG")} (${curr.pizzaCount} عملية)`, `السابق: ${prev.pizzaSales.toLocaleString("ar-EG")} (${prev.pizzaCount}) | شيك ${curr.pizzaAvg.toFixed(1)}`, "#38bdf8");
 
       ctx.fillStyle = "#0d1a15";
       ctx.fillRect(64, 930, 952, 320);
@@ -1391,7 +1393,7 @@
 
       chList.forEach((c, i) => {
         const y = 985 + i * 66;
-        const cPrev = prev.ch[Object.keys(curr.ch)[i]];
+        const cPrev = prev.ch[c.key];
         const cDiff = c.sales - cPrev.sales;
         const cPct = cPrev.sales > 0 ? `${cDiff >= 0 ? "+" : ""}${((cDiff / cPrev.sales) * 100).toFixed(1)}%` : "-";
         const share = totalCh > 0 ? ((c.sales / totalCh) * 100).toFixed(1) : "0.0";
@@ -1402,26 +1404,35 @@
         ctx.fill();
 
         ctx.fillStyle = "#eef7f3";
-        ctx.font = `800 24px ${font}`;
+        ctx.font = `800 23px ${font}`;
         ctx.fillText(`${c.label} (${share}%)`, 965, y);
 
         ctx.fillStyle = "#9db8ad";
-        ctx.font = `700 22px ${font}`;
-        ctx.fillText(`اليوم: ${c.sales.toLocaleString("ar-EG")}`, 670, y);
+        ctx.font = `700 20px ${font}`;
+        ctx.fillText(`اليوم: ${c.sales.toLocaleString("ar-EG")} (${c.count}) | السابق: ${cPrev.sales.toLocaleString("ar-EG")} (${cPrev.count})`, 755, y);
 
         ctx.fillStyle = cDiff >= 0 ? "#34d399" : "#f87171";
-        ctx.fillText(`الفرق: ${cDiff >= 0 ? "+" : ""}${cDiff.toLocaleString("ar-EG")} (${cPct})`, 360, y);
+        ctx.fillText(`أحسن: ${cDiff >= 0 ? "+" : ""}${cDiff.toLocaleString("ar-EG")} (${cPct})`, 265, y);
       });
+
+      ctx.fillStyle = "#0e221a";
+      ctx.fillRect(64, 1274, 952, 66);
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(64, 1274, 952, 66);
+      ctx.fillStyle = "#34d399";
+      ctx.font = `800 26px ${font}`;
+      ctx.fillText(`المحقق من التارجت: ${stats.totalSales.toLocaleString("ar-EG")} من ${stats.goal.toLocaleString("ar-EG")} (${stats.pct}%)`, 990, 1316);
 
       ctx.fillStyle = "#8ea89e";
       ctx.font = `600 19px ${font}`;
-      ctx.fillText("تم التوليد محلياً من بيانات تطبيق مطعمي v8.9.3", 1016, 1304);
+      ctx.fillText("الرحاب — تم التوليد محلياً من بيانات تطبيق مطعمي v8.9.4", 1016, 1384);
 
       const link = document.createElement("a");
-      link.download = `mat3ami-wow-donut-${activeDate}.png`;
+      link.download = `alrehab-wow-donut-${activeDate}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
-      showToast("تم تصدير تقرير مقارنة الأسبوع PNG");
+      showToast("تم تصدير تقرير الرحاب PNG");
     }
 
     el("exportWowDonutPngBtn").addEventListener("click", exportWowDonutPng);
@@ -1467,21 +1478,21 @@
       const moran = sumBrand("مطعم موران"), pizza = sumBrand("مطعم بيتزا كينج"), totalSales = moran.sales + pizza.sales, totalCount = moran.count + pizza.count, font = '"Cairo", "Tahoma", sans-serif', canvas = document.createElement("canvas");
       canvas.width = 1080; canvas.height = 640; const ctx = canvas.getContext("2d"), bgGrad = ctx.createLinearGradient(0, 0, 1080, 640); bgGrad.addColorStop(0, "#08120e"); bgGrad.addColorStop(1, "#10241c");
       ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 1080, 640); ctx.strokeStyle = "rgba(16,185,129,0.55)"; ctx.lineWidth = 3; ctx.strokeRect(24, 24, 1032, 592);
-      ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.fillStyle = "#34d399"; ctx.font = `800 36px ${font}`; ctx.fillText("تقرير المبيعات اليومي — مطعمي", 1016, 86);
+      ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.fillStyle = "#34d399"; ctx.font = `800 36px ${font}`; ctx.fillText("تقرير المبيعات اليومي — الرحاب", 1016, 86);
       ctx.fillStyle = "#9db8ad"; ctx.font = `700 22px ${font}`; ctx.fillText(`التاريخ: ${targetDate}  |  إجمالي اليوم: ${totalSales.toLocaleString("ar-EG")} (${totalCount} فاتورة — شيك ${(totalCount > 0 ? totalSales / totalCount : 0).toFixed(1)})`, 1016, 128);
       const drawCard = (x, y, w, h, title, data, accent) => { ctx.fillStyle = "#0e1b16"; ctx.fillRect(x, y, w, h); ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h); ctx.fillStyle = accent; ctx.font = `800 28px ${font}`; ctx.fillText(title, x + w - 28, y + 48); ctx.fillStyle = "#eef7f3"; ctx.font = `800 40px ${font}`; ctx.fillText(`${data.sales.toLocaleString("ar-EG")}`, x + w - 28, y + 114); ctx.fillStyle = "#9db8ad"; ctx.font = `700 22px ${font}`; ctx.fillText(`الفواتير: ${data.count}`, x + w - 28, y + 164); ctx.fillText(`متوسط الشيك: ${data.avg.toFixed(1)}`, x + w - 28, y + 202); const share = totalSales > 0 ? (data.sales / totalSales) : 0; ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(x + 28, y + 234, w - 56, 16); ctx.fillStyle = accent; ctx.fillRect(x + 28, y + 234, (w - 56) * share, 16); ctx.fillStyle = accent; ctx.font = `700 20px ${font}`; ctx.fillText(`الحصة من يوم الفرعين: ${(share * 100).toFixed(1)}%`, x + w - 28, y + 284); };
       drawCard(556, 172, 460, 326, "مطعم موران", moran, "#10b981"); drawCard(64, 172, 460, 326, "مطعم بيتزا كينج", pizza, "#f59e0b");
-      ctx.fillStyle = "#8ea89e"; ctx.font = `600 19px ${font}`; ctx.fillText("تم التوليد محلياً من تطبيق مطعمي v8.9.3", 1016, 566);
-      const link = document.createElement("a"); link.download = `mat3ami-daily-both-${targetDate}.png`; link.href = canvas.toDataURL("image/png"); link.click(); showToast("تم تصدير تقرير اليوم للمطعمين");
+      ctx.fillStyle = "#8ea89e"; ctx.font = `600 19px ${font}`; ctx.fillText("الرحاب — تم التوليد محلياً من تطبيق مطعمي v8.9.4", 1016, 566);
+      const link = document.createElement("a"); link.download = `alrehab-daily-both-${targetDate}.png`; link.href = canvas.toDataURL("image/png"); link.click(); showToast("تم تصدير تقرير اليوم للمطعمين");
     }
 
     async function exportSummaryPng() {
       try { if (document.fonts && document.fonts.ready) { await document.fonts.ready; await Promise.all([document.fonts.load('800 36px "Cairo"'), document.fonts.load('700 24px "Cairo"')]).catch(() => {}); } } catch {}
       const fontFamily = '"Cairo", "Noto Naskh Arabic", "Tahoma", sans-serif', s = getTargetStats(), canvas = document.createElement("canvas");
       canvas.width = 960; canvas.height = 560; const ctx = canvas.getContext("2d"); ctx.fillStyle = "#0e1512"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = "#10b981"; ctx.lineWidth = 4; ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
-      ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.fillStyle = "#34d399"; ctx.font = `800 36px ${fontFamily}`; ctx.fillText("تقرير مطعمي — ملخص التارجت", 900, 88); ctx.fillStyle = "#8ea89e"; ctx.font = `600 22px ${fontFamily}`; ctx.fillText(`التاريخ: ${todayISO()}`, 900, 128);
+      ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.fillStyle = "#34d399"; ctx.font = `800 36px ${fontFamily}`; ctx.fillText("تقرير الرحاب — ملخص التارجت", 900, 88); ctx.fillStyle = "#8ea89e"; ctx.font = `600 22px ${fontFamily}`; ctx.fillText(`التاريخ: ${todayISO()}`, 900, 128);
       [`التارجت الشهري: ${s.goal.toLocaleString("ar-EG")} | المتبقي يومياً: ${Math.round(s.dailyNeeded).toLocaleString("ar-EG")}`, `إجمالي المبيعات: ${s.totalSales.toLocaleString("ar-EG")} (${s.pct}%)`, `موران: ${s.moranSales.toLocaleString("ar-EG")} (حصة ${s.moranShare}% | شيك ${s.moranAvg.toFixed(1)})`, `بيتزا كينج: ${s.pizzaSales.toLocaleString("ar-EG")} (حصة ${s.pizzaShare}% | شيك ${s.pizzaAvg.toFixed(1)})`, `متوسط الشيك العام: ${s.avgCheck.toFixed(1)}`, `دليفري: ${s.ch.delivery.sales.toLocaleString("ar-EG")} (${s.ch.delivery.count}) | تيك أواي: ${s.ch.takeaway.sales.toLocaleString("ar-EG")} (${s.ch.takeaway.count})`, `صالة: ${s.ch.dineIn.sales.toLocaleString("ar-EG")} (${s.ch.dineIn.count}) | طلبات: ${s.ch.talabat.sales.toLocaleString("ar-EG")} (${s.ch.talabat.count})`].forEach((line, i) => { ctx.fillStyle = "#eef7f3"; ctx.font = `700 24px ${fontFamily}`; ctx.fillText(line, 900, 192 + i * 46); });
-      const link = document.createElement("a"); link.download = `mat3ami-report-${todayISO()}.png`; link.href = canvas.toDataURL("image/png"); link.click(); showToast("تم تصدير تقرير PNG");
+      const link = document.createElement("a"); link.download = `alrehab-report-${todayISO()}.png`; link.href = canvas.toDataURL("image/png"); link.click(); showToast("تم تصدير تقرير PNG");
     }
 
     function exportTargetsCsv() {
